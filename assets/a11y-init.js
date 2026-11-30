@@ -1,0 +1,1 @@
+(function(){try{var s=JSON.parse(localStorage.getItem('nc-a11y')||'{}'),c=document.documentElement;if(s.size)c.style.fontSize=(100+s.size*12.5)+'%';['contrast','readable','links','motion','cursor'].forEach(function(k){if(s[k])c.classList.add('a11y-'+k);});}catch(e){}})();

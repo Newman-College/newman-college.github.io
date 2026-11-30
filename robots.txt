@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /private/
+Disallow: /enquiry.php
+
+Sitemap: https://newmancollege.ac.in/sitemap.xml
