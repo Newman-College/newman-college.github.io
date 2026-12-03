@@ -362,6 +362,7 @@ def apply(B, P):
         P.OFFICE_STAFF[:] = list(groups.items())
 
     apply_texts(B)
+    apply_bodies(B)
 
     # Items from the admin that belong on teachers' profiles
     by_person, by_dept = publications()
@@ -432,6 +433,18 @@ def apply_texts(B):
                 B.HISTORY[s] = _clean_list(v)
             elif f == "milestones" and _clean_milestones(v) is not None:
                 d["milestones"] = _clean_milestones(v)
+
+
+def apply_bodies(B):
+    """Boards of Studies and statutory bodies published in the admin (011_bodies.sql), by address."""
+    B.BODIES.clear()
+    for b in SNAP.get("bodies") or []:
+        if not (isinstance(b, dict) and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(b.get("slug") or "")) and str(b.get("title") or "").strip()):
+            continue
+        b = dict(b)
+        b["members"] = [m for m in b.get("members") or [] if isinstance(m, dict) and str(m.get("position") or "").strip()]
+        b["meetings"] = [m for m in b.get("meetings") or [] if isinstance(m, dict) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(m.get("date") or ""))]
+        B.BODIES[b["slug"]] = b
 
 
 def dept_publications():

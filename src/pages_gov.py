@@ -166,20 +166,36 @@ def build_governance_pages():
     gov_page("governance/code-of-conduct.html", "Code of conduct", "Conduct expected of students, teachers and non-teaching staff.", conduct,
              search_text="code of conduct students teachers staff discipline rules " + " ".join(t for t, x in CODE_OF_CONDUCT))
 
-    # ---- bodies for autonomy: one card each, each with its own page
-    ag2 = "".join(f'<a class="card link" href="{{R}}{link or "governance/" + k + ".html"}"><span class="pill {"green" if ex else "gold"}">{"Existing" if ex else "Proposed"}</span><h3 style="margin-top:10px">{e(n)}</h3><p class="meta" style="margin:0">{e(t)}</p></a>' for k, n, ex, t, link in AUTONOMY)
+    # ---- bodies for autonomy: one card each, each with its own page. A body published in the admin (Boards & bodies)
+    # is shown as constituted, with its members and meetings; other bodies added there get a card and a page too.
+    def _card(k, n, ex, t, link):
+        if k in B.BODIES:
+            return f'<a class="card link" href="{{R}}governance/{k}.html"><span class="pill green">Constituted</span><h3 style="margin-top:10px">{e(B.BODIES[k]["title"])}</h3><p class="meta" style="margin:0">{e(t)}</p></a>'
+        return f'<a class="card link" href="{{R}}{link or "governance/" + k + ".html"}"><span class="pill {"green" if ex else "gold"}">{"Existing" if ex else "Proposed"}</span><h3 style="margin-top:10px">{e(n)}</h3><p class="meta" style="margin:0">{e(t)}</p></a>'
+    others = [b for b in B.BODIES.values() if b.get("kind") == "other"]
+    ag2 = "".join(_card(*a) for a in AUTONOMY) + "".join(
+        f'<a class="card link" href="{{R}}governance/{b["slug"]}.html"><span class="pill green">Constituted</span><h3 style="margin-top:10px">{e(b["title"])}</h3><p class="meta" style="margin:0">{e((b.get("about") or "").strip().split(chr(10))[0][:160])}</p></a>' for b in others)
     gov_page("governance/autonomy.html", "Bodies for autonomy", "The statutory bodies the UGC requires of an autonomous college.",
              f'<p class="lead" style="max-width:72ch">Some already exist; the others will be constituted when the college becomes autonomous. Choose a body for its role and members.</p><div class="grid g3" style="margin-top:20px">{ag2}</div>',
              search_text="autonomy autonomous college statutory bodies Governing Body Academic Council Boards of Studies Finance Committee Controller of Examinations IQAC")
     for k, n, ex, t, link in AUTONOMY:
+        if k in B.BODIES:
+            body_page(B.BODIES[k], t)
+            continue
         if link or k == "boards-of-studies":
             continue
         gov_page(f"governance/{k}.html", n, t, f'<span class="pill gold">Proposed</span><p class="lead" style="margin-top:14px;max-width:72ch">{e(t)}</p>'
                  + todo(f"Composition, members and meeting minutes of the {n}, once it is constituted."),
                  current="governance/autonomy.html", crumbs_extra=['<a href="{R}governance/autonomy.html">Bodies for autonomy</a>'], search_text=f"{n} autonomy")
+    for b in others:
+        body_page(b, "")
 
     # ---- Boards of Studies (no counts of teachers; the full Board is on each department page)
-    rows = [(f'<a href="{{R}}departments/{s}.html#bos">{e(subj)}</a>', e(ch) if ch else '<span class="todo-inline">To be added</span>', '<span class="todo-inline">To be nominated</span>')
+    def _ext(subj):
+        named = [str(m.get("name") or "").strip() for m in (B.BODIES.get(B.bos_slug(subj)) or {}).get("members") or []]
+        named = [x for x in named if x]
+        return e(", ".join(named)) if named else '<span class="todo-inline">To be nominated</span>'
+    rows = [(f'<a href="{{R}}departments/{s}.html#bos">{e(subj)}</a>', e(ch) if ch else '<span class="todo-inline">To be added</span>', _ext(subj))
             for s in ORDER if s != "political-science" for subj, t, ch in bos_boards(s)]
     ext = "".join(f"<li>{e(c)}{f' ({k})' if k > 1 else ''}</li>" for c, k in BOS_EXTERNAL)
     gov_page("governance/boards-of-studies.html", "Boards of Studies", "One Board for each subject, chaired by the Head of the Department.",
@@ -188,6 +204,23 @@ def build_governance_pages():
 <h2 style="margin-top:34px">Boards</h2>{table(["Board of Studies in", "Chairperson", "External members"], rows)}<p class="note" style="margin-top:10px">Each department's page lists its full Board.</p>''',
              current="governance/autonomy.html", crumbs_extra=['<a href="{R}governance/autonomy.html">Bodies for autonomy</a>'],
              search_text="Boards of Studies BoS autonomy syllabus chairperson external members")
+
+
+def body_page(b, default_text):
+    """The page of a body published in the admin: its role, term, members with their positions, and meetings."""
+    about = [p.strip() for p in re.split(r"\n\s*\n", str(b.get("about") or "")) if p.strip()]
+    lead = f'<p class="lead" style="margin-top:14px;max-width:72ch">{e(about[0] if about else default_text)}</p>' + "".join(f"<p style=\"max-width:72ch\">{e(p)}</p>" for p in about[1:])
+    term = f'<p class="meta">Term: {e(b["term"].strip())}</p>' if str(b.get("term") or "").strip() else ""
+    mem = [B.body_member_cells(m) for m in b.get("members") or []]
+    members = (f'<h2 style="margin-top:26px">Members</h2><div class="tbl-wrap"><table class="tbl bos-tbl"><thead><tr><th style="width:48px">No.</th><th>Position</th><th>Name</th><th>Designation and institution</th></tr></thead><tbody>'
+               + "".join(f'<tr class="{"ext" if "nominated" in n else ""}"><td>{i + 1}</td><td>{c}</td><td>{n}</td><td>{dz}</td></tr>' for i, (c, n, dz) in enumerate(mem))
+               + "</tbody></table></div>") if mem else todo("Members of the body.")
+    mt = B.meetings_rows(b.get("meetings") or [])
+    meetings = '<h2 style="margin-top:26px">Meetings and minutes</h2>' + (table(["Date", "Main decisions", "Minutes"], mt) if mt else '<p class="meta">Minutes will appear here after each meeting.</p>')
+    gov_page(f"governance/{b['slug']}.html", b["title"], default_text or (about[0][:150] if about else b["title"]),
+             '<span class="pill green">Constituted</span>' + lead + term + members + meetings,
+             current="governance/autonomy.html", crumbs_extra=['<a href="{R}governance/autonomy.html">Bodies for autonomy</a>'],
+             search_text=" ".join([b["title"], "autonomy"] + [str(m.get("name") or "") + " " + str(m.get("position") or "") for m in b.get("members") or []]))
 
 
 # ---------------------------------------------------------------- NIRF (its own page; KIRF stays on the IQAC page)

@@ -358,33 +358,76 @@ def bos_boards(slug):
     lst = dept_order(slug, d["faculty"])
     head = next((f["name"] for f in lst if f.get("head")), None)
     return [(subj, lst, head)]
+# Boards of Studies and statutory bodies saved in the admin (011_bodies.sql): published ones, by address
+BODIES = {}
+
+
+def bos_slug(subject):
+    return "bos-" + re.sub(r"[^a-z0-9]+", "-", subject.lower()).strip("-")
+
+
+def body_member_cells(m):
+    """(position, name, designation) cells of a member saved in the admin; an empty name is shown as to be nominated."""
+    name = str(m.get("name") or "").strip()
+    sl = m.get("person") if m.get("person") in SLUG_BY_NAME.values() else SLUG_BY_NAME.get(name, "")
+    who = (f'<a href="{{R}}faculty/{sl}.html">{e(name)}</a>' if sl else e(name)) if name else '<span class="todo-inline">To be nominated</span>'
+    dz = e(str(m.get("designation") or "").strip()) or ('' if name else '<span class="todo-inline">Designation and institution</span>')
+    return e(str(m.get("position") or "").strip()), who, dz
+
+
+def meetings_rows(meetings):
+    out = []
+    for mt in sorted(meetings, key=lambda x: str(x.get("date") or ""), reverse=True):
+        d = str(mt.get("date") or "")
+        when = datetime.date.fromisoformat(d).strftime("%-d %B %Y") if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) else e(d)
+        mn = str(mt.get("minutes") or "")
+        import db_content as _dbc
+        url = _dbc.storage_url(mn) if mn.startswith("bodies/") else (mn if mn.startswith("https://") else "")
+        link = f'<a href="{e(url)}" target="_blank" rel="noopener">Minutes (PDF)</a>' if url else ""
+        out.append((when, e(str(mt.get("decisions") or "")), link))
+    return out
+
+
 def bos_table(subject, teachers, chair):
     def who(n):
         sl = SLUG_BY_NAME.get(n, "")
         return f'<a href="{{R}}faculty/{sl}.html">{e(n)}</a>' if sl else e(n)
+    body_rec = BODIES.get(bos_slug(subject))
     rows = []
-    cf = next((f for f in teachers if f["name"] == chair), None)
-    rows.append(("Chairperson (Head of the Department)", who(chair) if chair else '<span class="todo-inline">To be added</span>', e(cf["desig"]) if cf else ""))
-    for f in teachers:
-        if f["name"] == chair: continue
-        rows.append(("Faculty member", who(f["name"]), e(f["desig"])))
-    for cat, k in BOS_EXTERNAL:
-        for _ in range(k):
-            rows.append((e(cat), '<span class="todo-inline">To be nominated</span>', '<span class="todo-inline">Designation and institution</span>'))
+    if not body_rec or body_rec.get("include_faculty", True):
+        cf = next((f for f in teachers if f["name"] == chair), None)
+        rows.append(("Chairperson (Head of the Department)", who(chair) if chair else '<span class="todo-inline">To be added</span>', e(cf["desig"]) if cf else ""))
+        for f in teachers:
+            if f["name"] == chair: continue
+            rows.append(("Faculty member", who(f["name"]), e(f["desig"])))
+    if body_rec:
+        rows += [body_member_cells(m) for m in body_rec.get("members") or []]
+    else:
+        for cat, k in BOS_EXTERNAL:
+            for _ in range(k):
+                rows.append((e(cat), '<span class="todo-inline">To be nominated</span>', '<span class="todo-inline">Designation and institution</span>'))
     rows.append(("Experts co-opted for special courses, with the Principal's approval (if any)", '<span class="todo-inline">As needed</span>', ""))
     body = "".join(f'<tr class="{"ext" if "nominated" in n or "As needed" in n else ""}"><td>{i + 1}</td><td>{c}</td><td>{n}</td><td>{dz}</td></tr>' for i, (c, n, dz) in enumerate(rows))
-    return f'''<h3 class="fac-group">Board of Studies in {e(subject)}</h3><p class="meta" style="margin:-6px 0 12px">All teachers of the subject, with external members</p>
+    extra = ""
+    if body_rec and str(body_rec.get("term") or "").strip():
+        extra += f'<p class="meta" style="margin:-6px 0 12px">Term: {e(body_rec["term"].strip())}</p>'
+    if body_rec and str(body_rec.get("about") or "").strip():
+        extra += "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", body_rec["about"]) if p.strip())
+    return f'''<h3 class="fac-group">Board of Studies in {e(subject)}</h3><p class="meta" style="margin:-6px 0 12px">All teachers of the subject, with external members</p>{extra}
 <div class="tbl-wrap"><table class="tbl bos-tbl"><thead><tr><th style="width:48px">No.</th><th>Category</th><th>Name</th><th>Designation and institution</th></tr></thead><tbody>{body}</tbody></table></div>'''
 def bos_panel(slug):
     boards = bos_boards(slug)
     tables = "".join(bos_table(s, t, c) for s, t, c in boards)
+    _mt = [m for s, t, c in boards for m in (BODIES.get(bos_slug(s)) or {}).get("meetings") or []]
+    mrows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in meetings_rows(_mt)) or \
+        '<tr><td colspan="3"><span class="todo-inline">To be added after each meeting: date, syllabi or courses approved, and the minutes (PDF).</span></td></tr>'
     return f'''<div class="panel" id="bos"><h2>Board of Studies</h2>
 <p class="lead">As an autonomous college, Newman College frames its own syllabi through a Board of Studies for each subject. The Head of the Department chairs it, every teacher of the subject is a member, and five members come from outside the college.</p>
 {tables}
 <div class="grid g2" style="margin-top:22px"><div class="card"><h3>Functions</h3>{ticks(BOS_FUNCTIONS)}</div>
 <div class="card"><h3>Term and meetings</h3>{ticks(["Nominated members serve for two years.", "The Board meets at least twice a year; the Principal fixes the schedule.", "Its recommendations go to the Academic Council for approval."])}</div></div>
 <h3 style="margin-top:24px">Meetings and minutes</h3>
-<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Main decisions</th><th>Minutes</th></tr></thead><tbody><tr><td colspan="3"><span class="todo-inline">To be added after each meeting: date, syllabi or courses approved, and the minutes (PDF).</span></td></tr></tbody></table></div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Main decisions</th><th>Minutes</th></tr></thead><tbody>{mrows}</tbody></table></div>
 <p class="note" style="margin-top:10px">External members are nominated by the Academic Council, the Vice-Chancellor of Mahatma Gandhi University and the Principal; their names will appear here once nominated.</p></div>'''
 
 # Departments whose faculty are shown in separate groups: (title, department the teachers belong to, names or None for "the rest", head)
