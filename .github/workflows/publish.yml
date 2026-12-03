@@ -1,0 +1,113 @@
+# Builds the Newman College website from the builder (branch "source") and the admin database,
+# checks it, and publishes it to this repository's main branch (the test copy on GitHub Pages).
+#
+# It runs:
+#   - every 10 minutes, and builds only if something was saved in the admin since the last build
+#     (GitHub sometimes starts scheduled runs a few minutes late);
+#   - when the builder changes (a push to the "source" branch);
+#   - when someone presses "Run workflow" on the Actions tab.
+# If the database cannot be read, nothing is published and the website stays as it is.
+name: Build and publish the website
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  push:
+    branches: [source]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [publish]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: false
+
+env:
+  SUPABASE_URL: https://nrwhjgchjqepxkigjajm.supabase.co
+  # The publishable key is public by design: it reads only what the public may see. Never put a secret key here.
+  SUPABASE_PUBLISHABLE_KEY: sb_publishable_fLyrFSK0YoFm3jXkUbrPFQ_K2B3koBi
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Get the builder
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          path: builder
+
+      - name: Get the published website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: website
+
+      - name: Download what the admin database publishes
+        working-directory: builder
+        run: python3 tools/db_snapshot.py
+
+      - name: Check whether anything changed since the last build
+        id: stamp
+        run: |
+          snap=$(python3 -c "import json,hashlib; d=json.load(open('builder/src/content/db_snapshot.json')); d.pop('generated_at', None); print(hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest())")
+          stamp="builder=$(git -C builder rev-parse HEAD) content=$snap"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          if [ "$stamp" = "$(cat website/.build-stamp 2>/dev/null)" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Nothing new in the admin since the last build."
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.stamp.outputs.changed == 'yes'
+        with:
+          python-version: "3.13"
+
+      - name: Install the build's packages
+        if: steps.stamp.outputs.changed == 'yes'
+        run: pip install pillow==12.3.0 rcssmin==1.3.0 rjsmin==1.3.0
+
+      - name: Build and check the website
+        if: steps.stamp.outputs.changed == 'yes'
+        working-directory: builder
+        run: ./build.sh
+
+      - name: Prepare the test copy
+        if: steps.stamp.outputs.changed == 'yes'
+        env:
+          STAMP: ${{ steps.stamp.outputs.stamp }}
+        run: |
+          rsync -a --delete --exclude .git --exclude .github --exclude .nojekyll --exclude .build-stamp --exclude .htaccess builder/site/ website/
+          touch website/.nojekyll
+          # The test copy must stay out of search engines. Remove this step's noindex when the site moves to the college domain.
+          python3 - <<'PY'
+          import pathlib
+          tag = '<meta name="robots" content="noindex, nofollow">'
+          for p in pathlib.Path("website").rglob("*.html"):
+              if ".git" in p.parts:
+                  continue
+              s = p.read_text(encoding="utf-8")
+              if tag not in s and "<head>" in s:
+                  p.write_text(s.replace("<head>", "<head>" + tag, 1), encoding="utf-8")
+          PY
+          echo "$STAMP" > website/.build-stamp
+
+      - name: Publish
+        if: steps.stamp.outputs.changed == 'yes'
+        working-directory: website
+        run: |
+          git config user.name "Newman website builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The website is already up to date."
+            exit 0
+          fi
+          git commit -q -m "Website update from the admin and builder ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+          git push origin HEAD:main
