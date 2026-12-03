@@ -18,6 +18,7 @@ OFFICIAL_PHONES = {
     "mrs-jisha-jacob": "9446373858",
     "ms-jaiby-cyriac": "9946280023",
     "dr-anju-t-r": "9446002071",
+    "anjujb": "9995665500",  # Head, Statistics (handbook p. 22)
     "mr-xavier-kurian-p": "9447146639",
     "tony-george": "8281252694",
     "ms-sobha-thomas": "9562421565",

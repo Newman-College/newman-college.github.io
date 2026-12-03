@@ -50,7 +50,7 @@ ENDOWMENT_AWARDS = [
     ]),
     ("history", [
         ("Jins Jacob Memorial Award", "The top scorer in BA History (up to the fourth semester)", "Classmates"),
-        ("Golden Jubilee Memorial Endowment Award", "The top scorer in BA History (up to the fourth semester)", "A BA History alumni batch"),
+        ("Golden Jubilee Memorial Endowment Award", "The top scorer in BA History (up to the fourth semester)", "BA History alumni, 1977–80 batch"),
         ("Award for the Top Scorer in History", "The top scorer in BA History (final year)", "K. J. George (alumnus)"),
     ]),
     ("commerce", [
