@@ -10,6 +10,7 @@ from build import *
 from data_pages import *
 import content_notices
 import db_content
+import scholarships_2627 as SCH
 import sys
 from committees_view import members as tf_members, mem_rows as tf_rows, canon as tf_canon, split_note
 
@@ -771,7 +772,7 @@ def _win_links(code):
         return '<p class="meta" style="margin:8px 0 0">' + " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(l)} <span aria-hidden="true">↗</span></a>' for l, u in code) + "</p>"
     return f'<a class="meta" href="{IG}{code}/" target="_blank" rel="noopener">See the post <span aria-hidden="true">↗</span></a>'
 
-def winners_html():
+def winners_html(bare=False):
     """Students and scholars of the college who won major scholarships and fellowships (from the college's Instagram posts and official merit lists)."""
     cards = []
     for sch, by, amt, when, people, code in sorted(SCHOLARSHIP_WINNERS, key=lambda w: len(w[4]) <= 6):
@@ -779,17 +780,45 @@ def winners_html():
         cards.append(f'''<article class="card win{' wide' if len(people) > 6 else ''}"><div class="win-head"><span class="pill">{e(when)}</span><span class="win-amt">{e(amt)}</span></div>
 <h3>{e(sch)}</h3>{f'<p class="meta" style="margin:2px 0 8px">{e(by)}</p>' if by else ""}<ul class="win-list">{ppl}</ul>
 {_win_links(code)}</article>''')
-    return f'''<section class="section" id="winners"><div class="wrap"><h2>Recent scholarship winners</h2>
+    inner = f'''<h2>Recent scholarship winners</h2>
 <p class="lead">Congratulations to our students and research scholars who have won prestigious scholarships and fellowships in recent years.</p>
-<div class="grid g3 win-grid" style="margin-top:16px">{"".join(cards)}</div></div></section>'''
+<div class="grid g3 win-grid" style="margin-top:16px">{"".join(cards)}</div>'''
+    return inner if bare else f'<section class="section" id="winners"><div class="wrap">{inner}</div></section>'
+
+def awards_table(awards):
+    return B.table(["Award", "For", "Instituted by"], [(f"<strong>{e(a)}</strong>", e(f), e(by)) for a, f, by in awards])
+
 
 def build_scholarships():
     s = SCHOLARSHIPS
-    body = page_hero("Scholarships and prizes", ['<a href="{R}academics.html">Academics</a>', "Scholarships"], "Government scholarships, the Newman Talent Scholarship and endowment prizes.") + f'''
-<section class="section"><div class="wrap split"><div><p class="lead">{e(s["intro"])}</p><h2>Government scholarships</h2><p>About 20 scholarships from government agencies and boards, for:</p>{ticks(s["govt"])}{docs([("List of government scholarships", SCHOLARSHIP_PDF)])}</div>
-<div><h2>College scholarships and endowments</h2>{ticks(s["college"])}{todo("Name, eligibility and amount of each endowment prize, and the Newman Talent Scholarship rules.")}
-<p style="margin-top:14px">Help for SC/ST, OBC and minority students: <a href="{{R}}cells.html#sc-st">SC/ST Cell</a>, <a href="{{R}}cells.html#obc">OBC Cell</a>, <a href="{{R}}cells.html#minority">Minority Cell</a></p></div></div></section>
-{winners_html()}
+    general = next(a for g, a in SCH.ENDOWMENT_AWARDS if g == "general")
+    dept_cards = "".join(
+        f'<div class="card award-dept"><h3><a href="{{R}}departments/{g}.html#awards">{e(DEPARTMENTS[g]["name"])}</a></h3>'
+        + "".join(f'<div class="award"><b>{e(a)}</b><span>{e(f)}</span><span class="meta">Instituted by {e(by)}</span></div>' for a, f, by in aw) + "</div>"
+        for g, aw in SCH.ENDOWMENT_AWARDS if g != "general" and g in DEPARTMENTS)
+    other = B.table(["Endowment", "Instituted by", "Department"], [(f"<strong>{e(n)}</strong>", e(by), f'<a href="{{R}}departments/{d}.html#awards">{e(DEPARTMENTS[d]["name"])}</a>' if d in DEPARTMENTS else "College")
+                                                                   for n, by, d in SCH.OTHER_ENDOWMENTS])
+    def schemes(level):
+        return B.table(["Scheme", "Amount", "Who can apply", "When to apply"], [(f"<strong>{e(n)}</strong>", e(a), e(w), e(t)) for l, n, a, w, t in SCH.GOVT_SCHEMES if l == level])
+    tabs = [("awards", "Endowment awards"), ("lectures", "Endowment lectures and quizzes"), ("government", "Government scholarships"), ("concessions", "Fee concessions"), ("winners", "Winners")]
+    body = page_hero("Scholarships and prizes", ['<a href="{R}academics.html">Academics</a>', "Scholarships"], "Government scholarships, fee concessions, the Newman Talent Scholarship and endowment awards from benefactors, teachers and alumni.") + f'''
+{tabbar(tabs)}
+<section class="section"><div class="wrap">
+<div class="panel" id="awards"><p class="lead">{e(s["intro"])}</p><h2>Endowment awards</h2>
+<p>Benefactors, teachers and alumni have instituted these awards. Each awardee receives the interest on the endowment, under the guidelines of each award. From the Handbook &amp; Calendar 2026–27.</p>
+<h3>For the whole college</h3>{awards_table(general)}
+<h3 style="margin-top:28px">By department</h3><div class="grid g3 award-grid">{dept_cards}</div>
+<p class="meta" style="margin-top:16px">Contact: {plink("Dr. Beena Deepthi Louis")}, Coordinator, Endowments and Awards.</p></div>
+<div class="panel" id="lectures"><h2>Endowment lectures, quizzes and other awards</h2>{other}</div>
+<div class="panel" id="government"><h2>Government scholarships</h2><p>About 20 scholarships from government agencies and boards, for:</p>{ticks(s["govt"])}
+<h3 style="margin-top:24px">State Government schemes</h3>{schemes("State")}<h3 style="margin-top:24px">Central Government schemes</h3>{schemes("Central")}
+<p class="note">Amounts and limits as given in the Handbook &amp; Calendar 2026–27. Check each scheme's portal for the current rules before applying.</p>
+{docs([("List of government scholarships", SCHOLARSHIP_PDF)])}
+<p class="meta" style="margin-top:12px">Contact: {plink("Mr. Mohammed Sinan C. C.")}, Coordinator, Scholarships and Grants.</p></div>
+<div class="panel" id="concessions"><h2>Fee concessions, stipends and student aid</h2>{ticks(SCH.FEE_CONCESSIONS)}
+<p style="margin-top:14px">Help for SC/ST, OBC and minority students: <a href="{{R}}cells.html#sc-st">SC/ST Cell</a>, <a href="{{R}}cells.html#obc">OBC Cell</a>, <a href="{{R}}cells.html#minority">Minority Cell</a></p></div>
+<div class="panel" id="winners">{winners_html(bare=True)}</div>
+</div></section>
 <section class="section soft" id="news"><div class="wrap"><h2>Scholarship news and alerts</h2><div class="grid g2" style="margin-top:14px">
 <a class="card link" href="https://scholarise.in/" target="_blank" rel="noopener"><span class="pill">Find scholarships</span><h3 style="margin-top:10px">ScholaRise</h3><p class="meta" style="margin:0">Search thousands of scholarships and educational opportunities, with news of new scholarships and how to apply. <span aria-hidden="true">↗</span></p></a>
 <div class="card"><span class="pill">WhatsApp</span><h3 style="margin-top:10px">Scholarships Cell, Newman College</h3><p class="meta" style="margin:0 0 10px">Follow the Scholarships Cell's WhatsApp channel for scholarship announcements and deadlines.</p>{todo("Link to the Newman scholarship WhatsApp channel.") if not SCHOLARSHIP_WHATSAPP else f'<a class="btn" href="{e(SCHOLARSHIP_WHATSAPP)}" target="_blank" rel="noopener">Follow on WhatsApp <span aria-hidden="true">↗</span></a>'}</div>
@@ -813,14 +842,59 @@ def build_portals():
 
 GALLERY = ["2024/02/DSC01834.jpg", "2024/02/DSC01899.jpg", "2024/02/DSC02212.jpg", "2024/02/DSC02522.jpg", "2024/02/DSC03034.jpg", "2024/02/DSC03072-2.jpg",
            "2024/02/DSC03377.jpg", "2024/02/DSC04068.jpg", "2017/11/cover.jpg"]
+def _is_banner(url):
+    """True for a picture more than about twice as wide as it is tall (an old page banner), judged from the local copy."""
+    m = re.match(r"https://newmancollege\.ac\.in/(?:wp-content/)?uploads/(.+)$", url)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "uploads", m.group(1)) if m else ""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.width > 2.2 * im.height
+    except Exception:
+        return False
+
+
 def build_gallery():
-    figs = "".join(f'<figure data-lightbox><img src="{U}{p}" alt="Newman College campus photograph" loading="lazy"></figure>' for p in GALLERY)
+    """Gallery by college, departments and clubs. Photographs uploaded in the admin panel go to the departments and clubs
+    they are tagged with; untagged ones to the college. Each department and club section links to its page."""
     recent = db_content.gallery_photos()
-    if recent:   # photographs added in the admin panel, newest first
-        figs = "".join(f'<figure data-lightbox><img src="{e(u)}" alt="{e(c)}" loading="lazy"><figcaption>{e(c)}</figcaption></figure>' for u, c in recent) + figs
-    body = page_hero("Photo gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Campus and events at Newman College. Click a photograph to see it larger.") + f'''
-<section class="section"><div class="wrap"><h2>Arts, sports and service</h2><div class="cphotos g3ph">{"".join(B.club_photo(p, c) for p, c in GALLERY_ALBUM)}</div>
-<h2 style="margin-top:38px">Campus</h2><div class="gal">{figs}</div>{todo("Albums by event and year (convocation, arts festival, sports day, NCC and NSS camps, seminars), with captions.")}</div></section>'''
+    dept_ph = {s: [] for s in ORDER}
+    club_ph = {s: [(x[0], x[1]) for x in B.CLUB_PHOTOS.get(s, [])] for s, _ in B.CLUB_LIST}
+    general = []
+    for ph in recent:
+        placed = False
+        for s in ph["departments"]:
+            if s in dept_ph: dept_ph[s].append((ph["url"], ph["caption"])); placed = True
+        for s in ph["clubs"]:
+            if s in club_ph: club_ph[s].insert(0, (ph["url"], ph["caption"])); placed = True
+        if not placed: general.append(ph)
+    for s in ORDER:   # the department's banner photograph (no longer shown at the top of its page) and its own photos
+        if DEPARTMENTS[s].get("hero", "").startswith("https://"):
+            dept_ph[s].insert(0, (DEPARTMENTS[s]["hero"], DEPARTMENTS[s]["name"], "wide" if _is_banner(DEPARTMENTS[s]["hero"]) else ""))
+        dept_ph[s] += list(B.DEPT_PHOTOS.get(s, []))
+    figs = "".join(f'<figure data-lightbox><img src="{e(p["url"])}" alt="{e(p["caption"])}" loading="lazy"><figcaption>{e(p["caption"])}</figcaption></figure>' for p in general)
+    figs += "".join(f'<figure data-lightbox><img src="{U}{p}" alt="Newman College campus photograph" loading="lazy"></figure>' for p in GALLERY)
+    def group(title, href, photos, more):
+        # banners (wide pictures) span the row at their own shape; photographs share it three to a row
+        figs = "".join(B.club_photo(x[0], x[1], cls="cphoto wide" if len(x) > 2 and x[2] == "wide" else "cphoto") for x in photos)
+        return (f'<div class="gal-group"><h3><a href="{href}">{e(title)}</a></h3><div class="cphotos g3ph">{figs}</div>'
+                f'<p class="gal-more"><a href="{href}">{more}</a></p></div>')
+    with_photos = [s for s in ORDER if dept_ph[s]]
+    depts = "".join(group(DEPARTMENTS[s]["name"], f"{{R}}departments/{s}.html", dept_ph[s], "Visit the department page") for s in with_photos)
+    others = [s for s in ORDER if not dept_ph[s]]
+    if others:
+        depts += ('<p class="meta gal-others">Photographs of the other departments will appear here as they are added: '
+                  + ", ".join(f'<a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a>' for s in others) + ".</p>")
+    clubs = "".join(group(n, f"{{R}}clubs/{s}.html", club_ph[s], "Visit the club page") for s, n in B.CLUB_LIST if club_ph[s])
+    jump = ('<nav class="gal-jump" aria-label="Gallery sections"><a href="#college">College and campus</a><a href="#arts">Arts, sports and service</a>'
+            '<a href="#departments">Departments</a><a href="#clubs">Clubs and forums</a></nav>')
+    body = page_hero("Photo gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
+<section class="section"><div class="wrap">{jump}
+<h2 id="college">College and campus</h2><div class="gal">{figs}</div>
+<h2 id="arts" class="gal-h">Arts, sports and service</h2><div class="cphotos g3ph">{"".join(B.club_photo(p, c) for p, c in GALLERY_ALBUM)}</div>
+<h2 id="departments" class="gal-h">Departments</h2>{depts}
+<h2 id="clubs" class="gal-h">Clubs and forums</h2>{clubs}
+{todo("Albums by event and year (convocation, arts festival, sports day, NCC and NSS camps, seminars), with captions.")}</div></section>'''
     layout("gallery.html", "Photo gallery", body, "campus")
 
 # ---------------------------------------------------------------- IQAC

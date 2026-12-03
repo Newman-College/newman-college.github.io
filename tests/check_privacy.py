@@ -11,13 +11,22 @@ MOBILE = re.compile(r"(?<![\d/=.-])(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{2}[\s-]?\d
 MAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 OWN = ("@newmancollege.ac.in",)
 # Pages where phone numbers are published on purpose: the retired teachers' numbers from the Emeritus Newman directory,
-# at the college's request (30 November 2026). Current teachers' numbers are never shown.
+# at the college's request (30 November 2026).
 PHONES_ALLOWED = {"retired.html"}
+# The official phone of the Principal, Vice-Principals, Bursar, nodal officer and heads of department, at the college's
+# request (3 December 2026): allowed only on that person's own profile page (faculty/...), only inside links marked
+# data-official-phone, and only one number per page. Any other mobile number on any page still stops the build.
+OFFICIAL = re.compile(r'<a href="tel:([^"]+)" data-official-phone>.*?</a>', re.S)
 
 problems = []
 for f in sorted(glob.glob(SITE + "/**/*.html", recursive=True)):
     raw = open(f, encoding="utf-8").read()
     page = os.path.relpath(f, SITE)
+    if page.startswith("faculty" + os.sep):
+        official = {re.sub(r"\D", "", t) for t in OFFICIAL.findall(raw)}
+        if len(official) > 1:
+            problems.append(f"{page}: more than one official phone number")
+        raw = OFFICIAL.sub(" ", raw)
     # visible text only: drop scripts, styles and tags (links and image names often contain long digit runs)
     text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
@@ -35,4 +44,4 @@ if problems:
     for p in problems[:50]:
         print("  " + p)
     sys.exit(1)
-print("Privacy check: no mobile numbers (except the retired teachers' page) or personal e-mail addresses on any page.")
+print("Privacy check: no mobile numbers (except the retired teachers' page and the official numbers on office holders' profiles) or personal e-mail addresses on any page.")

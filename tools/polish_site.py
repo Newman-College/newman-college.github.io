@@ -18,11 +18,30 @@ SUBS = [
     (r">\s*(To be added|To be fixed|Title to be added)\s*<", ">—<"),
     (r"— Title to be added", "—"),
 ]
+# Paragraphs of prose are justified (class "j", see style.css); names, titles, short lines and lines broken with <br>
+# (addresses, contact details) are not, because justifying a short line stretches the spaces between its words.
+PARA = re.compile(r"<p(\s[^>]*)?>(.*?)</p>", re.S)
+MIN_CHARS = 160
+
+
+def mark_prose(m):
+    attrs, inner = m.group(1) or "", m.group(2)
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner)).strip()
+    if len(text) < MIN_CHARS or "<br" in inner or re.search(r'class="[^"]*\bj\b', attrs):
+        return m.group(0)
+    if 'class="' in attrs:
+        attrs = attrs.replace('class="', 'class="j ', 1)
+    else:
+        attrs += ' class="j"'
+    return f"<p{attrs}>{inner}</p>"
+
+
 n = 0
 for p in glob.glob(f"{root}/**/*.html", recursive=True):
     s = open(p, encoding="utf-8").read(); t = s
     for a, b in SUBS:
         t = re.sub(a, b, t)
+    t = PARA.sub(mark_prose, t)
     if t != s:
         open(p, "w", encoding="utf-8").write(t); n += 1
 print(f"Polished {n} pages.")

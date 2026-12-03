@@ -421,6 +421,7 @@ for _d, _t, _u in ANNOUNCEMENTS:
         ACHIEVEMENTS.append({"date": _d, "kind": _k, "dept": _s, "title": _t, "text": _txt, "href": f"news/{_m.group(1)}.html"})
 def club_photo_src(p, card=True):
     if p.startswith("U:"): return U + p[2:], U + p[2:]
+    if p.startswith("https://"): return p, p          # a full address (old banners, photographs uploaded in the admin)
     return "{R}" + p + ("-card" if card else "") + ".jpg", "{R}" + p + ".jpg"
 def club_photo(p, cap, href="", cls="cphoto"):
     sm, full = club_photo_src(p)
@@ -850,11 +851,10 @@ def fac_slug(name):
 
 def person(f, dept=None, show_dept=False, link=True):
     head = '<span class="pill gold hd">Head</span>' if f.get("head") else ""
-    mail = f'<div class="m">{e(f["email"])}</div>' if f.get("email") else ""
     dl = f'<div class="dep">{e(DEPARTMENTS[dept]["name"])}</div>' if (show_dept and dept) else ""
     dd = (f' data-dept="{dept}" data-dname="{e(DEPARTMENTS[dept]["name"])}"' if dept else "") + f' data-rank="{fac_rank(f, False)}" data-key="{e(name_sort_key(f["name"]))}" data-head="{1 if f.get("head") else 0}"'
     slug = fac_slug(f["name"])
-    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(f["qual"])}</div>{mail}{dl}'''
+    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(f["qual"])}</div>{dl}'''
     if link and slug:
         return f'<a class="person{" head" if f.get("head") else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
     return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
@@ -1060,7 +1060,7 @@ def prayer_html():
 
 
 def build_about():
-    ms = "".join(f"<li><b>{y}</b>{e(t)}</li>" for y, t in MILESTONES)
+    ms = timeline(MILESTONES)
     naac = table(["Cycle", "Year", "Grade", "CGPA"], [("2nd cycle (re-accreditation)", "2007", "A", "—"), ("3rd cycle", "2016", "A", "3.32"), ("4th cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
     fund = "".join(f"<span>{e(x)}</span>" for x in FUNDING)
     from data_pages import VISION, MISSION, CORE_VALUES, VISION_CLOSING
@@ -1093,8 +1093,8 @@ def build_about():
   <div class="card prayer" id="college-prayer"><div class="eyebrow">College prayer</div><h3>Lead, Kindly Light</h3>{prayer_html()}
   <p class="by">St. John Henry Newman, 1833. The fourth verse was added later by Bishop Edward H. Bickersteth.</p></div>
 </div></section>
-<section class="section soft" id="history"><div class="wrap split"><div><div class="eyebrow">History</div><h2>Milestones</h2><ul class="timeline">{ms}</ul></div>
-<div id="accreditation"><div class="eyebrow">Accreditation</div><h2>Accreditation & recognition</h2>{naac}<p class="note" style="margin-top:10px">The fourth-cycle CGPA of 3.71 is the highest in Kerala under NAAC's revised framework.</p><h3 style="margin-top:26px">Schemes & support</h3><div class="chips">{fund}</div>
+<section class="section soft" id="history"><div class="wrap"><div class="eyebrow">History</div><h2>Milestones</h2>{ms}</div></section>
+<section class="section"><div class="wrap"><div id="accreditation"><div class="eyebrow">Accreditation</div><h2>Accreditation & recognition</h2>{naac}<p class="note" style="margin-top:10px">The fourth-cycle CGPA of 3.71 is the highest in Kerala under NAAC's revised framework.</p><h3 style="margin-top:26px">Schemes & support</h3><div class="chips">{fund}</div>
 <p style="margin-top:18px">Selected under the DST-FIST programme (₹90 lakh outlay) and the DBT Star College scheme (2021, covering Botany & Biotechnology, Chemistry, Physics and Mathematics). Dr. A.P.J. Abdul Kalam visited the college on 18 December 2005.</p></div></div></section>
 '''
     layout("about.html", "About", body, "about")
@@ -1158,6 +1158,34 @@ def gov_card(name, role, fac_name=None):
     return f'<div class="g"><b>{e(name)}</b><span>{e(role)}</span></div>'
 
 
+
+from official_phones_2627 import OFFICIAL_PHONES
+import scholarships_2627 as SCH
+
+def official_phone(slug):
+    """(display text, tel: address) of the official phone of the Principal, Vice-Principals, Bursar, nodal officer
+    or a head of department, or None. Marked data-official-phone so the privacy check allows it only there."""
+    n = re.sub(r"\D", "", OFFICIAL_PHONES.get(slug, ""))
+    if len(n) == 10 and n[0] in "6789":
+        return f"+91 {n[:5]} {n[5:]}", f"tel:+91{n}"
+    if 10 <= len(n) <= 11 and n.startswith("0"):
+        return f"{n[:5]} {n[5:]}", f"tel:+91{n[1:]}"
+    return None
+
+def timeline(items):
+    """Milestones as a timeline: one marker per year (events of the same year together), alternating sides on wide
+    screens and a single column on narrow ones (style.css, .tl)."""
+    years = []
+    for y, t in items:
+        if years and years[-1][0] == y:
+            years[-1][1].append(t)
+        else:
+            years.append((y, [t]))
+    lis = ""
+    for y, ts in years:
+        body = (f"<p>{e(ts[0])}</p>" if len(ts) == 1 else "<ul>" + "".join(f"<li>{e(t)}</li>" for t in ts) + "</ul>")
+        lis += f'<li class="tl-item"><span class="tl-year">{e(y)}</span><div class="tl-card">{body}</div></li>'
+    return f'<div class="tl-wrap"><ol class="tl">{lis}</ol></div>'
 
 def idlinks(L):
     out = []
@@ -1256,10 +1284,13 @@ def build_faculty_profile(f, dslug):
     links = idlinks(p.get("links", {}))
     hero_links = "".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in links)
     if f.get("email"): hero_links = f'<a href="mailto:{e(f["email"])}">E-mail</a>' + hero_links
+    phone = official_phone(slug)
+    if phone: hero_links = f'<a href="{phone[1]}" data-official-phone>Phone {e(phone[0])}</a>' + hero_links
     head = f'''<section class="page-hero">{SLANTS}<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{R}}index.html">Home</a><span>/</span><a href="{{R}}faculty.html">Faculty</a><span>/</span><a href="{{R}}departments/{dslug}.html#faculty">{e(d["name"])}</a></nav>
 <div class="prof-head">{avatar(f["name"], f["photo"], big=True)}<div><h1>{e(f["name"])}</h1><p class="role">{e(f["desig"])}<br><a href="{{R}}departments/{dslug}.html">{e(d["title"])}</a></p>{f'<div class="idlinks">{hero_links}</div>' if hero_links else ''}</div></div></div>{ridges()}</section>'''
     facts = [("Department", f'<a href="{{R}}departments/{dslug}.html">{e(d["name"])}</a>'), ("School", f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>'), ("Designation", e(f["desig"])), ("Qualifications", e(f["qual"]))]
     if f.get("email"): facts.append(("E-mail", f'<a href="mailto:{e(f["email"])}">{e(f["email"])}</a>'))
+    if phone: facts.append(("Phone", f'<a href="{phone[1]}" data-official-phone>{e(phone[0])}</a>'))
     if p.get("pubs_total"): facts.append(("Publications listed", str(p["pubs_total"])))
     fh = "".join(f"<li><span>{k}</span><b>{v}</b></li>" for k, v in facts if v)
     ids = ticks([]) if False else ("".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a></li>' for t, u in links))
@@ -1268,7 +1299,9 @@ def build_faculty_profile(f, dslug):
     side = f'''<aside class="side"><div class="box"><h2 class="bh">At a glance</h2><ul class="facts">{fh}</ul></div>{ids_box}
 {f'<div class="box"><h2 class="bh">Colleagues in {e(d["name"])}</h2><ul class="ticks" style="font-size:.9rem">{colleagues}</ul></div>' if colleagues else ""}</aside>'''
     main = sec("about", "About", f"<p>{e(about)}</p>") + (sec("college-roles", "College roles, 2026–27", croles) if croles else "") + sec("education", "Education", edu) + sec("experience", "Experience", exp) + sec("interests", "Research interests", intr) + sec("publications", "Publications", pubs) + sec("projects", "Projects and grants", proj) + sec("supervision", "Research supervision", guid) + sec("awards", "Awards and honours", awards) + sec("roles", "Academic roles and memberships", roles) + sec("activities", "Talks, training and other activities", other)
-    body = head + f'<div class="wrap prof"><div>{main}<p class="note">Personal phone numbers and personal e-mail addresses are not shown.</p></div>{side}</div>'
+    pnote = ("The phone number shown is the official contact number of this office. Personal e-mail addresses are not shown." if phone
+             else "Personal phone numbers and personal e-mail addresses are not shown.")
+    body = head + f'<div class="wrap prof"><div>{main}<p class="note">{pnote}</p></div>{side}</div>'
     st = " ".join([f["name"], f["desig"], f["qual"], d["name"]] + p.get("interests", []) + [t for a, t, v, y in p.get("pubs", [])])
     layout(f"faculty/{slug}.html", f["name"], body, "academics", desc=about[:155], search_text=st, kind="person", sub=f'{f["desig"]}, {d["name"]}')
 
@@ -1373,6 +1406,9 @@ def dept_page(slug):
     rs = d.get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
     phd_year = next((y for n, s, y in PHD if s == slug), None)
     tabs = [("overview", "Overview"), ("history", "History"), ("programmes", "Programmes"), ("faculty", "Faculty"), ("bos", "Board of Studies"), ("research", "Research"), ("achievements", "Achievements"), ("activities", "Activities & Facilities")]
+    _aw, _ow = SCH.awards_of(slug)
+    if _aw or _ow:
+        tabs.insert(7, ("awards", "Awards & Endowments"))
     tabbar = "".join(f'<a href="#{t}" data-tab="{t}">{n}</a>' for t, n in tabs)
     sidenav = "".join(f'<a href="#{t}" data-tab="{t}">{n}</a>' for t, n in tabs)
 
@@ -1419,7 +1455,7 @@ def dept_page(slug):
 
     # ---------- History ----------
     hist = "".join(f"<p>{e(p)}</p>" for p in HISTORY.get(slug, [])) or todo("A detailed history of the department: when it started, how its programmes grew, and its heads over the years.")
-    ms = f'<ul class="timeline">{"".join(f"<li><b>{y}</b>{e(t)}</li>" for y, t in d["milestones"])}</ul>' if d["milestones"] else todo("Milestones with years.")
+    ms = timeline(d["milestones"]) if d["milestones"] else todo("Milestones with years.")
     def _fli(x):
         p = posts_of(x)
         return f"<li>{e(dagger(with_title(x)))}" + (f' <span class="meta">({e("; ".join(p))})</span>' if p else "") + "</li>"
@@ -1505,6 +1541,14 @@ def dept_page(slug):
     if not re.sub(r"<[^>]+>", "", _achb).strip():
         _achb = '<p>Achievements of students and teachers across the college are listed on the <a href="{R}achievements.html">Achievements page</a>.</p>'
     achievements = f'<div class="panel" id="achievements"><h2>Achievements</h2>{_achb}</div>'
+    awards = ""
+    if _aw or _ow:
+        _rows = "".join(f'<div class="award"><b>{e(a)}</b><span>{e(f_)}</span><span class="meta">Instituted by {e(by)}</span></div>' for a, f_, by in _aw)
+        _oth = ticks([f"{n} (instituted by {by})" for n, by in _ow]) if _ow else ""
+        awards = (f'<div class="panel" id="awards"><h2>Awards and endowments</h2><p>Endowment awards of the department, instituted by benefactors, teachers and alumni. '
+                  f'Each awardee receives the interest on the endowment. From the Handbook &amp; Calendar 2026–27.</p>'
+                  + (f'<div class="card award-dept">{_rows}</div>' if _rows else "") + (f'<h3 style="margin-top:22px">Lectures and quizzes</h3>{_oth}' if _oth else "")
+                  + '<p style="margin-top:14px"><a href="{R}scholarships.html">All scholarships, endowments and fee concessions</a></p></div>')
 
     # ---------- Activities & facilities ----------
     act = ticks(d["activities"]) if d["activities"] else todo("Seminars, association activities, extension work and events.")
@@ -1522,8 +1566,8 @@ def dept_page(slug):
 <div class="box"><h2 class="bh">Part of</h2><p style="margin:0 0 8px"><a href="{{R}}schools/{ssl}.html"><strong>{e(sname)}</strong></a></p>{f'<ul class="ticks" style="font-size:.92rem">{others}</ul>' if others else ''}</div>
 <div class="box"><h2 class="bh">Contact</h2><p style="margin:0;font-size:.9rem">{e(d["title"])}<br>Newman College, Thodupuzha – 685 585<br>04862-222686</p></div></aside>'''
     badges = [d["badge"]] + (["Research centre"] if phd_year else [])
-    hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', d["hero"], badges)
-    body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{faculty}{english}{bos_panel(slug)}{research}{achievements}{activities}</div></div>'
+    hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges)
+    body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
     st = " ".join([d["title"], d["name"], ov] + HISTORY.get(slug, []) + [f["name"] + " " + f["desig"] for f in d["faculty"]] + [p[1] for p in d["programmes"]])
     layout(f"departments/{slug}.html", d["title"], body, "academics", desc=(ov[:155] if ov else d["title"]), search_text=st, kind="dept", sub=sname)
 

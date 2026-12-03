@@ -225,13 +225,15 @@ def newsletters():
 
 
 def gallery_photos():
+    """Photographs uploaded in the admin, newest first, with the departments and clubs they are tagged with:
+    [{"url", "caption", "departments", "clubs"}]. Untagged photographs belong to the college in general."""
     out = []
     for it in sorted(items("gallery"), key=item_date, reverse=True):
         for f in it.get("files") or []:
             if isinstance(f, dict) and str(f.get("mime", "")).startswith("image/"):
                 u = storage_url(f.get("path", ""))
                 if u:
-                    out.append((u, it["title"]))
+                    out.append({"url": u, "caption": it["title"], "departments": tags(it, "department"), "clubs": tags(it, "club")})
     return out
 
 
@@ -333,6 +335,12 @@ def apply(B, P):
         for s in B.DEPARTMENTS:
             B.DEPARTMENTS[s]["faculty"] = by_dept[s]
             B.OFFICIAL_FACULTY_ORDER[s] = [f["name"] for f in by_dept[s]]
+        # Official phones of office holders and heads: the database's, once it has the field (008_phones_people.sql)
+        if any("official_phone" in x for x in faculty):
+            B.OFFICIAL_PHONES.clear()
+            for x in faculty:
+                if re.fullmatch(r"[6-9]\d{9}|0\d{9,10}", str(x.get("official_phone") or "")):
+                    B.OFFICIAL_PHONES[x["slug"]] = x["official_phone"]
         # Names elsewhere on the site (committees, research guides) link to a profile only if the teacher is listed
         for n in [n for n, sl in B.SLUG_BY_NAME.items() if sl not in dbslugs]:
             del B.SLUG_BY_NAME[n]

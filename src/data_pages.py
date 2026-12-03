@@ -243,7 +243,7 @@ FAC_GROUPS = [
                          "Group sessions on stress, examination anxiety, relationships and study skills, especially for first-year students.",
                          "Where needed, students are referred to qualified professionals outside the college, with their consent."], ""),
         ("Jeevani Centre for Student Wellbeing", ["Jeevani is the Government of Kerala's mental-health programme for college students, started in 2019–20 by the Directorate of Collegiate Education with technical support from NIMHANS, Bengaluru.",
-                         "A trained Jeevani counsellor is available on campus.",
+                         "A trained Jeevani counsellor, Abhijith C. Aji, is available on campus.",
                          "Services: confidential counselling for students and staff, mental-health awareness classes, workshops on stress management and life skills, and early identification of students who need support.",
                          "Tele-MANAS, the national mental-health helpline, is free and open round the clock: 14416."], ""),
         ("Mentoring", ["Every student has a teacher mentor, with about 20 students per mentor.", "Individual mentoring sessions at least twice a semester; one or two class advisors for each class.", "The IQAC Mentoring Committee monitors the system."], ""),

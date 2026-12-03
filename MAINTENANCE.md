@@ -74,6 +74,9 @@ To try changes before they go live, `./build.sh staging` makes a copy that searc
 | Handbook & Calendar PDFs (Academics → Academic calendars) | `src/data_pages.py` → `ACADEMIC_CALENDARS` | Keep the last five years. For a new year: run `python3 tools/redact_phones.py new.pdf src/assets/uploads/calendars/handbook-calendar-2027-28.pdf` (needs `pip install pymupdf`), look at the pages it reports, add the year at the top of the list and remove the oldest. Never publish a handbook without running the tool: the printed one lists every teacher's mobile number. |
 | Committees, cells, clubs and forums (Task Force) | `src/committees_2627.py` | All 199 committees of 2026–27, shown on Governance → Committees and cells, the Cells page, club pages, the Innovation page and the Research page. Generated from the handbook with `tools/handbook/parse_task_force.py` and `tools/handbook/make_committees.py`, then checked against the printed pages; small corrections can be made by hand in the file. Student representatives are not named. A teacher's name is shown as on their profile when it matches one (`src/committees_view.py`, `ALIASES`). |
 | Office staff and college officers | `src/data_pages.py` → `OFFICE_STAFF`, `ADMIN_OFFICERS` | From the Handbook & Calendar 2026–27, pages 29–31. |
+| Official phones of the principal, vice-principals, bursar, nodal officer and heads | `src/official_phones_2627.py` | Shown only on that person's own profile (Phone button and At a Glance). The privacy check allows one such number per profile and no others. When the database is connected, the admin panel's “Official phone” field wins. |
+| Endowment awards, endowment lectures and quizzes, government scholarships, fee concessions | `src/scholarships_2627.py` | From the Handbook & Calendar 2026–27. Shown on Academics → Scholarships, and on a department's “Awards & Endowments” tab when it has any. Deposit numbers and amounts are left out on purpose. |
+| Milestones (About → History) | `src/data.py` → `MILESTONES` | Drawn as a timeline grouped by year (`timeline()` in `src/build.py`). |
 | Recent publications found in OpenAlex | `src/pubs_openalex.py` | Works affiliated to Newman College, 2023–2026. Add or correct entries by hand; each lists the teachers it belongs to. The build merges them into the profiles, newest first, links DOIs and replaces older untitled announcements of the same work. |
 | Governance (Managing Council, College Council, IQAC) | `src/build.py` → `MANAGING_COUNCIL`, `COLLEGE_COUNCIL`, `IQAC_MEMBERS` | |
 | Retired staff, former heads, rank holders, placements | `src/data_pages.py` → `RETIRED`, `SUCCESSION`, `RANK_HOLDERS`, `PLACEMENTS` | |
@@ -94,6 +97,9 @@ To try changes before they go live, `./build.sh staging` makes a copy that searc
 - Where information is missing, leave the “To be added” box rather than guessing. `CONTENT-TODO.md`
   (rebuilt by `./build.sh`) lists every one of them, page by page, so it can be sent to departments.
 - Use British spelling (programme, organise, centre).
+- Paragraphs of 160 characters or more are justified automatically (`tools/polish_site.py`); headings, names and short
+  lines are never justified. The faculty directory shows name, designation and qualifications only; e-mail addresses and
+  official phones appear on the profile pages. Department pages have no banner photograph in the title.
 
 **Photographs**: put JPEGs in `src/assets/photos/` (or a dated folder under `src/assets/uploads/`), no wider than 1600 px, saved at about 80 % quality.
 PDFs go in `src/assets/uploads/` too; `python3 tools/import_assets.py <folder>` copies a batch and shrinks large PDFs.
@@ -103,6 +109,9 @@ photograph for the enlarged view in `src/assets/photos/faculty/`, and lists the 
 (background, colours) is not changed. It needs `pip install opencv-python pillow`. If a crop looks wrong, crop the photo by
 hand to a 4:5 head-and-shoulders shape and save it over `src/assets/photos/faculty/<name>.jpg`. Three older photos are still
 set in `LOCAL_PHOTOS` in `src/build.py`.
+Gallery page: “College and campus” shows untagged photos from the admin panel and `GALLERY`; “Arts, sports and service” is
+`GALLERY_ALBUM`; “Departments” has one group per department (photos tagged to it in the admin panel, its old banner and
+`DEPT_PHOTOS`) with a link to the department page; “Clubs and forums” is `CLUB_PHOTOS` plus club-tagged photos.
 Event photographs: the captioned set at the top of the gallery is `GALLERY_ALBUM`, photos on a department page are
 `DEPT_PHOTOS`, and photos on the Facilities cards are `FAC_PHOTOS` (all in `src/data_pages.py`). Save each photo as
 `<name>.jpg` (up to 1280 px) and `<name>-card.jpg` (720 px) in `src/assets/photos/site/`.
