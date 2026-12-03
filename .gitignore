@@ -1,0 +1,14 @@
+# Built output and local files: the website is built by ./build.sh and published by the workflow on main
+/site/
+/dist/
+/private/
+/archive/
+/shots/
+/admin/
+/interact.py
+/shoot.py
+__pycache__/
+*.pyc
+node_modules/
+# Downloaded from the admin database at build time (tools/db_snapshot.py)
+/src/content/db_snapshot.json

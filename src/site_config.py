@@ -1,0 +1,36 @@
+"""Site-wide settings. Edit this file, then run ./build.sh (or: python3 pages_v4.py) to rebuild.
+
+PRODUCTION
+    True  -> public build: pages can be indexed by search engines, sample (format-only) entries are
+             left out and the internal "notes" page is not published.
+    False -> staging build: every page carries "noindex", sample entries and the notes page are kept.
+SITE_URL
+    The address the site will be published at, without a trailing slash. Used for canonical links,
+    the sitemap, social-media previews and structured data.
+ANALYTICS
+    Off by default. To turn on privacy-friendly, cookie-free statistics (for example Plausible or a
+    self-hosted Umami), set "provider", "src" and "domain", and mention it in the Privacy Policy.
+ENQUIRY
+    The contact form posts to enquiry.php (needs PHP on the server). Configure the recipient and the
+    secret key in private/enquiry-config.php on the server (see MAINTENANCE.md). Without PHP the form
+    falls back to opening the visitor's e-mail program.
+"""
+import os
+
+PRODUCTION = os.environ.get("NEWMAN_STAGING", "") == ""
+SITE_URL = os.environ.get("NEWMAN_SITE_URL", "https://newmancollege.ac.in").rstrip("/")
+SITE_NAME = "Newman College, Thodupuzha"
+DEFAULT_DESCRIPTION = ("Newman College, Thodupuzha: the first institution of higher education in Idukki district, Kerala. "
+                       "NAAC A++ (CGPA 3.71), affiliated to Mahatma Gandhi University, Kottayam.")
+OG_IMAGE = "assets/og-image.jpg"          # 1200 x 630, made by tools/make_icons.py
+LOCALE = "en_IN"
+
+ANALYTICS = {"provider": "", "src": "", "domain": ""}   # off
+
+ENQUIRY_ENDPOINT = "enquiry.php"
+ENQUIRY_CATEGORIES = ["Admissions", "Examinations", "Academic programmes", "Research", "Alumni", "General enquiry"]
+
+# Pages that exist only for the review committee; left out of the public build and the sitemap
+INTERNAL_PAGES = {"notes.html"}
+# When a policy detail has not been decided by the college, the page shows this placeholder
+PLACEHOLDER = "To be added"

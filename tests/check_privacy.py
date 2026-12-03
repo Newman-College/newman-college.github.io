@@ -1,0 +1,38 @@
+"""Stops the build if a page shows a mobile number or an e-mail address that is not the college's own.
+
+Teachers' mobile numbers and personal e-mail addresses are never published: a profile shows only the teacher's
+official @newmancollege.ac.in address. The college's own landlines (04862-...) are allowed.
+Run after a build:  python3 tests/check_privacy.py"""
+import glob, html, os, re, sys
+
+SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
+# a ten-digit Indian mobile number (starting 6-9), with or without +91 and spaces or hyphens
+MOBILE = re.compile(r"(?<![\d/=.-])(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{2}[\s-]?\d{5}(?![\d-])|(?<![\d/=.-])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d-])")
+MAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+OWN = ("@newmancollege.ac.in",)
+# Pages where phone numbers are published on purpose: the retired teachers' numbers from the Emeritus Newman directory,
+# at the college's request (30 November 2026). Current teachers' numbers are never shown.
+PHONES_ALLOWED = {"retired.html"}
+
+problems = []
+for f in sorted(glob.glob(SITE + "/**/*.html", recursive=True)):
+    raw = open(f, encoding="utf-8").read()
+    page = os.path.relpath(f, SITE)
+    # visible text only: drop scripts, styles and tags (links and image names often contain long digit runs)
+    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    for m in ([] if page in PHONES_ALLOWED else MOBILE.findall(text)):
+        problems.append(f"{page}: mobile number {m.strip()}")
+    for t in re.findall(r'href="tel:([^"]+)"', raw):
+        if page not in PHONES_ALLOWED and not re.sub(r"\D", "", t).startswith(("914862", "04862")):
+            problems.append(f"{page}: phone link {t}")
+    for m in set(MAIL.findall(text) + re.findall(r'mailto:([^"?]+)', raw)):
+        if not m.lower().endswith(OWN):
+            problems.append(f"{page}: e-mail address {m}")
+
+if problems:
+    print("Privacy check failed: these pages show a mobile number or a non-college e-mail address.")
+    for p in problems[:50]:
+        print("  " + p)
+    sys.exit(1)
+print("Privacy check: no mobile numbers (except the retired teachers' page) or personal e-mail addresses on any page.")

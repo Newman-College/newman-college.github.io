@@ -1,0 +1,116 @@
+[
+  {
+    "key": "conference",
+    "title": "Conference or seminar",
+    "description": "A page for a conference, seminar or symposium: dates, themes, programme, speakers, committee, registration and updates.",
+    "menu": "research",
+    "blocks": [
+      {"type": "callout", "text": "", "hint": "One line with the dates, venue and the last date for registration, for example: 12–13 February 2027, Newman College. Register by 31 January."},
+      {"type": "text", "title": "About the conference", "text": "", "hint": "Two or three short paragraphs: the theme, who it is for, and what participants will gain."},
+      {"type": "facts", "title": "Key details", "hint": "Fill in what applies; empty lines are left out.",
+       "rows": [{"label": "Dates", "value": ""}, {"label": "Venue", "value": ""}, {"label": "Mode", "value": ""}, {"label": "Organised by", "value": ""},
+                {"label": "Registration fee", "value": ""}, {"label": "Last date for abstracts", "value": ""}, {"label": "Contact", "value": ""}]},
+      {"type": "list", "title": "Themes and call for papers", "items": "", "hint": "One theme per line."},
+      {"type": "schedule", "title": "Programme", "rows": [], "hint": "One row per session: when, what, and who or where."},
+      {"type": "people", "title": "Speakers", "rows": [], "hint": "Name and affiliation of each speaker."},
+      {"type": "people", "title": "Organising committee", "rows": [], "hint": "Name and role, for example Convener or Joint Convener."},
+      {"type": "files", "title": "Downloads", "rows": [], "hint": "Brochure, call for papers, abstract template: upload each PDF."},
+      {"type": "links", "title": "Register", "rows": [], "hint": "The registration form and any other links."},
+      {"type": "items", "title": "Updates", "tag_type": "page", "tag": "", "kind": "", "limit": 10, "hint": "Notices tagged with this page appear here automatically, newest first."},
+      {"type": "gallery", "title": "Photographs", "rows": [], "hint": "Add photographs after the event."}
+    ]
+  },
+  {
+    "key": "event",
+    "title": "Event or programme",
+    "description": "A one-time event such as a fest, workshop, camp, sports meet or celebration.",
+    "menu": "campus",
+    "blocks": [
+      {"type": "callout", "text": "", "hint": "Date, time and venue in one line."},
+      {"type": "text", "title": "About the event", "text": "", "hint": "What it is, who can take part and how."},
+      {"type": "facts", "title": "Key details", "rows": [{"label": "Date", "value": ""}, {"label": "Time", "value": ""}, {"label": "Venue", "value": ""},
+                                                         {"label": "Open to", "value": ""}, {"label": "Organised by", "value": ""}, {"label": "Contact", "value": ""}]},
+      {"type": "schedule", "title": "Programme", "rows": [], "hint": "One row per item on the day."},
+      {"type": "people", "title": "Coordinators", "rows": [], "hint": "Teachers and students in charge."},
+      {"type": "links", "title": "Register or take part", "rows": [], "hint": "A registration form, if there is one."},
+      {"type": "items", "title": "Notices and results", "tag_type": "page", "tag": "", "kind": "", "limit": 10, "hint": "Notices tagged with this page appear here."},
+      {"type": "gallery", "title": "Photographs", "rows": [], "hint": "Add photographs after the event."}
+    ]
+  },
+  {
+    "key": "club",
+    "title": "Club, forum or cell",
+    "description": "A new club, forum, cell or committee: about, objectives, coordinators, office bearers and activities.",
+    "menu": "campus",
+    "blocks": [
+      {"type": "text", "title": "About", "text": "", "hint": "What the club or cell does and who can join."},
+      {"type": "list", "title": "Objectives", "items": "", "hint": "One objective per line."},
+      {"type": "people", "title": "Teachers in charge", "rows": [], "hint": "Name and role (Coordinator, Joint Coordinator)."},
+      {"type": "people", "title": "Office bearers", "rows": [], "hint": "Student office bearers for the current year."},
+      {"type": "items", "title": "Activities and achievements", "tag_type": "page", "tag": "", "kind": "", "limit": 12, "hint": "Items tagged with this page appear here. If the club is in the Clubs list, choose that instead."},
+      {"type": "gallery", "title": "Photographs", "rows": []},
+      {"type": "facts", "title": "Contact", "rows": [{"label": "E-mail", "value": ""}, {"label": "Meets", "value": ""}]}
+    ]
+  },
+  {
+    "key": "section",
+    "title": "New section (its own menu tab)",
+    "description": "A landing page for a new part of the website, shown as its own tab in the main menu, with links to its pages.",
+    "menu": "top",
+    "blocks": [
+      {"type": "text", "title": "", "text": "", "hint": "A short introduction to this part of the website."},
+      {"type": "links", "title": "In this section", "rows": [], "hint": "Links to the pages in this section, for example pages made from other templates."},
+      {"type": "items", "title": "Latest", "tag_type": "page", "tag": "", "kind": "", "limit": 8, "hint": "Notices tagged with this page appear here."},
+      {"type": "facts", "title": "Contact", "rows": [{"label": "Office", "value": ""}, {"label": "E-mail", "value": ""}, {"label": "Phone", "value": ""}]}
+    ]
+  },
+  {
+    "key": "centre",
+    "title": "Centre, course or programme",
+    "description": "A new centre, certificate course, add-on programme or study centre.",
+    "menu": "academics",
+    "blocks": [
+      {"type": "text", "title": "About", "text": "", "hint": "What the centre or course offers and who it is for."},
+      {"type": "facts", "title": "At a glance", "rows": [{"label": "Duration", "value": ""}, {"label": "Eligibility", "value": ""}, {"label": "Seats", "value": ""},
+                                                         {"label": "Fee", "value": ""}, {"label": "Mode", "value": ""}, {"label": "Certificate from", "value": ""}]},
+      {"type": "list", "title": "What you will learn", "items": "", "hint": "One outcome per line."},
+      {"type": "table", "title": "Course structure", "text": "", "hint": "First line is the header, cells separated by | , for example: Module | Topics | Hours"},
+      {"type": "people", "title": "Faculty", "rows": []},
+      {"type": "files", "title": "Downloads", "rows": [], "hint": "Syllabus, application form, prospectus."},
+      {"type": "links", "title": "Apply", "rows": []}
+    ]
+  },
+  {
+    "key": "documents",
+    "title": "Documents and reports",
+    "description": "A list of documents: reports, minutes, policies, certificates or forms.",
+    "menu": "iqac",
+    "blocks": [
+      {"type": "text", "title": "", "text": "", "hint": "What these documents are and who they are for."},
+      {"type": "files", "title": "Documents", "rows": [], "hint": "Upload each PDF and give it a clear name, newest first."},
+      {"type": "links", "title": "Related pages", "rows": []}
+    ]
+  },
+  {
+    "key": "notice-board",
+    "title": "Notice board",
+    "description": "A page that collects notices on one subject, for example a recruitment, a special drive or an admission round.",
+    "menu": "none",
+    "blocks": [
+      {"type": "callout", "text": "", "hint": "The most important point, for example a last date."},
+      {"type": "text", "title": "", "text": "", "hint": "Background in a few sentences."},
+      {"type": "items", "title": "Notices", "tag_type": "page", "tag": "", "kind": "", "limit": 30, "hint": "Notices tagged with this page appear here, newest first."},
+      {"type": "files", "title": "Forms and documents", "rows": []},
+      {"type": "facts", "title": "Contact", "rows": [{"label": "Office", "value": ""}, {"label": "Phone", "value": ""}, {"label": "E-mail", "value": ""}]}
+    ]
+  },
+  {
+    "key": "simple",
+    "title": "Simple page",
+    "description": "A plain page with a heading and text, to build up block by block.",
+    "menu": "none",
+    "blocks": [
+      {"type": "text", "title": "", "text": "", "hint": "Write the page here. Leave a blank line between paragraphs."}
+    ]
+  }
+]

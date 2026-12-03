@@ -1,0 +1,537 @@
+# -*- coding: utf-8 -*-
+"""Content from the admin panel's database, for the website build.
+
+The build reads one file, content/db_snapshot.json, made by tools/db_snapshot.py from the database
+(the public, read-only snapshot: published items, active people, published pages and the picker lists).
+When the file is absent the site is built from the Python data files alone, exactly as before.
+
+Everything taken from the snapshot is treated as untrusted text: it is escaped when written into a page,
+links must be https://, mailto:, tel: or a path on this site, and files must be in the college's storage."""
+import datetime, html, json, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PATH = os.environ.get("NEWMAN_DB_SNAPSHOT") or os.path.join(HERE, "content", "db_snapshot.json")
+TEMPLATES_PATH = os.path.join(HERE, "content", "page_templates.json")
+
+e = lambda s: html.escape(str(s), quote=True)
+
+
+class SnapshotError(ValueError):
+    pass
+
+
+def _load():
+    if not os.path.isfile(PATH):
+        return None
+    try:
+        with open(PATH, encoding="utf-8") as f:
+            snap = json.load(f)
+    except ValueError as err:
+        raise SnapshotError(f"{PATH} is not valid JSON ({err}). Fetch it again with tools/db_snapshot.py.")
+    if not isinstance(snap, dict) or snap.get("version") != 1:
+        raise SnapshotError(f"{PATH} is not a version 1 snapshot. Fetch it again with tools/db_snapshot.py.")
+    for k in ("tag_options", "people", "items", "pages"):
+        if not isinstance(snap.get(k) or [], list):
+            raise SnapshotError(f"{PATH}: '{k}' should be a list.")
+        snap[k] = snap.get(k) or []
+    return snap
+
+
+SNAP = _load()
+
+
+def enabled():
+    return SNAP is not None
+
+
+# ------------------------------------------------------------------ safe links and files
+_FILE_PATH = re.compile(r"^[a-z]+/\d{4}/[a-z0-9][a-z0-9-]*\.(pdf|jpg|jpeg|png|webp)$")
+_SITE_PATH = re.compile(r"^/[A-Za-z0-9][A-Za-z0-9/_.#?=&%-]*$")
+
+
+def storage_url(path):
+    """Public address of a file in the college's storage, or '' when the path is not one of ours."""
+    if not path:
+        return ""
+    if path.startswith("https://"):
+        return safe_href(path)
+    if not _FILE_PATH.match(path):
+        return ""
+    base = (SNAP or {}).get("storage_base", "")
+    if not base.startswith("https://"):
+        return ""
+    return base.rstrip("/") + "/" + path
+
+
+def safe_href(url):
+    """A link the site may use: https://, mailto:, tel:, or a path on this site (written as {R}path)."""
+    url = (url or "").strip()
+    if re.match(r"^https://[^\s\"'<>]+$", url):
+        return url
+    if re.match(r"^mailto:[^\s\"'<>@]+@[^\s\"'<>]+$", url) or re.match(r"^tel:\+?[0-9 -]{6,20}$", url):
+        return url
+    if _SITE_PATH.match(url) and ".." not in url:
+        return "{R}" + url[1:]
+    return ""
+
+
+# ------------------------------------------------------------------ items
+NOTICE_CATEGORY = {"news": "news", "notice": "news", "event": "events", "achievement": "achievements", "exam": "exams",
+                   "timetable": "timetables", "result": "results", "admission": "admissions", "tender": "tenders"}
+AUDIENCE_TO_KIND = [("sports", "sports"), ("alumni", "alumni"), ("students", "students"), ("faculty", "faculty"),
+                    ("staff", "institutional"), ("institutional", "institutional")]
+
+
+def items(kind=None):
+    for it in (SNAP or {}).get("items", []):
+        if not isinstance(it, dict) or not it.get("slug") or not it.get("title"):
+            continue
+        if kind and it.get("kind") != kind:
+            continue
+        yield it
+
+
+def tags(it, t):
+    return [x.get("tag") for x in it.get("tags") or [] if isinstance(x, dict) and x.get("type") == t and x.get("tag")]
+
+
+def item_date(it):
+    d = it.get("event_date") or (it.get("published_at") or "")[:10]
+    try:
+        return datetime.date.fromisoformat(d).isoformat()
+    except ValueError:
+        return datetime.date.today().isoformat()
+
+
+def extra(it):
+    x = it.get("extra")
+    return x if isinstance(x, dict) else {}
+
+
+def _x(it, key):
+    v = extra(it).get(key)
+    return "" if v is None else str(v).strip()
+
+
+def item_page(it):
+    """The site page of an item, if it has one (notices, news, events and achievements do)."""
+    return f"news/{it['slug']}.html" if it.get("kind") in NOTICE_CATEGORY else ""
+
+
+def item_link(it):
+    """The main link of an item: its file, else its web link."""
+    for f in it.get("files") or []:
+        u = storage_url(f.get("path", "")) if isinstance(f, dict) else ""
+        if u:
+            return u
+    return safe_href(it.get("link_url"))
+
+
+def _text_with_details(it):
+    txt = (it.get("body") or "").strip()
+    k = it.get("kind")
+    bits = []
+    if k == "event":
+        if _x(it, "time"): bits.append(f"Time: {_x(it, 'time')}.")
+        if _x(it, "venue"): bits.append(f"Venue: {_x(it, 'venue')}.")
+        if _x(it, "end_date"): bits.append(f"Until {_x(it, 'end_date')}.")
+    if k == "tender" and _x(it, "closing_date"):
+        bits.append(f"Last date for tenders: {_x(it, 'closing_date')}.")
+    if bits:
+        txt = (txt + "\n\n" if txt else "") + " ".join(bits)
+    return txt or it["title"]
+
+
+def notices(departments=()):
+    """Items shown as notices, in the shape of content/notices.csv rows (content_notices.load adds them)."""
+    out = []
+    for it in items():
+        cat = NOTICE_CATEGORY.get(it.get("kind"))
+        if not cat:
+            continue
+        dep = next((d for d in tags(it, "department") if not departments or d in departments), "")
+        out.append({"date": item_date(it), "category": cat, "title": it["title"], "text": _text_with_details(it),
+                    "dept": dep, "link": item_link(it), "slug": it["slug"], "db": True})
+    return out
+
+
+def achievement_kind(it):
+    aud = set(tags(it, "audience"))
+    return next((k for a, k in AUDIENCE_TO_KIND if a in aud), "students")
+
+
+def achievements(departments=(), clubs=()):
+    out = []
+    for it in items("achievement"):
+        dep = next((d for d in tags(it, "department") if d in departments), "")
+        club = next((c for c in tags(it, "club") if c in clubs), "")
+        out.append({"date": item_date(it), "kind": achievement_kind(it), "dept": dep, "title": it["title"],
+                    "text": (it.get("body") or "").strip(), "href": f"news/{it['slug']}.html", "club": club})
+    return out
+
+
+def publications():
+    """(by_person, by_department): publications from the admin, as (authors, title, venue, year) with an optional DOI."""
+    by_person, by_dept = {}, []
+    for it in items("publication"):
+        year = _x(it, "year") or item_date(it)[:4]
+        rec = (_x(it, "authors"), it["title"], _x(it, "venue"), year)
+        doi = _x(it, "doi")
+        doi = doi if re.match(r"^10\.\d{4,9}/\S+$", doi) else ""
+        people = tags(it, "person")
+        for p in people:
+            by_person.setdefault(p, []).append((rec, doi))
+        if not people:
+            for d in tags(it, "department")[:1]:
+                by_dept.append((rec, d, doi))
+    return by_person, by_dept
+
+
+def ranks(departments=()):
+    out = []
+    for it in items("rank"):
+        dep = next((d for d in tags(it, "department") if d in departments), "")
+        try:
+            rank = int(_x(it, "rank"))
+        except ValueError:
+            continue
+        level = _x(it, "level") if _x(it, "level") in ("UG", "PG") else "UG"
+        year = _x(it, "year") or item_date(it)[:4]
+        if dep and _x(it, "student") and re.match(r"^(19|20)\d\d$", year):
+            out.append((level, year, rank, _x(it, "student"), _x(it, "programme"), dep, _x(it, "score")))
+    return out
+
+
+def placements():
+    out = []
+    for it in items("placement"):
+        people = []
+        for line in (_x(it, "students") or "").splitlines():
+            if line.strip():
+                n, _, q = line.partition(",")
+                people.append((n.strip(), q.strip()))
+        if people and _x(it, "company"):
+            out.append((_x(it, "year") or item_date(it)[:4], _x(it, "company"), it["title"], people, "", ""))
+    return out
+
+
+def newsletters():
+    out = []
+    for it in sorted(items("newsletter"), key=item_date, reverse=True):
+        u = item_link(it)
+        if u.startswith("https://"):
+            out.append((it["title"], u))
+    return out
+
+
+def gallery_photos():
+    out = []
+    for it in sorted(items("gallery"), key=item_date, reverse=True):
+        for f in it.get("files") or []:
+            if isinstance(f, dict) and str(f.get("mime", "")).startswith("image/"):
+                u = storage_url(f.get("path", ""))
+                if u:
+                    out.append((u, it["title"]))
+    return out
+
+
+# ------------------------------------------------------------------ people
+def _tuples(rows, keys):
+    out = []
+    for r in rows or []:
+        if isinstance(r, dict):
+            out.append(tuple(r.get(k) if r.get(k) is not None else "" for k in keys))
+        elif isinstance(r, (list, tuple)) and len(r) == len(keys):
+            out.append(tuple(r))
+    return out
+
+
+def _strings(rows):
+    return [str(x) for x in rows or [] if isinstance(x, (str, int)) and str(x).strip()]
+
+
+# Profile links: anything else (a script address, a typo) is left out of the page.
+LINK_RULES = {"scholar": r"^(https?://[^\s\"'<>]+|[A-Za-z0-9_-]{6,40})$", "orcid": r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$",
+              "scopus": r"^[A-Za-z0-9-]{1,30}$", "vidwan": r"^[0-9]{1,12}$",
+              "web": r"^https?://[^\s\"'<>]+$", "cv": r"^https?://[^\s\"'<>]+$"}
+
+TALK_TYPES = {"invited": "Invited talk", "paper": "Paper presented", "attended": "Attended", "resource": "Resource person",
+              "training": "Training", "organised": "Organised", "other": ""}
+
+
+def talk_text(t):
+    kind = TALK_TYPES.get(t.get("type") or "other", "")
+    bits = [x for x in (t.get("title"), t.get("event")) if x]
+    s = ", ".join(bits)
+    if t.get("date"):
+        s += f" ({t['date']})"
+    return (kind + ": " + s) if kind and s else s
+
+
+def fprof_from_profile(pr):
+    """A profile from the database, in the shape the profile pages use (faculty_profiles.P)."""
+    pr = pr if isinstance(pr, dict) else {}
+    p = {}
+    if "edu" in pr: p["edu"] = _tuples(pr["edu"], ("degree", "institution", "years"))
+    if "exp" in pr: p["exp"] = _tuples(pr["exp"], ("post", "org", "years"))
+    if "interests" in pr: p["interests"] = _strings(pr["interests"])
+    if "pubs" in pr: p["pubs"] = _tuples(pr["pubs"], ("authors", "title", "venue", "year"))
+    if "pubs_total" in pr: p["pubs_total"] = pr["pubs_total"] if isinstance(pr["pubs_total"], int) and pr["pubs_total"] > 0 else None
+    if "projects" in pr: p["projects"] = _tuples(pr["projects"], ("title", "agency", "amount", "period"))
+    for k in ("awards", "roles", "college_roles", "other"):
+        if k in pr: p[k] = _strings(pr[k])
+    if "guidance" in pr: p["guidance"] = str(pr.get("guidance") or "")
+    if "links" in pr:
+        L = pr["links"] if isinstance(pr["links"], dict) else {}
+        p["links"] = {k: str(v).strip() for k, v in L.items()
+                      if k in LINK_RULES and re.match(LINK_RULES[k], str(v or "").strip())}
+    talks = [talk_text(t) for t in pr.get("talks") or [] if isinstance(t, dict)]
+    talks = [t for t in talks if t]
+    if talks:
+        p["other"] = talks + p.get("other", [])
+    return p
+
+
+def _photo(person):
+    if person.get("photo_path"):
+        u = storage_url(person["photo_path"])
+        if u:
+            return u
+    ref = person.get("photo_ref") or ""
+    return ref if re.match(r"^(\{R\}assets/|https://)[^\"<>\s]*$", ref) else ""
+
+
+def apply(B, P):
+    """Replace the teachers, their profiles and the office staff with the database's, when it has them,
+    and add items from the admin to rank holders, placements, newsletters and teachers' profiles."""
+    if not enabled():
+        return
+    people = [x for x in SNAP["people"] if isinstance(x, dict) and x.get("name") and x.get("slug")]
+    faculty = [x for x in people if x.get("kind") == "faculty" and x.get("department") in B.DEPARTMENTS]
+    if faculty:
+        by_dept = {s: [] for s in B.DEPARTMENTS}
+        for x in sorted(faculty, key=lambda x: (x.get("order") or 0, x["name"])):
+            f = {"name": x["name"], "desig": x.get("designation") or "", "qual": x.get("qualification") or "",
+                 "photo": _photo(x), "email": x.get("email") or "", "head": bool(x.get("is_head"))}
+            if x.get("subgroup"):
+                f["group"] = x["subgroup"]
+            by_dept[x["department"]].append(f)
+            B.SLUG_BY_NAME[x["name"]] = x["slug"]
+        dbslugs = {x["slug"] for x in faculty}
+        for key in [k for k in B.PUB_DOI if k[0] in dbslugs]:
+            del B.PUB_DOI[key]
+        B.ABOUT_OVERRIDE.clear()
+        for x in faculty:
+            pr = x.get("profile") if isinstance(x.get("profile"), dict) else {}
+            B.FPROF[x["slug"]] = fprof_from_profile(pr)
+            if str(pr.get("about") or "").strip():
+                B.ABOUT_OVERRIDE[x["slug"]] = str(pr["about"]).strip()
+            for pub in pr.get("pubs") or []:
+                if isinstance(pub, dict) and pub.get("doi") and pub.get("title"):
+                    B.PUB_DOI[(x["slug"], B._tkey(pub["title"]))] = pub["doi"]
+                    B.DOI_BY_TITLE[B._tkey(pub["title"])] = pub["doi"]
+        for s in B.DEPARTMENTS:
+            B.DEPARTMENTS[s]["faculty"] = by_dept[s]
+            B.OFFICIAL_FACULTY_ORDER[s] = [f["name"] for f in by_dept[s]]
+        # Names elsewhere on the site (committees, research guides) link to a profile only if the teacher is listed
+        for n in [n for n, sl in B.SLUG_BY_NAME.items() if sl not in dbslugs]:
+            del B.SLUG_BY_NAME[n]
+        P.NAME_INDEX.clear()
+        for s in B.ORDER:
+            for f in B.DEPARTMENTS[s]["faculty"]:
+                P.NAME_INDEX[P.name_key(f["name"])] = (B.SLUG_BY_NAME[f["name"]], s)
+    staff = [x for x in people if x.get("kind") == "office_staff"]
+    if staff:
+        groups = {}
+        for x in sorted(staff, key=lambda x: (x.get("order") or 0, x["name"])):
+            groups.setdefault(x.get("subgroup") or "Office staff", []).append((x["name"], x.get("designation") or ""))
+        P.OFFICE_STAFF[:] = list(groups.items())
+
+    # Items from the admin that belong on teachers' profiles
+    by_person, by_dept = publications()
+    for slug, recs in by_person.items():
+        p = B.FPROF.setdefault(slug, {})
+        p.setdefault("pubs", [])
+        for rec, doi in recs:
+            if not any(rec[1].lower()[:40] == str(x[1]).lower()[:40] for x in p["pubs"]):
+                p["pubs"].insert(0, rec)
+                if p.get("pubs_total"): p["pubs_total"] += 1
+            if doi:
+                B.PUB_DOI[(slug, B._tkey(rec[1]))] = doi; B.DOI_BY_TITLE[B._tkey(rec[1])] = doi
+    for it in items("achievement"):
+        for slug in tags(it, "person"):
+            p = B.FPROF.setdefault(slug, {})
+            line = f"{it['title']} ({item_date(it)[:4]})"
+            p.setdefault("awards", [])
+            if line not in p["awards"]:
+                p["awards"].insert(0, line)
+    P.RANK_HOLDERS.extend(ranks(set(B.DEPARTMENTS)))
+    P.PLACEMENTS[0:0] = placements()
+    for n in reversed(newsletters()):
+        if n not in P.NEWSLETTER:
+            P.NEWSLETTER.insert(0, n)
+
+
+def dept_publications():
+    return publications()[1]
+
+
+# ------------------------------------------------------------------ pages made in the admin
+MENU_KEYS = ("about", "academics", "research", "admissions", "exams", "campus", "iqac")
+MENU_NAMES = {"about": "About", "academics": "Academics", "research": "Research", "admissions": "Admissions",
+              "exams": "Examinations", "campus": "Campus Life", "iqac": "IQAC"}
+
+
+def pages():
+    for g in (SNAP or {}).get("pages", []):
+        if isinstance(g, dict) and re.match(r"^[a-z0-9][a-z0-9-]{1,60}$", g.get("slug") or "") and g.get("title"):
+            yield g
+
+
+def menu_links(key):
+    """(href, label) of published pages listed under one menu ('top' = their own tab)."""
+    return [(f"pages/{g['slug']}.html", g.get("menu_label") or g["title"]) for g in pages() if g.get("menu") == key]
+
+
+def _paras(text):
+    out = ""
+    for p in re.split(r"\n\s*\n", (text or "").strip()):
+        if p.strip():
+            out += "<p>" + "<br>".join(e(x) for x in p.strip().splitlines()) + "</p>"
+    return out
+
+
+def _rows(b, keys):
+    rows = []
+    for r in b.get("rows") or []:
+        if isinstance(r, dict):
+            v = [str(r.get(k) or "").strip() for k in keys]
+            if any(v):
+                rows.append(v)
+    return rows
+
+
+def _hint(b, preview):
+    return f'<p class="meta"><i>{e(b.get("hint", ""))}</i></p>' if preview and b.get("hint") else ""
+
+
+def render_block(b, B, P, page_slug="", preview=False):
+    """One block as HTML. Empty blocks give '' (in a template preview, their hint is shown instead)."""
+    if not isinstance(b, dict):
+        return ""
+    t = b.get("type")
+    title = (b.get("title") or "").strip()
+    h = f"<h2>{e(title)}</h2>" if title else ""
+    body = ""
+    if t == "heading":
+        return f"<h2>{e(b['text'])}</h2>" if (b.get("text") or "").strip() else (_hint(b, preview))
+    if t == "text":
+        body = _paras(b.get("text"))
+    elif t == "callout":
+        body = f'<div class="card" style="border-left:4px solid var(--gold, #c9a227)">{_paras(b.get("text"))}</div>' if (b.get("text") or "").strip() else ""
+    elif t == "list":
+        lines = [x.strip() for x in (b.get("items") or "").splitlines() if x.strip()] if isinstance(b.get("items"), str) else _strings(b.get("items"))
+        body = B.ticks(lines) if lines else ""
+    elif t == "facts":
+        rows = [r for r in _rows(b, ("label", "value")) if r[1]]
+        body = ('<div class="card"><ul class="facts">' + "".join(f"<li><span>{e(k)}</span><b>{e(v)}</b></li>" for k, v in rows) + "</ul></div>") if rows else ""
+    elif t == "schedule":
+        rows = [r for r in _rows(b, ("when", "what", "detail")) if r[1]]
+        body = B.table(["When", "Programme", "Details"], [tuple(e(c) for c in r) for r in rows]) if rows else ""
+    elif t == "people":
+        rows = [r for r in _rows(b, ("name", "role")) if r[0]]
+        if rows:
+            body = P.mem(rows)
+    elif t == "table":
+        lines = [[c.strip() for c in ln.split("|")] for ln in (b.get("text") or "").splitlines() if ln.strip()]
+        if len(lines) >= 2:
+            n = len(lines[0])
+            body = B.table([e(c) for c in lines[0]], [tuple(e(c) for c in (ln + [""] * n)[:n]) for ln in lines[1:]])
+    elif t == "links":
+        rows = [(lab, safe_href(u)) for lab, u in _rows(b, ("label", "url"))]
+        rows = [(lab or u, u) for lab, u in rows if u]
+        body = ('<div class="btn-row">' + "".join(
+            f'<a class="btn{" ghost" if i else ""}" href="{e(u)}"' + ('' if u.startswith("{R}") else ' target="_blank" rel="noopener"') + f">{e(lab)}</a>"
+            for i, (lab, u) in enumerate(rows)) + "</div>") if rows else ""
+    elif t == "files":
+        rows = [(lab, storage_url(p)) for lab, p in _rows(b, ("label", "path"))]
+        rows = [(lab or "Download", u) for lab, u in rows if u]
+        body = ('<ul class="ticks">' + "".join(
+            f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(lab)}</a>' + (' <span class="ftype">PDF</span>' if u.lower().endswith(".pdf") else "") + "</li>"
+            for lab, u in rows) + "</ul>") if rows else ""
+    elif t == "image":
+        u = storage_url(b.get("path", ""))
+        if u:
+            cap = (b.get("caption") or "").strip()
+            body = (f'<figure class="cphoto" style="margin:0"><img src="{e(u)}" alt="{e(b.get("alt") or cap)}" loading="lazy" style="width:100%;height:auto;border-radius:12px">'
+                    + (f"<figcaption>{e(cap)}</figcaption>" if cap else "") + "</figure>")
+    elif t == "gallery":
+        rows = [(storage_url(p), c) for p, c in _rows(b, ("path", "caption"))]
+        rows = [(u, c) for u, c in rows if u]
+        body = ('<div class="gal">' + "".join(f'<figure data-lightbox><img src="{e(u)}" alt="{e(c or "Photograph")}" loading="lazy"></figure>' for u, c in rows) + "</div>") if rows else ""
+    elif t == "items":
+        ttype = b.get("tag_type") or "page"
+        tag = b.get("tag") or (page_slug if ttype == "page" else "")
+        kind = b.get("kind") or ""
+        try:
+            limit = max(1, min(50, int(b.get("limit") or 10)))
+        except (TypeError, ValueError):
+            limit = 10
+        rows = [it for it in items() if tag in tags(it, ttype) and (not kind or it.get("kind") == kind)]
+        rows = sorted(rows, key=item_date, reverse=True)[:limit]
+        lis = ""
+        for it in rows:
+            href = ("{R}" + item_page(it)) if item_page(it) else item_link(it)
+            d = item_date(it)
+            dt = datetime.date.fromisoformat(d)
+            label = f'<a href="{e(href)}">{e(it["title"])}</a>' if href else e(it["title"])
+            lis += f'<li><div class="date"><b>{dt.strftime("%d")}</b><span>{dt.strftime("%b %Y")}</span></div><div>{label}</div></li>'
+        body = f'<ul class="ann">{lis}</ul>' if lis else ""
+        if not body and preview:
+            body = _hint(b, True)
+        if not body:
+            return ""
+        return f'<div class="dbblock">{h}{body}</div>'
+    if not body:
+        return (f'<div class="dbblock">{h}{_hint(b, True)}</div>' if preview and b.get("hint") else "")
+    return f'<div class="dbblock">{h}{body}</div>'
+
+
+def page_text(g):
+    """Plain text of a page, for the site search."""
+    out = [g.get("title", ""), g.get("summary") or ""]
+    for b in g.get("blocks") or []:
+        if isinstance(b, dict):
+            for k in ("title", "text", "items", "caption"):
+                if isinstance(b.get(k), str): out.append(b[k])
+            for r in b.get("rows") or []:
+                if isinstance(r, dict): out.extend(str(v) for v in r.values() if isinstance(v, str))
+    return " ".join(x for x in out if x)
+
+
+def _render_page(B, P, url, g, preview=False):
+    blocks = "".join(render_block(b, B, P, g.get("slug", ""), preview) for b in g.get("blocks") or [])
+    if not blocks:
+        blocks = '<p class="meta">This page has no content yet.</p>'
+    menu = g.get("menu") if g.get("menu") in MENU_KEYS else ""
+    crumbs = [MENU_NAMES[menu]] if menu else []
+    crumbs.append(e(g.get("menu_label") or g["title"]))
+    body = B.page_hero(g["title"], crumbs, e(g.get("summary") or "")) + \
+        f'<section class="section"><div class="wrap dbpage" style="max-width:920px">{blocks}</div></section>'
+    B.layout(url, g["title"], body, menu or ("" if g.get("menu") != "top" else "top:" + g["slug"]),
+             desc=(g.get("summary") or "")[:155], search_text=page_text(g), kind="page", sub=MENU_NAMES.get(menu, ""))
+
+
+def build_pages(B, P):
+    """Pages made in the admin. Staging builds also show each template, unlinked, under pages/templates/."""
+    for g in pages():
+        _render_page(B, P, f"pages/{g['slug']}.html", g)
+    if not B.PRODUCTION and os.path.isfile(TEMPLATES_PATH):
+        with open(TEMPLATES_PATH, encoding="utf-8") as f:
+            tmpl = json.load(f)
+        before = len(B.PAGES)
+        for t in tmpl:
+            g = {"slug": "template-" + t["key"], "title": "Template: " + t["title"], "summary": t.get("description", ""),
+                 "menu": "none", "blocks": t["blocks"]}
+            _render_page(B, P, f"pages/templates/{t['key']}.html", g, preview=True)
+        del B.PAGES[before:]   # template previews are not in the site search
