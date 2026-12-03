@@ -516,7 +516,7 @@ INSTA_MORE = [
 
 # Teachers who appear on college posts but are not in the faculty lists of the current website
 NEW_FACULTY = [
-    ("physics", {"name": "Dr. Jeena George", "desig": "Assistant Professor", "qual": "PhD", "photo": "", "email": "", "head": False}, "dr-jeena-george"),
+    ("physics", {"name": "Dr. Jeena George", "desig": "Assistant Professor", "qual": "MSc, PhD", "photo": "", "email": "", "head": False}, "dr-jeena-george"),
 ]
 
 # Kind of each achievement: institutional, faculty, students, sports, alumni

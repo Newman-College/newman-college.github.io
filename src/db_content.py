@@ -76,7 +76,7 @@ def safe_href(url):
 
 
 # ------------------------------------------------------------------ items
-NOTICE_CATEGORY = {"news": "news", "notice": "news", "event": "events", "achievement": "achievements", "exam": "exams",
+NOTICE_CATEGORY = {"news": "news", "notice": "news", "scholarship": "scholarships", "event": "events", "achievement": "achievements", "exam": "exams",
                    "timetable": "timetables", "result": "results", "admission": "admissions", "tender": "tenders"}
 AUDIENCE_TO_KIND = [("sports", "sports"), ("alumni", "alumni"), ("students", "students"), ("faculty", "faculty"),
                     ("staff", "institutional"), ("institutional", "institutional")]
@@ -137,6 +137,8 @@ def _text_with_details(it):
         if _x(it, "end_date"): bits.append(f"Until {_x(it, 'end_date')}.")
     if k == "tender" and _x(it, "closing_date"):
         bits.append(f"Last date for tenders: {_x(it, 'closing_date')}.")
+    if k == "scholarship" and _x(it, "last_date"):
+        bits.append(f"Last date to apply: {_x(it, 'last_date')}.")
     if bits:
         txt = (txt + "\n\n" if txt else "") + " ".join(bits)
     return txt or it["title"]
@@ -294,11 +296,15 @@ def fprof_from_profile(pr):
     return p
 
 
-def _photo(person):
+def _photo(person, portraits=None):
+    """A photo uploaded in the admin panel; otherwise the aligned portrait made for this teacher
+    (tools/align_portraits.py); otherwise the photo the record points to."""
     if person.get("photo_path"):
         u = storage_url(person["photo_path"])
         if u:
             return u
+    if portraits and person.get("name") in portraits:
+        return "{R}assets/photos/faculty/" + portraits[person["name"]] + ".jpg"
     ref = person.get("photo_ref") or ""
     return ref if re.match(r"^(\{R\}assets/|https://)[^\"<>\s]*$", ref) else ""
 
@@ -314,7 +320,7 @@ def apply(B, P):
         by_dept = {s: [] for s in B.DEPARTMENTS}
         for x in sorted(faculty, key=lambda x: (x.get("order") or 0, x["name"])):
             f = {"name": x["name"], "desig": x.get("designation") or "", "qual": x.get("qualification") or "",
-                 "photo": _photo(x), "email": x.get("email") or "", "head": bool(x.get("is_head"))}
+                 "photo": _photo(x, getattr(B, "_PORTRAITS", None)), "email": x.get("email") or "", "head": bool(x.get("is_head"))}
             if x.get("subgroup"):
                 f["group"] = x["subgroup"]
             by_dept[x["department"]].append(f)

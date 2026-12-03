@@ -849,12 +849,39 @@ def avatar(name, photo, cls="avatar", big=False, href=""):
 def fac_slug(name):
     return SLUG_BY_NAME.get(name, "")
 
+_PG = re.compile(r"^(M(?!Phil)[A-Z][A-Za-z]*|MA|LLM)\b")
+_PHD = re.compile(r"^Ph\.?\s?D", re.I)
+_NET = re.compile(r"\bNET\b")
+_PDF = re.compile(r"^(PDF|Post-?doc)", re.I)
+
+
+def short_qual(f):
+    """The qualifications shown under a teacher's name (directory, department cards, profile header):
+    a doctorate holder: the postgraduate degrees and PhD (no NET, MPhil, BEd and the like);
+    others with NET: the postgraduate degrees and NET;
+    other permanent teachers: the postgraduate degrees; other teachers on contract: as given.
+    A postdoctoral fellowship is experience, never a qualification."""
+    toks = [t.strip() for t in re.split(r"[,;]", f.get("qual") or "") if t.strip()]
+    toks = [t for t in toks if not _PDF.match(t)]
+    pgs = [t for t in toks if _PG.match(t)]
+    if any(_PHD.match(t) for t in toks):
+        out = pgs + ["PhD"]
+    elif any(_NET.search(t) for t in toks):
+        out = pgs + ["NET"]
+    elif re.search(r"on Contract|Guest", f.get("desig") or ""):
+        out = toks
+    else:
+        out = pgs
+    out = list(dict.fromkeys(out)) or toks
+    return ", ".join(out)
+
+
 def person(f, dept=None, show_dept=False, link=True):
     head = '<span class="pill gold hd">Head</span>' if f.get("head") else ""
     dl = f'<div class="dep">{e(DEPARTMENTS[dept]["name"])}</div>' if (show_dept and dept) else ""
     dd = (f' data-dept="{dept}" data-dname="{e(DEPARTMENTS[dept]["name"])}"' if dept else "") + f' data-rank="{fac_rank(f, False)}" data-key="{e(name_sort_key(f["name"]))}" data-head="{1 if f.get("head") else 0}"'
     slug = fac_slug(f["name"])
-    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(f["qual"])}</div>{dl}'''
+    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(short_qual(f))}</div>{dl}'''
     if link and slug:
         return f'<a class="person{" head" if f.get("head") else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
     return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
@@ -1172,20 +1199,81 @@ def official_phone(slug):
         return f"{n[:5]} {n[5:]}", f"tel:+91{n[1:]}"
     return None
 
+# Milestones drawn as a winding road (style.css, "Milestones road"): each year is a stop with a coloured card, an icon and a
+# year tag; the road dips between stops and turns at the end of each row. Four stops a row on wide screens, two on
+# medium ones, and a straight road down the left on phones. The positions are worked out here and passed as CSS
+# custom properties, so the same markup serves all three layouts.
+_TL_ICONS = {
+    "flag": '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4 2.5 4H5"/>',
+    "building": '<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/><path d="M9 11h0M15 11h0"/>',
+    "person": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    "book": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
+    "cap": '<path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c3.5 2.4 8.5 2.4 12 0v-4.5"/><path d="M22 9.5V15"/>',
+    "people": '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M15.5 14.6c3 .1 5.5 2 5.5 5.4"/>',
+    "star": '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    "flask": '<path d="M9 3h6"/><path d="M10 3v6l-5.6 9.7A1.5 1.5 0 0 0 5.7 21h12.6a1.5 1.5 0 0 0 1.3-2.3L14 9V3"/><path d="M7.5 15h9"/>',
+    "award": '<circle cx="12" cy="9" r="5.5"/><path d="m8.6 13.4-1.6 7.6 5-2.8 5 2.8-1.6-7.6"/>',
+}
+_TL_RULES = [   # (pattern in the year's text, short title, icon): the first that matches
+    (r"\bAlumni\b", "Alumni Association", "people"),
+    (r"(?-i:Inaugurated) by", "The college opens", "building"), (r"Application for the college", "The first step", "flag"),
+    (r"\blibrary\b", "The library", "book"), (r"First-grade", "First-grade college", "cap"),
+    (r"postgraduate department", "Postgraduate department", "cap"), (r"full department|undergraduate courses|degree course", "Degree programmes", "cap"), (r"\blaunched\b|programmes? (begin|start)", "New programme", "cap"),
+    (r"\bvisits?\b", "A special visit", "star"),
+    (r"\bNAAC\b", "NAAC accreditation", "award"), (r"DBT Star", "DBT Star College", "star"),
+    (r"Research Centre", "Research Centre", "flask"), (r"\bPhD\b", "Research", "flask"),
+    (r"first Principal", "First Principal", "person"), (r"Jubilee", "Jubilee", "award"),
+    (r"\b(rank|medal|award|prize)", "Recognition", "award"),
+    (r"\b(established|started|starts|begins|began|introduced|opened|upgraded)\b", "New beginnings", "flag"),
+]
+_TL_GEO = {"d": 4, "t": 2}      # stops a row: d = wide screens, t = medium screens
+
+
+def _tl_label(texts):
+    joined = " ".join(texts)
+    for pat, title, icon in _TL_RULES:
+        if re.search(pat, joined, re.I):
+            return title, icon
+    return "Milestone", "flag"
+
+
 def timeline(items):
-    """Milestones as a timeline: one marker per year (events of the same year together), alternating sides on wide
-    screens and a single column on narrow ones (style.css, .tl)."""
     years = []
     for y, t in items:
         if years and years[-1][0] == y:
             years[-1][1].append(t)
         else:
             years.append((y, [t]))
-    lis = ""
-    for y, ts in years:
+    n = len(years)
+    if not n:
+        return ""
+    lis, turns = "", ""
+    for i, (y, ts) in enumerate(years):
+        props, cls = [], [f"k{i % 5 + 1}"]
+        for k, N in _TL_GEO.items():
+            r, p = divmod(i, N)
+            rtl = r % 2 == 1
+            col = (N - p if rtl else p + 1) + 1               # +1: the first grid column is the turn on the left
+            props += [f"--{k}c:{col}", f"--{k}a:{3 * r + 1}", f"--{k}r:{3 * r + 2}"]
+            cls += [f"{k}-{'hi' if p % 2 == 0 else 'lo'}", f"{k}-{'rtl' if rtl else 'ltr'}"]
+            if p == N - 1 or i == n - 1:
+                cls.append(f"{k}-end")                          # no bend after the last stop of a row
+            if p == N - 1 and i < n - 1:                        # a turn down to the next row
+                side = "left" if rtl else "right"
+                turns += (f'<li class="tl-turn {k}-only {k}-{side}{" " + k + "-fromhi" if p % 2 == 0 else ""}" aria-hidden="true" '
+                          f'style="--{k}c:{1 if rtl else N + 2};--{k}a:{3 * r + 2};--{k}b:{3 * (r + 1) + 3}"></li>')
+        if i == 0: cls.append("first")
+        if i == n - 1: cls.append("last")
+        title, icon = _tl_label(ts)
         body = (f"<p>{e(ts[0])}</p>" if len(ts) == 1 else "<ul>" + "".join(f"<li>{e(t)}</li>" for t in ts) + "</ul>")
-        lis += f'<li class="tl-item"><span class="tl-year">{e(y)}</span><div class="tl-card">{body}</div></li>'
-    return f'<div class="tl-wrap"><ol class="tl">{lis}</ol></div>'
+        lis += (f'<li class="tl-stop {" ".join(cls)}" style="{";".join(props)}">'
+                f'<div class="tl-card"><span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{_TL_ICONS[icon]}</svg></span>'
+                f'<strong class="tl-ttl"><span class="vh">{e(y)}: </span>{e(title)}</strong>{body}</div>'
+                f'<div class="tl-rd" aria-hidden="true"><svg class="tl-bend" viewBox="0 0 44 86" preserveAspectRatio="none">'
+                f'<path class="a" d="M0 11H8Q22 11 22 25V61Q22 75 36 75H44"/><path class="b" d="M0 11H8Q22 11 22 25V61Q22 75 36 75H44"/></svg></div>'
+                f'<div class="tl-tag" aria-hidden="true"><span>{e(y)}</span></div></li>')
+    start = '<li class="tl-start" aria-hidden="true"></li>'
+    return f'<div class="tl-wrap"><ol class="tl-road">{start}{lis}{turns}</ol></div>'
 
 def idlinks(L):
     out = []
@@ -1232,6 +1320,8 @@ def experience(f, d, p):
         current = "Newman College" in org and (not y or y.endswith("–") or y.lower() == "present")
         st = start(y)
         return (0 if current else 1, -st if st else 0)
+    if re.search(r"\bPDF\b", f.get("qual") or "") and not any("ostdoc" in r for r, o, y in exp):
+        exp.append(("Postdoctoral Fellow", "", ""))           # in the qualifications only: shown here, as experience
     return edu, sorted(exp, key=key)
 
 
@@ -1256,7 +1346,7 @@ def build_faculty_profile(f, dslug):
     if p.get("edu"):
         edu = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>' for dg, inst, y in p["edu"]) + "</ul>"
     elif f["qual"]:
-        edu = f'<p>{e(f["qual"])}</p>'
+        edu = f'<p>{e(", ".join(t.strip() for t in f["qual"].split(",") if t.strip() and not _PDF.match(t.strip())))}</p>'
     edu_l, exp_l = experience(f, d, p)
     if p.get("edu"):
         edu = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>' for dg, inst, y in edu_l) + "</ul>"
@@ -1288,7 +1378,7 @@ def build_faculty_profile(f, dslug):
     if phone: hero_links = f'<a href="{phone[1]}" data-official-phone>Phone {e(phone[0])}</a>' + hero_links
     head = f'''<section class="page-hero">{SLANTS}<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{R}}index.html">Home</a><span>/</span><a href="{{R}}faculty.html">Faculty</a><span>/</span><a href="{{R}}departments/{dslug}.html#faculty">{e(d["name"])}</a></nav>
 <div class="prof-head">{avatar(f["name"], f["photo"], big=True)}<div><h1>{e(f["name"])}</h1><p class="role">{e(f["desig"])}<br><a href="{{R}}departments/{dslug}.html">{e(d["title"])}</a></p>{f'<div class="idlinks">{hero_links}</div>' if hero_links else ''}</div></div></div>{ridges()}</section>'''
-    facts = [("Department", f'<a href="{{R}}departments/{dslug}.html">{e(d["name"])}</a>'), ("School", f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>'), ("Designation", e(f["desig"])), ("Qualifications", e(f["qual"]))]
+    facts = [("Department", f'<a href="{{R}}departments/{dslug}.html">{e(d["name"])}</a>'), ("School", f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>'), ("Designation", e(f["desig"])), ("Qualifications", e(short_qual(f)))]
     if f.get("email"): facts.append(("E-mail", f'<a href="mailto:{e(f["email"])}">{e(f["email"])}</a>'))
     if phone: facts.append(("Phone", f'<a href="{phone[1]}" data-official-phone>{e(phone[0])}</a>'))
     if p.get("pubs_total"): facts.append(("Publications listed", str(p["pubs_total"])))
@@ -1430,7 +1520,7 @@ def dept_page(slug):
     else:
         vm = f'<div class="vm"><div class="card"><h3>Vision</h3>{todo("Vision statement of the department.")}</div><div class="card"><h3>Mission</h3>{todo("Mission statement of the department.")}</div></div>'
     if head:
-        hcard = f'<div class="hod">{avatar(head["name"], head["photo"])}<div><span class="pill gold">Head of Department</span><h3 style="margin:8px 0 2px">{e(head["name"])}</h3><p class="meta" style="margin:0 0 10px">{e(head["desig"])} · {e(head["qual"])}</p><blockquote class="hodmsg">{e(HOD_MESSAGES.get(slug, ""))}</blockquote></div></div>'
+        hcard = f'<div class="hod">{avatar(head["name"], head["photo"])}<div><span class="pill gold">Head of Department</span><h3 style="margin:8px 0 2px">{e(head["name"])}</h3><p class="meta" style="margin:0 0 10px">{e(head["desig"])} · {e(short_qual(head))}</p><blockquote class="hodmsg">{e(HOD_MESSAGES.get(slug, ""))}</blockquote></div></div>'
     else:
         hcard = f'<div class="hod"><div><span class="pill gold">From the Head of Department</span><blockquote class="hodmsg" style="margin-top:12px">{e(HOD_MESSAGES.get(slug, ""))}</blockquote>{todo("Name and photograph of the Head of Department.")}</div></div>'
     _rec = dept_achievements(slug)
@@ -1546,7 +1636,7 @@ def dept_page(slug):
         _rows = "".join(f'<div class="award"><b>{e(a)}</b><span>{e(f_)}</span><span class="meta">Instituted by {e(by)}</span></div>' for a, f_, by in _aw)
         _oth = ticks([f"{n} (instituted by {by})" for n, by in _ow]) if _ow else ""
         awards = (f'<div class="panel" id="awards"><h2>Awards and endowments</h2><p>Endowment awards of the department, instituted by benefactors, teachers and alumni. '
-                  f'Each awardee receives the interest on the endowment. From the Handbook &amp; Calendar 2026–27.</p>'
+                  f'Each awardee receives the interest on the endowment.</p>'
                   + (f'<div class="card award-dept">{_rows}</div>' if _rows else "") + (f'<h3 style="margin-top:22px">Lectures and quizzes</h3>{_oth}' if _oth else "")
                   + '<p style="margin-top:14px"><a href="{R}scholarships.html">All scholarships, endowments and fee concessions</a></p></div>')
 

@@ -23,8 +23,7 @@ ENDOWMENT_AWARDS = [
         ("SABS Sisters Award", "The top scorer in MA English (final)", "SABS Congregation"),
     ]),
     ("mathematics", [
-        ("Prof. T. S. Chacko Award", "The top scorer in BSc Mathematics (up to the fourth semester)", "Prof. T. S. Chacko"),
-        ("Prof. K. Bhaskaran Nair Award", "The top scorer in MSc Mathematics (final)", "Prof. K. Bhaskaran Nair"),
+        ("Prof. T. S. Chacko Memorial Endowment Award", "The top scorers in BSc Mathematics (up to the fourth semester) and in MSc Mathematics (final)", "Prof. T. S. Chacko"),
     ]),
     ("physics", [
         ("Prof. U. V. John Memorial Award", "The top scorer in BSc Physics (up to the fourth semester)", "Family of Prof. U. V. John"),

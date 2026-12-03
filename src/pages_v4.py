@@ -103,10 +103,11 @@ def cat_of(t):
     return "events"
 
 NCATS = [("admissions", "Admissions"), ("exams", "Exam notifications"), ("timetables", "Time tables"), ("results", "Results"),
-         ("events", "Events"), ("achievements", "Achievements"), ("news", "News"), ("tenders", "Tenders")]
+         ("scholarships", "Scholarships"), ("events", "Events"), ("achievements", "Achievements"), ("news", "News"), ("tenders", "Tenders")]
 NCAT_NAME = dict(NCATS, research="Research")
 
 SAMPLES = [] if PRODUCTION else [
+    ("2027-10-06", "scholarships", "Scholarship notice: applications for the E-Grantz post-matric scholarship 2027–28", "scholarships.html"),
     ("2027-10-04", "exams", "Exam notification: Semester I MGU-UGP (Honours) regular examination, November 2027", "exam-notifications.html"),
     ("2027-10-04", "exams", "Exam notification: Semester III UG regular, supplementary and improvement examinations, November 2027", "exam-notifications.html"),
     ("2027-10-06", "exams", "Exam notification: Semester I and III PG regular and supplementary examinations, November 2027", "exam-notifications.html"),
@@ -146,7 +147,7 @@ def build_notices():
         counts[c] = counts.get(c, 0) + 1
     tabs = f'<button type="button" data-ftab="" class="on">All<small>{sum(counts.values())}</small></button>' + "".join(
         f'<button type="button" id="{k}" data-ftab="{k}">{n}<small>{counts.get(k, 0)}</small></button>' for k, n in NCATS if counts.get(k))   # only categories that have notices
-    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, events, achievements and tenders.", "") + f'''
+    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, scholarships, events, achievements and tenders.", "") + f'''
 <section class="section"><div class="wrap ftable" data-tabattr="cat">
 <div class="ftabs" role="group" aria-label="Filter by category">{tabs}</div>
 <div class="tools"><input type="search" data-q placeholder="Search notices" aria-label="Search notices"><span class="cnt"><b data-count>0</b> notices</span></div>
@@ -155,7 +156,7 @@ def build_notices():
 <tbody>{rows}<tr class="empty"><td colspan="4">No notices in this category yet.</td></tr></tbody></table></div>
 <p class="note" style="margin-top:12px">Each notice opens a page where its text can be read, searched and shared.</p>
 </div></section>'''
-    layout("notices.html", "Notices", body, "notices", search_text="Notices notifications exam notification time table results admissions tenders events " + " ".join(t for d, c, t, u, s in all_notices()))
+    layout("notices.html", "Notices", body, "notices", search_text="Notices notifications exam notification time table results admissions scholarships tenders events " + " ".join(t for d, c, t, u, s in all_notices()))
 
 NEWS_TEXT = {
     "economics-department-elevated-as-research-centre": "The Department of Economics has been recognised as a Research Centre of Mahatma Gandhi University, the college's sixth. Research areas include ecotourism, financial economics, applied econometrics and public policy.",
@@ -573,7 +574,7 @@ def build_admin():
 <section class="section"><div class="wrap">
 <div class="panel" id="management"><div class="sec-head"><div><div class="eyebrow">Management</div><h2>Management and leadership</h2></div><a class="btn ghost" href="{{R}}governance.html">Governance</a></div><div class="people">{mg}</div></div>
 <div class="panel" id="principal"><div class="msg"><div class="portrait"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
-<div><div class="eyebrow">Principal's message</div><h2>{e(pm["name"])}</h2><p class="meta">{e(pm["role"])}, {e(pm["qual"])}</p>{"".join(f"<p>{e(p)}</p>" for p in pm["message"])}<a class="btn ghost" href="{{R}}faculty/{fac_slug("Prof. Dr. Jenni K. Alex")}.html">The Principal's academic profile</a></div></div></div>
+<div><div class="eyebrow">Principal's message</div><h2>{e(pm["name"])}</h2><p class="meta">{e(pm["role"])}, {e(B.short_qual({"qual": pm["qual"], "desig": pm["role"]}))}</p>{"".join(f"<p>{e(p)}</p>" for p in pm["message"])}<a class="btn ghost" href="{{R}}faculty/{fac_slug("Prof. Dr. Jenni K. Alex")}.html">The Principal's academic profile</a></div></div></div>
 <div class="panel" id="officers"><div class="eyebrow">Officers</div><h2>College officers</h2>{off}<p style="margin-top:14px">All committees and their members: <a href="{{R}}governance/committees.html#task-force">Committees and cells</a>.</p></div>
 <div class="panel" id="staff"><div class="eyebrow">Office</div><h2>Office and support staff</h2><p class="meta">Office hours: 9.30 am to 4.30 pm, with a break from 12.30 to 1.15 pm.</p>{staff}</div>
 <div class="panel" id="organogram"><div class="eyebrow">Structure</div><h2>Organogram</h2>
@@ -608,7 +609,7 @@ def build_retired():
                 + (f'<div class="dep">Service {e(serv)}</div>' if serv else "")
                 + _phone(phone) + "</article>")
     def _extra(name):
-        return f'<article class="person ret-card">{avatar(name, "")}<h3>{e(name)}</h3><div class="dep">In the Handbook 2026–27; not in the directory</div></article>'
+        return f'<article class="person ret-card">{avatar(name, "")}<h3>{e(name)}</h3></article>'
     sid = lambda t: "ret-" + re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
     secs, nav = "", ""
     for t in EM_SECTIONS:
@@ -801,18 +802,25 @@ def build_scholarships():
     def schemes(level):
         return B.table(["Scheme", "Amount", "Who can apply", "When to apply"], [(f"<strong>{e(n)}</strong>", e(a), e(w), e(t)) for l, n, a, w, t in SCH.GOVT_SCHEMES if l == level])
     tabs = [("awards", "Endowment awards"), ("lectures", "Endowment lectures and quizzes"), ("government", "Government scholarships"), ("concessions", "Fee concessions"), ("winners", "Winners")]
+    sch_notices = [(d, t, u, smp) for d, c, t, u, smp in all_notices() if c == "scholarships"]
+    notices_panel = ""
+    if sch_notices:      # scholarship announcements added in the admin panel (kind: Scholarship notice)
+        tabs.insert(0, ("notices", "Notices"))
+        items = "".join(f'<li><time>{" ".join(fmt_date(d))}</time><a href="{{R}}{u}">{e(t)}</a>{"<span class=s>Sample</span>" if smp else ""}</li>' for d, t, u, smp in sch_notices[:12])
+        notices_panel = (f'<div class="panel" id="notices"><h2>Scholarship notices</h2><ul class="nlist sch-notices">{items}</ul>'
+                         f'<p style="margin-top:14px"><a href="{{R}}notices.html#scholarships">All scholarship notices</a></p></div>')
     body = page_hero("Scholarships and prizes", ['<a href="{R}academics.html">Academics</a>', "Scholarships"], "Government scholarships, fee concessions, the Newman Talent Scholarship and endowment awards from benefactors, teachers and alumni.") + f'''
 {tabbar(tabs)}
-<section class="section"><div class="wrap">
+<section class="section"><div class="wrap">{notices_panel}
 <div class="panel" id="awards"><p class="lead">{e(s["intro"])}</p><h2>Endowment awards</h2>
-<p>Benefactors, teachers and alumni have instituted these awards. Each awardee receives the interest on the endowment, under the guidelines of each award. From the Handbook &amp; Calendar 2026–27.</p>
+<p>Benefactors, teachers and alumni have instituted these awards. Each awardee receives the interest on the endowment, under the guidelines of each award.</p>
 <h3>For the whole college</h3>{awards_table(general)}
 <h3 style="margin-top:28px">By department</h3><div class="grid g3 award-grid">{dept_cards}</div>
 <p class="meta" style="margin-top:16px">Contact: {plink("Dr. Beena Deepthi Louis")}, Coordinator, Endowments and Awards.</p></div>
 <div class="panel" id="lectures"><h2>Endowment lectures, quizzes and other awards</h2>{other}</div>
 <div class="panel" id="government"><h2>Government scholarships</h2><p>About 20 scholarships from government agencies and boards, for:</p>{ticks(s["govt"])}
 <h3 style="margin-top:24px">State Government schemes</h3>{schemes("State")}<h3 style="margin-top:24px">Central Government schemes</h3>{schemes("Central")}
-<p class="note">Amounts and limits as given in the Handbook &amp; Calendar 2026–27. Check each scheme's portal for the current rules before applying.</p>
+<p class="note">Amounts and limits change from year to year: check each scheme's portal for the current rules before applying.</p>
 {docs([("List of government scholarships", SCHOLARSHIP_PDF)])}
 <p class="meta" style="margin-top:12px">Contact: {plink("Mr. Mohammed Sinan C. C.")}, Coordinator, Scholarships and Grants.</p></div>
 <div class="panel" id="concessions"><h2>Fee concessions, stipends and student aid</h2>{ticks(SCH.FEE_CONCESSIONS)}
