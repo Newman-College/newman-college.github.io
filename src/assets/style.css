@@ -1352,3 +1352,26 @@ details.school>summary{min-height:112px}
 .award b{font-weight:650}
 .gal-group .cphoto.wide{grid-column:1/-1}
 .gal-group .cphoto.wide img{aspect-ratio:auto;height:auto;max-height:none;object-fit:contain}
+
+/* Department tiles on the school pages: the department's picture on the side in its own frame (a white mount,
+   an offset blue-green outline behind it and slanted corner lines, echoing the banner lines), the name beside it */
+.dgrid{align-items:stretch}
+.dcard.pic{flex-direction:row!important;align-items:center;gap:26px;padding:18px 18px 18px 16px}
+.dcard.pic .dpic{flex:0 0 42%;aspect-ratio:4/3;position:relative;isolation:isolate;margin:6px 12px 12px 6px}
+.dcard.pic .dpic::before{content:"";position:absolute;inset:0;border-radius:18px;transform:translate(10px,10px);z-index:-1;
+  border:2px solid transparent;background:linear-gradient(135deg,#2c6ed2,#1a9c74) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);transition:transform .35s ease}
+.dcard.pic .dpic::after{content:"";position:absolute;left:-7px;top:-7px;width:40px;height:40px;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(135deg,#1a9c74 0 3px,transparent 3px 8px);clip-path:polygon(0 0,100% 0,0 100%)}
+.dcard.pic .dpic .ph{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 14px 30px rgba(18,26,74,.20),0 0 0 1px rgba(20,40,90,.08);display:flex;align-items:center;justify-content:center}
+.dcard.pic .dpic img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:13px;object-fit:cover;transition:transform .5s ease}
+.dcard.pic .dpic.plain .ph::before{content:"";position:absolute;inset:6px;border-radius:13px;background:linear-gradient(135deg,#1d3fa6,#2c6ed2 55%,#1a9c74)}
+.dcard.pic:hover .dpic img,.dcard.pic:focus-visible .dpic img{transform:scale(1.04)}
+.dcard.pic:hover .dpic::before,.dcard.pic:focus-visible .dpic::before{transform:translate(6px,6px)}
+.dcard.pic .dicon.big{position:relative;width:84px;height:84px;border-radius:24px;font-size:2.5rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.dcard.pic .dbody{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;padding:2px 4px 0 0}
+.dcard.pic .dbody .pill{margin-bottom:10px}
+.dcard.pic h3{margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){.dcard.pic .dpic img,.dcard.pic .dpic::before{transition:none}.dcard.pic:hover .dpic img{transform:none}}
+@media (max-width:560px){.dcard.pic{gap:16px;padding:14px 12px 14px 12px}.dcard.pic .dpic{flex-basis:40%;margin:4px 8px 8px 4px}.dcard.pic .dpic::before{transform:translate(6px,6px)}
+  .dcard.pic .dpic::after{width:28px;height:28px}.dcard.pic h3{font-size:1.05rem}.dcard.pic .dicon.big{width:54px;height:54px;font-size:1.6rem;border-radius:16px}}

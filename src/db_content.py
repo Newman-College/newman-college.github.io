@@ -361,6 +361,8 @@ def apply(B, P):
             groups.setdefault(x.get("subgroup") or "Office staff", []).append((x["name"], x.get("designation") or ""))
         P.OFFICE_STAFF[:] = list(groups.items())
 
+    apply_texts(B)
+
     # Items from the admin that belong on teachers' profiles
     by_person, by_dept = publications()
     for slug, recs in by_person.items():
@@ -384,6 +386,52 @@ def apply(B, P):
     for n in reversed(newsletters()):
         if n not in P.NEWSLETTER:
             P.NEWSLETTER.insert(0, n)
+
+
+# ---------------------------------------------------------------- page texts edited in the admin (010_page_texts.sql)
+def _clean_list(v):
+    return [str(x).strip() for x in v if isinstance(x, str) and str(x).strip()] if isinstance(v, list) else None
+
+
+def _clean_milestones(v):
+    if not isinstance(v, list):
+        return None
+    out = [(str(x.get("year")), str(x.get("text")).strip()) for x in v
+           if isinstance(x, dict) and re.fullmatch(r"(18|19|20|21)\d\d", str(x.get("year") or "")) and str(x.get("text") or "").strip()]
+    return sorted(out, key=lambda m: m[0])           # in order of year; the order within a year is kept
+
+
+def apply_texts(B):
+    """Put the texts saved in the admin in place of the ones built in. Each keeps its shape, so the pages are drawn
+    exactly as before: one paragraph, several paragraphs, a list of points, or milestones with years."""
+    import data_pages as DP
+    texts = SNAP.get("texts") if isinstance(SNAP.get("texts"), dict) else {}
+    for key, v in texts.items():
+        parts = key.split(".")
+        if key == "college.story" and _clean_list(v) is not None:
+            B.ABOUT_PARAS[:] = _clean_list(v)
+        elif key == "college.vision" and isinstance(v, str):
+            DP.VISION = v.strip()
+        elif key == "college.mission" and _clean_list(v) is not None:
+            DP.MISSION[:] = _clean_list(v)
+        elif key == "college.milestones" and _clean_milestones(v) is not None:
+            B.MILESTONES[:] = _clean_milestones(v)
+        elif key == "principal.message" and _clean_list(v):
+            B.PRINCIPAL["message"] = _clean_list(v)
+        elif len(parts) == 3 and parts[0] == "dept" and parts[1] in B.DEPARTMENTS:
+            s, f, d = parts[1], parts[2], B.DEPARTMENTS[parts[1]]
+            if f == "overview" and isinstance(v, str):
+                B.OVERVIEW[s] = v.strip()
+            elif f == "vision" and isinstance(v, str):
+                d["vision"] = v.strip()
+            elif f == "mission" and _clean_list(v) is not None:
+                d["mission"] = _clean_list(v)
+            elif f == "hod_message" and isinstance(v, str):
+                B.HOD_MESSAGES[s] = v.strip()
+            elif f == "history" and _clean_list(v) is not None:
+                B.HISTORY[s] = _clean_list(v)
+            elif f == "milestones" and _clean_milestones(v) is not None:
+                d["milestones"] = _clean_milestones(v)
 
 
 def dept_publications():

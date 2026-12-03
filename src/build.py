@@ -1396,13 +1396,27 @@ def build_faculty_profile(f, dslug):
     layout(f"faculty/{slug}.html", f["name"], body, "academics", desc=about[:155], search_text=st, kind="person", sub=f'{f["desig"]}, {d["name"]}')
 
 
+# A picture for each department's tile on the school pages (800 x 600, in assets/photos/departments/<slug>.jpg);
+# a department without one shows its symbol on the college colours instead.
+DEPT_PIC_SHARE = {"commerce-self-financing": "commerce"}
+
+
+def dept_picture(s):
+    k = s if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "photos", "departments", s + ".jpg")) else DEPT_PIC_SHARE.get(s)
+    return f"{{R}}assets/photos/departments/{k}.jpg" if k else ""
+
+
 def school_cards_html(slugs):
     cards = ""
     for s in slugs:
         d = DEPARTMENTS[s]
         head = next((f["name"] for f in d["faculty"] if f.get("head")), "")
         progs = "".join(f'<span class="pill{" gold" if lvl == "PhD" else (" grey" if lvl not in ("UG", "PG") else "")}">{e(lvl)}</span> ' for lvl in sorted({p[0] for p in d["programmes"]}, key=lambda x: (["UG", "PG", "PhD"].index(x) if x in ("UG", "PG", "PhD") else 9, x)))
-        cards += f'''<a class="card link dcard" href="{{R}}departments/{s}.html"><div class="dtop"><span class="dicon">{e(d["icon"])}</span><span class="pill">{e(d["badge"])}</span></div><h3>{e(d["name"])}</h3><p class="meta">{"Head: " + e(head) if head else ""}</p><div class="dprog">{progs}</div><span class="more">Visit department</span></a>'''
+        pic = dept_picture(s)
+        side = (f'<img src="{pic}" alt="" width="800" height="600" loading="lazy">' if pic else f'<span class="dicon big" aria-hidden="true">{e(d["icon"])}</span>')
+        cards += (f'<a class="card link dcard pic" href="{{R}}departments/{s}.html"><div class="dpic{"" if pic else " plain"}"><span class="ph">{side}</span></div>'
+                  f'<div class="dbody"><span class="pill">{e(d["badge"])}</span><h3>{e(d["name"])}</h3><p class="meta">{"Head: " + e(head) if head else ""}</p>'
+                  f'<div class="dprog">{progs}</div><span class="more">Visit department</span></div></a>')
     return cards
 
 def build_departments_index():
@@ -1455,7 +1469,7 @@ def build_school(i):
 <section class="section"><div class="wrap split"><div><div class="eyebrow">About the school</div><h2>{e(name)}</h2><p class="lead">{e(intro)}</p><div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:24px">{st}</div></div>
 <div><div class="card"><span class="pill gold">On autonomy</span><h3 style="margin-top:10px">Dean of the School</h3><p class="meta" style="margin:0 0 6px"><b>To be nominated</b></p><p style="margin:0">The Dean, a senior teacher of one of the school\'s departments, will coordinate its Boards of Studies, curricula, examinations and research, working with the heads of department and the Academic Council.</p></div>
 <div class="card" style="margin-top:18px"><h3>Other schools</h3><ul class="ticks" style="font-size:.95rem">{others}</ul></div></div></div></section>
-<section class="section soft"><div class="wrap"><div class="eyebrow">Departments</div><h2>Departments in this school</h2><div class="grid g3">{school_cards_html(slugs)}</div></div></section>
+<section class="section soft"><div class="wrap"><div class="eyebrow">Departments</div><h2>Departments in this school</h2><div class="grid g2 dgrid">{school_cards_html(slugs)}</div></div></section>
 <section class="section"><div class="wrap split"><div><div class="eyebrow">Programmes</div><h2>Programmes offered</h2>{prog}</div><div><div class="eyebrow">Research</div><h2>Research & publications</h2><div class="grid" style="gap:14px">{research}</div></div></div></section>
 <section class="section soft"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">People</div><h2>Heads of departments</h2></div><p>Faculty strength by department is listed below; the full list is in the faculty directory.</p></div><div class="people">{heads or todo("Heads of departments.")}</div><div style="margin-top:26px">{strength}</div></div></section>'''
     st_txt = " ".join([name, intro] + [DEPARTMENTS[s]["name"] for s in slugs])
