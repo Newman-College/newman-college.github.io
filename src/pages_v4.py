@@ -905,9 +905,7 @@ def build_gallery():
         for s in ph["clubs"]:
             if s in club_ph: club_ph[s].insert(0, (ph["url"], ph["caption"])); placed = True
         if not placed: general.append(ph)
-    for s in ORDER:   # the department's banner photograph (no longer shown at the top of its page) and its own photos
-        if DEPARTMENTS[s].get("hero", "").startswith("https://"):
-            dept_ph[s].insert(0, (DEPARTMENTS[s]["hero"], DEPARTMENTS[s]["name"], "wide" if _is_banner(DEPARTMENTS[s]["hero"]) else ""))
+    for s in ORDER:   # the department's own photos (old banner pictures are no longer used)
         dept_ph[s] += list(B.DEPT_PHOTOS.get(s, []))
     figs = "".join(f'<figure data-lightbox><img src="{e(p["url"])}" alt="{e(p["caption"])}" loading="lazy"><figcaption>{e(p["caption"])}</figcaption></figure>' for p in general)
     figs += "".join(f'<figure data-lightbox><img src="{U}{p}" alt="Newman College campus photograph" loading="lazy"></figure>' for p in GALLERY)
@@ -925,9 +923,13 @@ def build_gallery():
     clubs = "".join(group(n, f"{{R}}clubs/{s}.html", club_ph[s], "Visit the club page") for s, n in B.CLUB_LIST if club_ph[s])
     jump = ('<nav class="gal-jump" aria-label="Gallery sections"><a href="#college">College and campus</a><a href="#arts">Arts, sports and service</a>'
             '<a href="#departments">Departments</a><a href="#clubs">Clubs and forums</a></nav>')
+    vid = "7MxJNXqTZ2Q"
+    video = (f'<div class="yt-wrap"><button type="button" class="yt" data-yt="{vid}" aria-label="Play video: Newman College Kolayam">'
+             f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="yt-play" aria-hidden="true"></span></button>'
+             '<p class="meta">Video from the college YouTube channel. It loads only when you press play.</p></div>')
     body = page_hero("Photo gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
 <section class="section"><div class="wrap">{jump}
-<h2 id="college">College and campus</h2><div class="gal">{figs}</div>
+<h2 id="college">College and campus</h2>{video}<div class="gal">{figs}</div>
 <h2 id="arts" class="gal-h">Arts, sports and service</h2><div class="cphotos g3ph">{"".join(B.club_photo(p, c) for p, c in GALLERY_ALBUM)}</div>
 <h2 id="departments" class="gal-h">Departments</h2>{depts}
 <h2 id="clubs" class="gal-h">Clubs and forums</h2>{clubs}

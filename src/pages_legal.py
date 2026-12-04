@@ -194,9 +194,9 @@ def write(name, text):
         f.write(text)
 
 
-CSP = ("default-src 'self'; img-src 'self' data: https://newmancollege.ac.in https://www.newmancollege.ac.in; "
+CSP = ("default-src 'self'; img-src 'self' data: https://newmancollege.ac.in https://www.newmancollege.ac.in https://i.ytimg.com; "
        "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; "
-       "frame-src https://www.instagram.com https://www.google.com https://maps.google.com; "
+       "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; "
        "form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests")
 HEADERS = [("Strict-Transport-Security", "max-age=31536000"),
            ("X-Content-Type-Options", "nosniff"),

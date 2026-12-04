@@ -738,14 +738,12 @@ def footer(r):
       <div class="soc"><a href="{COLLEGE["facebook"]}" target="_blank" rel="noopener" aria-label="Facebook">{ICON["fb"]}</a><a href="{COLLEGE["instagram"]}" target="_blank" rel="noopener" aria-label="Instagram">{ICON["ig"]}</a><a href="{COLLEGE["youtube"]}" target="_blank" rel="noopener" aria-label="YouTube">{ICON["yt"]}</a></div>
     </div>
     <div><h2 class="f-h">Quick links</h2><ul>
-      <li>{a("about.html", "About the college")}</li><li>{a("governance.html", "Governance")}</li><li>{a("academics.html", "Programmes")}</li><li>{a("admissions.html", "Admissions")}</li>
-      <li>{a("research.html", "Research")}</li><li>{a("examinations.html", "Examinations")}</li><li>{a("iqac.html", "IQAC and NAAC")}</li>
-      <li>{a("achievements.html", "Achievements")}</li><li>{a("publications.html", "Publications")}</li><li>{a("facilities.html", "Facilities")}</li><li>{a("notices.html", "Notices")}</li><li>{a("rti.html", "Right to Information (RTI)")}</li></ul></div>
+      <li>{a("academics.html", "Programmes")}</li><li>{a("admissions.html", "Admissions")}</li><li>{a("research.html", "Research")}</li><li>{a("examinations.html", "Examinations")}</li>
+      <li>{a("achievements.html", "Achievements")}</li><li>{a("facilities.html", "Facilities")}</li><li>{a("notices.html", "Notices")}</li><li>{a("portals.html", "Student portal")}</li></ul></div>
     <div><h2 class="f-h">Departments</h2><ul class="deps">{deps}</ul></div>
     <div><h2 class="f-h">Useful links</h2><ul>
       <li><a href="https://www.mgu.ac.in/" target="_blank" rel="noopener">MG University</a></li><li><a href="https://www.ugc.gov.in/" target="_blank" rel="noopener">UGC</a></li>
-      <li><a href="https://www.kshec.kerala.gov.in/" target="_blank" rel="noopener">KSHEC</a></li><li><a href="https://www.naac.gov.in/" target="_blank" rel="noopener">NAAC</a></li>
-      <li><a href="https://www.nirfindia.org/" target="_blank" rel="noopener">NIRF</a></li><li><a href="{COLLEGE["fee_portal"]}" target="_blank" rel="noopener">Fee payment</a></li><li><a href="{COLLEGE["map_link"]}" target="_blank" rel="noopener">Find us on the map</a></li></ul></div>
+      <li><a href="https://www.kshec.kerala.gov.in/" target="_blank" rel="noopener">KSHEC</a></li><li><a href="https://www.nirfindia.org/" target="_blank" rel="noopener">NIRF</a></li><li><a href="{COLLEGE["fee_portal"]}" target="_blank" rel="noopener">Fee payment</a></li><li><a href="{COLLEGE["map_link"]}" target="_blank" rel="noopener">Find us on the map</a></li></ul></div>
   </div>
   <div class="bottom"><span>© {datetime.date.today().year} Newman College, Thodupuzha. All rights reserved.</span><span class="legal">{a("accessibility.html", "Accessibility")}{a("privacy.html", "Privacy policy")}{a("terms.html", "Terms of use")}<button type="button" class="linkish" data-privacy-settings>Privacy settings</button>{a("sitemap.html", "Site map")}</span></div>
 </div></footer>
