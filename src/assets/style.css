@@ -1468,6 +1468,6 @@ html.a11y-contrast .ph-tiles .sh,html.a11y-contrast .ph-tiles .t::after{display:
 
 /* Menu group headings (The College, Governance, Programmes, ...): larger, bold and in maroon with a gold bar, so they
    stand apart from the links under them, on desktop and in the phone menu (4 December 2026) */
-.mega .mh{font:700 .95rem/1.3 var(--sans);color:var(--maroon);letter-spacing:.01em;margin:0 0 12px;padding-left:10px;border-left:3px solid #d4a24c}
+.mega .mh{font:700 1.08rem/1.3 var(--sans);color:var(--maroon);letter-spacing:.01em;margin:0 0 14px;padding:1px 0 1px 11px;border-left:3px solid #d4a24c}
 @media (max-width:980px){.mega .mh{font-size:1.12rem;margin:14px 0 8px;padding:2px 0 2px 12px}.mega .wrap>div:first-child .mh{margin-top:4px}}
 html.a11y-contrast .mega .mh{color:#000;border-left-color:#000}
