@@ -26,3 +26,5 @@ OFFICIAL_PHONES = {
     "dr-fr-georgekutty": "7736070449",
     "dr-krishnakumar-m-v": "9995552731",
 }
+# Coordinator, Scholarships & Grants and Director, Internship Cell: his number is given so students can reach him (4 December 2026)
+OFFICIAL_PHONES["mohammed-sinan-c-c"] = "9048361648"

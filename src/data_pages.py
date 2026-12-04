@@ -221,7 +221,6 @@ FAC_GROUPS = [
         ("Research laboratories", ["DST-FIST materials science laboratory (Chemistry): IR, UV-Vis-DRS and fluorescence spectrometers, electrochemical workstation, ultracentrifuge.", "KSCSTE-supported cellulose nanocomposites laboratory (Chemistry).", "DST-FIST supported Botany and Biotechnology laboratories.", "Computational facility for quantum transport simulations (Physics)."], "research.html#facilities"),
         ("IUCAA Centre for Astronomy Research and Development (ICARD)", ["Hosted by the Department of Physics, with two telescopes."], "departments/physics.html"),
         ("Department laboratories", [], ""),
-        ("Common instrumentation facility", [], ""),
         ("Language laboratory", ["30 web-enabled computers for English language training."], ""),
         ("Computer centre", ["About 150 computers across the campus."], ""),
         ("Conference halls and ICT", ["Four air-conditioned conference halls.", "16 DLP projectors for classrooms and seminars."], ""),
@@ -1014,9 +1013,7 @@ for _k, _n in (("managers", "Rev. Msgr. Mathew Vellankal"), ("bursars", "Rev. Fr
     SUCCESSION[_k] = [(n, t, True if n == _n else x) for n, t, x in SUCCESSION[_k]]
 
 # Photos supplied on 26 November 2026 (thumbnails from the current website)
-FAC_PHOTOS = {"Department laboratories": ("site/lab-students.jpg", "Students at work in a laboratory"),
-              "Computer centre": ("site/computer-lab.jpg", "Computer laboratory"),
-              "Botanical garden": ("site/botanical-garden.jpg", "Entrance to the botanical garden")}
+FAC_PHOTOS = {"Botanical garden": ("site/botanical-garden.jpg", "Entrance to the botanical garden")}   # lab and computer-lab photos removed (4 December 2026)
 for _g in FAC_GROUPS:
     if _g[0] == "green":
         _g[2][:0] = [("Botanical garden", ["A botanical garden with labelled plants, used for teaching and field study by the Department of Botany.", "Coordinator: Dr. Jaiby Cyriac. Joint Convener: Dr. Sr. Mariat George."], "departments/botany-biotechnology.html"),
@@ -1220,10 +1217,8 @@ NOT_PUBLISHED = {"biju-peter-30-years"}   # no page at all
 # ---------------------------------------------------------------- Photographs supplied on 28 November 2026 (used as supplied)
 FAC_PHOTOS.update({
     "Botanical garden": ("site/botanical-garden-path.jpg", "A path through the botanical garden"),
-    "Department laboratories": ("site/lab-microscope.jpg", "A student at a microscope in a laboratory"),
     "Arts and clubs": ("site/stage-dance.jpg", "Students performing a dance on stage"),
-    "Outdoor sports ground": ("site/tug-of-war.jpg", "A tug-of-war contest"),
-})
+})   # the laboratory and sports-ground photos were removed at the college's request (4 December 2026)
 CLUB_PHOTOS["nss"].append(("assets/photos/site/nss-house-keys", "NSS volunteers at the handing over of the keys of a house", ""))
 # Photographs on a department page (Activities & facilities > Gallery): (path without .jpg, caption)
 DEPT_PHOTOS = {

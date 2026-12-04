@@ -252,7 +252,7 @@ def build_facilities():
     glance = [("26 acres", "Campus"), ("50,431", "Library books"), ("About 150", "Computers"), ("4", "Air-conditioned halls"), ("16", "DLP projectors"), ("4 acres", "Sports ground")]
     gl = "".join(f"<div class='stat'><b>{v}</b><span>{k}</span></div>" for v, k in glance)
     body = page_hero("Facilities", ['<a href="{R}campus-life.html">Campus Life</a>', "Facilities"], "Everything on the 26-acre campus, grouped so it is easy to find: learning and research, sports, green campus, student support, culture and everyday amenities.",
-                     U + "2024/02/DSC03377.jpg", ["6 groups", f"{sum(len(i) for k, t, i in FAC_GROUPS)} facilities"]) + f'''
+                     "", ["6 groups", f"{sum(len(i) for k, t, i in FAC_GROUPS)} facilities"]) + f'''
 <section class="section" style="padding-bottom:30px"><div class="wrap"><div class="stats" style="grid-template-columns:repeat(6,1fr)">{gl}</div></div></section>
 {tabbar([(k, t) for k, t, i in FAC_GROUPS])}
 <section class="section"><div class="wrap">{panels}
@@ -350,17 +350,29 @@ def build_exams():
     roles = mem([("Controller of Examinations", "To be appointed"), ("Deputy Controller of Examinations", "To be appointed"), ("Assistant Controller of Examinations", "To be appointed"),
                  ("System administrator", "To be appointed"), ("Office assistants", "To be appointed")])
     svc = "".join(f"<li><strong>{e(a)}:</strong> {e(b)}</li>" for a, b in INTERNAL_EVAL["services"])
-    content = CURRENT + f'''
+    xo = B.BODIES.get("examination-office")
+    if xo:     # the examination office as kept in the admin (Boards & bodies): its people, positions and contact details
+        about = [p.strip() for p in re.split(r"\n\s*\n", str(xo.get("about") or "")) if p.strip()]
+        rows = [B.body_member_cells(m, "To be appointed") for m in xo.get("members") or []]
+        people = ('<div class="tbl-wrap"><table class="tbl bos-tbl"><thead><tr><th>Position</th><th>Name</th><th>Designation</th></tr></thead><tbody>'
+                  + "".join(f'<tr class="{"ext" if "appointed" in n else ""}"><td>{c}</td><td>{n}</td><td>{dz if "appointed" not in n else ""}</td></tr>' for c, n, dz in rows)
+                  + "</tbody></table></div>") if rows else ""
+        office = (f'<h2 style="margin-top:34px">{e(xo["title"])}</h2>' + "".join(f"<p>{e(p)}</p>" for p in about)
+                  + (f'<p class="meta">Term: {e(xo["term"].strip())}</p>' if str(xo.get("term") or "").strip() else "") + people
+                  + f'<h3 style="margin-top:26px">Services of the examination office</h3><ul class="ticks">{svc}</ul>')
+    else:
+        office = f'''
 <h2 style="margin-top:34px">The examination office today</h2>
 <p><strong>Chief Superintendent of Examinations:</strong> {plink("Dr. Xavier Kurian P.")}</p>
 <ul class="ticks">{svc}</ul>
 <h2 style="margin-top:34px">Office of the Controller of Examinations <span class="tag-p gold">Autonomy</span></h2>
-<p>The office structure used at Nirmala College (Autonomous), Muvattupuzha. Names and contacts would be listed here once appointed.</p>{roles}
+<p>The office structure used at Nirmala College (Autonomous), Muvattupuzha. Names and contacts would be listed here once appointed.</p>{roles}'''
+    content = CURRENT + office + f'''
 <h3 style="margin-top:26px">What the office does under autonomy</h3>
 {ticks(["Publishes the examination calendar with the academic calendar", "Issues exam notifications, registration windows and fee schedules", "Arranges question papers, examination centres, invigilation and valuation camps",
         "Publishes results, revaluation results and grade cards", "Issues provisional, consolidated and degree certificates with the University, and verifies certificates for employers", "Uploads results to DigiLocker and the Academic Bank of Credits"])}
 <h2 style="margin-top:34px">Examination services</h2><div class="grid g3">{cards}</div>
-<div style="margin-top:22px">{todo("Office hours, phone number and an institutional e-mail address for the examination office (for example exam@newmancollege.ac.in).")}</div>'''
+{"" if xo else '<div style="margin-top:22px">' + todo("Office hours, phone number and an institutional e-mail address for the examination office (for example exam@newmancollege.ac.in).") + "</div>"}'''
     content = (f'<div class="tabbar inline"><a href="#office" data-tab="office">Examination office</a><a href="#results" data-tab="results">Results</a></div>'
                f'<div class="panel" id="office">{content}</div><div class="panel" id="results">{results_content()}</div>')
     exam_page("examinations.html", "Examinations", "The Office of the Controller of Examinations: notifications, calendar, time tables, fees, forms and results in one place.", content,
@@ -790,6 +802,12 @@ def awards_table(awards):
     return B.table(["Award", "For", "Instituted by"], [(f"<strong>{e(a)}</strong>", e(f), e(by)) for a, f, by in awards])
 
 
+def _sinan_phone():
+    """The scholarships coordinator's official number on the Scholarships page, so students can call him."""
+    ph = B.official_phone("mohammed-sinan-c-c")
+    return f' · <a href="{ph[1]}" data-official-phone>Phone {ph[0]}</a>' if ph else ""
+
+
 def build_scholarships():
     s = SCHOLARSHIPS
     general = next(a for g, a in SCH.ENDOWMENT_AWARDS if g == "general")
@@ -822,7 +840,7 @@ def build_scholarships():
 <h3 style="margin-top:24px">State Government schemes</h3>{schemes("State")}<h3 style="margin-top:24px">Central Government schemes</h3>{schemes("Central")}
 <p class="note">Amounts and limits change from year to year: check each scheme's portal for the current rules before applying.</p>
 {docs([("List of government scholarships", SCHOLARSHIP_PDF)])}
-<p class="meta" style="margin-top:12px">Contact: {plink("Mr. Mohammed Sinan C. C.")}, Coordinator, Scholarships and Grants.</p></div>
+<p class="meta" style="margin-top:12px">Contact: {plink("Mr. Mohammed Sinan C. C.")}, Coordinator, Scholarships and Grants{_sinan_phone()}.</p></div>
 <div class="panel" id="concessions"><h2>Fee concessions, stipends and student aid</h2>{ticks(SCH.FEE_CONCESSIONS)}
 <p style="margin-top:14px">Help for SC/ST, OBC and minority students: <a href="{{R}}cells.html#sc-st">SC/ST Cell</a>, <a href="{{R}}cells.html#obc">OBC Cell</a>, <a href="{{R}}cells.html#minority">Minority Cell</a></p></div>
 <div class="panel" id="winners">{winners_html(bare=True)}</div>

@@ -17,12 +17,15 @@ PHONES_ALLOWED = {"retired.html"}
 # request (3 December 2026): allowed only on that person's own profile page (faculty/...), only inside links marked
 # data-official-phone, and only one number per page. Any other mobile number on any page still stops the build.
 OFFICIAL = re.compile(r'<a href="tel:([^"]+)" data-official-phone>.*?</a>', re.S)
+# Pages that name one office holder as the contact and may show that person's official number (4 December 2026):
+# the Scholarships page (the coordinator of Scholarships and Grants).
+OFFICIAL_CONTACT_PAGES = {"scholarships.html"}
 
 problems = []
 for f in sorted(glob.glob(SITE + "/**/*.html", recursive=True)):
     raw = open(f, encoding="utf-8").read()
     page = os.path.relpath(f, SITE)
-    if page.startswith("faculty" + os.sep):
+    if page.startswith("faculty" + os.sep) or page in OFFICIAL_CONTACT_PAGES:
         official = {re.sub(r"\D", "", t) for t in OFFICIAL.findall(raw)}
         if len(official) > 1:
             problems.append(f"{page}: more than one official phone number")

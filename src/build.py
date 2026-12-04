@@ -233,8 +233,10 @@ def scholar_guide(x):
     return f'<a href="{{R}}faculty/{sl}.html">{e(g)}</a>' if sl else e(g)
 
 _ph = DEPARTMENTS["physics"].get("research")
-if _ph and not any("Indu Sebastian" in g[0] for g in _ph["guides"]):
-    _ph["guides"].append(("Dr. Indu Sebastian", "Assistant Professor, Newman College"))
+if _ph:   # the department's own list (December 2026) replaces the guides and scholars from earlier sources
+    import physics_research_2627 as _PR
+    _ph["guides"] = list(_PR.GUIDES)
+    _ph["scholars"] = [{"name": n, "topic": t, "year": y, "guide": g, "disc": "Physics", "centre": "Newman College"} for n, g, y, t in _PR.SCHOLARS]
 
 for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University). Part-time scholars: Sindhu Rachel Joy and Livina Lazar (registered 2 March 2023), Resiya Karim and Rahimol Ramesh (registered 31 March 2023)."),
                 ("dr-indu-sebastian", "Approved research guide.")):
@@ -366,11 +368,11 @@ def bos_slug(subject):
     return "bos-" + re.sub(r"[^a-z0-9]+", "-", subject.lower()).strip("-")
 
 
-def body_member_cells(m):
-    """(position, name, designation) cells of a member saved in the admin; an empty name is shown as to be nominated."""
+def body_member_cells(m, pending="To be nominated"):
+    """(position, name, designation) cells of a member saved in the admin; an empty name is shown as pending."""
     name = str(m.get("name") or "").strip()
     sl = m.get("person") if m.get("person") in SLUG_BY_NAME.values() else SLUG_BY_NAME.get(name, "")
-    who = (f'<a href="{{R}}faculty/{sl}.html">{e(name)}</a>' if sl else e(name)) if name else '<span class="todo-inline">To be nominated</span>'
+    who = (f'<a href="{{R}}faculty/{sl}.html">{e(name)}</a>' if sl else e(name)) if name else f'<span class="todo-inline">{e(pending)}</span>'
     dz = e(str(m.get("designation") or "").strip()) or ('' if name else '<span class="todo-inline">Designation and institution</span>')
     return e(str(m.get("position") or "").strip()), who, dz
 
@@ -772,6 +774,8 @@ def title_case_text(segments):
 def title_case_headings(page):
     def fix(m):
         inner = m.group(3)
+        if "data-keep-case" in m.group(1):      # a heading written in sentence case on purpose
+            return m.group(0)
         if 'class="meta"' in inner and inner.strip().startswith("<"):
             pass
         segs = re.split(r"(<[^>]+>)", inner)
@@ -1273,11 +1277,13 @@ _TL_GEO = {"d": 4, "t": 2}      # stops a row: d = wide screens, t = medium scre
 
 
 def _tl_label(texts):
+    """The year's short title and icon, and which of its entries is the main one (shown when the others fold away)."""
     joined = " ".join(texts)
     for pat, title, icon in _TL_RULES:
         if re.search(pat, joined, re.I):
-            return title, icon
-    return "Milestone", "flag"
+            key = next((j for j, t in enumerate(texts) if re.search(pat, t, re.I)), 0)
+            return title, icon, key
+    return "Milestone", "flag", 0
 
 
 def timeline(items):
@@ -1307,8 +1313,12 @@ def timeline(items):
                           f'style="--{k}c:{1 if rtl else N + 2};--{k}a:{3 * r + 2};--{k}b:{3 * (r + 1) + 3}"></li>')
         if i == 0: cls.append("first")
         if i == n - 1: cls.append("last")
-        title, icon = _tl_label(ts)
-        body = (f"<p>{e(ts[0])}</p>" if len(ts) == 1 else "<ul>" + "".join(f"<li>{e(t)}</li>" for t in ts) + "</ul>")
+        title, icon, key = _tl_label(ts)
+        body = f"<p>{e(ts[key])}</p>"
+        if len(ts) > 1:   # a year with several entries keeps the card the size of the others: the main one shows, the rest fold
+            rest = "".join(f"<li>{e(t)}</li>" for j, t in enumerate(ts) if j != key)
+            body += (f'<details class="tl-more"><summary data-keep-case><span class="m">More details</span><span class="l">Fewer details</span>'
+                     f'</summary><ul>{rest}</ul></details>')
         lis += (f'<li class="tl-stop {" ".join(cls)}" style="{";".join(props)}">'
                 f'<div class="tl-card"><span class="tl-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{_TL_ICONS[icon]}</svg></span>'
                 f'<strong class="tl-ttl"><span class="vh">{e(y)}: </span>{e(title)}</strong>{body}</div>'
@@ -1512,7 +1522,7 @@ def build_school(i):
 <section class="section"><div class="wrap split"><div><div class="eyebrow">About the school</div><h2>{e(name)}</h2><p class="lead">{e(intro)}</p><div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:24px">{st}</div></div>
 <div><div class="card"><span class="pill gold">On autonomy</span><h3 style="margin-top:10px">Dean of the School</h3><p class="meta" style="margin:0 0 6px"><b>To be nominated</b></p><p style="margin:0">The Dean, a senior teacher of one of the school\'s departments, will coordinate its Boards of Studies, curricula, examinations and research, working with the heads of department and the Academic Council.</p></div>
 <div class="card" style="margin-top:18px"><h3>Other schools</h3><ul class="ticks" style="font-size:.95rem">{others}</ul></div></div></div></section>
-<section class="section soft"><div class="wrap"><div class="eyebrow">Departments</div><h2>Departments in this school</h2><div class="grid g2 dgrid">{school_cards_html(slugs)}</div></div></section>
+<section class="section soft"><div class="wrap"><div class="eyebrow">Departments</div><h2 data-keep-case>Departments in this school</h2><div class="grid g2 dgrid">{school_cards_html(slugs)}</div></div></section>
 <section class="section"><div class="wrap split"><div><div class="eyebrow">Programmes</div><h2>Programmes offered</h2>{prog}</div><div><div class="eyebrow">Research</div><h2>Research & publications</h2><div class="grid" style="gap:14px">{research}</div></div></div></section>
 <section class="section soft"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">People</div><h2>Heads of departments</h2></div><p>Faculty strength by department is listed below; the full list is in the faculty directory.</p></div><div class="people">{heads or todo("Heads of departments.")}</div><div style="margin-top:26px">{strength}</div></div></section>'''
     st_txt = " ".join([name, intro] + [DEPARTMENTS[s]["name"] for s in slugs])
