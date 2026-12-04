@@ -923,6 +923,14 @@ _NET = re.compile(r"\bNET\b")
 _PDF = re.compile(r"^(PDF|Post-?doc)", re.I)
 
 
+# Teachers whose directory card shows only a short line, while the profile lists everything
+DIRECTORY_QUAL = {"Maj. Prageesh C. Mathew": "MCom, NET"}
+def full_qual(f):
+    if f["name"] in DIRECTORY_QUAL:
+        q = [t.strip() for t in (f.get("qual") or "").split(",") if t.strip()]
+        return ", ".join(q + [t for t in DIRECTORY_QUAL[f["name"]].split(", ") if t not in q])
+    return short_qual(f)
+
 def short_qual(f):
     """The qualifications shown under a teacher's name (directory, department cards, profile header):
     a doctorate holder: the postgraduate degrees and PhD (no NET, MPhil, BEd and the like);
@@ -952,9 +960,13 @@ def person(f, dept=None, show_dept=False, link=True):
     slug = fac_slug(f["name"])
     desig = f["desig"]
     if show_dept: desig = re.sub(r",\s*(Statistics|Botany|Biotechnology)\b", "", desig)   # the department is shown on its own line
-    dtxt = (f'<b class="role">{e(f["role"])}</b><br>' if f.get("role") else "") + e(desig)
+    role = f.get("role")
+    if show_dept and not role and re.search(r"Vice-Principal", desig):   # Vice-Principal first, on its own line
+        role = "Vice-Principal"
+        desig = re.sub(r"^\s*Vice-Principal\s*,?\s*", "", re.sub(r"\s*·\s*Vice-Principal\b", "", desig)).strip(" ,·")
+    dtxt = (f'<span class="role">{e(role)}</span><br>' if role else "") + e(desig)
     ncls = ' class="nm1"' if 23 <= len(f["name"]) <= 26 else ""
-    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3{ncls}>{e(f["name"])}</h3><div class="d">{dtxt}</div><div class="q">{e(short_qual(f))}</div>{dl}'''
+    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3{ncls}>{e(f["name"])}</h3><div class="d">{dtxt}</div><div class="q">{e(DIRECTORY_QUAL.get(f["name"]) if show_dept and f["name"] in DIRECTORY_QUAL else short_qual(f))}</div>{dl}'''
     if link and slug:
         return f'<a class="person{" head" if f.get("head") else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
     return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
@@ -1472,7 +1484,7 @@ def build_faculty_profile(f, dslug):
     if phone: hero_links = f'<a href="{phone[1]}" data-official-phone>Phone {e(phone[0])}</a>' + hero_links
     head = f'''<section class="page-hero">{SLANTS}<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{R}}index.html">Home</a><span>/</span><a href="{{R}}faculty.html">Faculty</a><span>/</span><a href="{{R}}departments/{dslug}.html#faculty">{e(d["name"])}</a></nav>
 <div class="prof-head">{avatar(f["name"], f["photo"], big=True)}<div><h1>{e(f["name"])}</h1><p class="role">{e(f["desig"])}<br><a href="{{R}}departments/{dslug}.html">{e(d["title"])}</a></p>{f'<div class="idlinks">{hero_links}</div>' if hero_links else ''}</div></div></div>{ridges()}</section>'''
-    facts = [("Department", f'<a href="{{R}}departments/{dslug}.html">{e(d["name"])}</a>'), ("School", f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>'), ("Designation", e(f["desig"])), ("Qualifications", e(short_qual(f)))]
+    facts = [("Department", f'<a href="{{R}}departments/{dslug}.html">{e(d["name"])}</a>'), ("School", f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>'), ("Designation", e(f["desig"])), ("Qualifications", e(full_qual(f)))]
     if f.get("email"): facts.append(("E-mail", f'<a href="mailto:{e(f["email"])}">{e(f["email"])}</a>'))
     if phone: facts.append(("Phone", f'<a href="{phone[1]}" data-official-phone>{e(phone[0])}</a>'))
     if p.get("pubs_total"): facts.append(("Publications listed", str(p["pubs_total"])))
