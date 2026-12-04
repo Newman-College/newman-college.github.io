@@ -1484,5 +1484,5 @@ html.a11y-contrast .mega .mh{color:#000;border-left-color:#000}
 .yt-play:after{left:37px;top:26px;border-left:30px solid #fff;border-top:21px solid transparent;border-bottom:21px solid transparent}
 .yt-cap{position:absolute;z-index:2;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:700 1.05rem var(--sans);text-shadow:0 2px 8px rgba(0,0,0,.8)}
 
-.person h3.nm1{white-space:nowrap;font-size:.9rem}.person .d .role{font-weight:700}
+.person h3.nm1{white-space:nowrap;font-size:.9rem}.person .d .role{font-weight:inherit}
 @media(max-width:520px){.person h3.nm1{font-size:.84rem}}

@@ -946,7 +946,7 @@ def short_qual(f):
 
 def person(f, dept=None, show_dept=False, link=True):
     head = '<span class="pill gold hd">Head</span>' if f.get("head") else ""
-    dl = f'<div class="dep">{e(DEPARTMENTS[dept]["name"])}</div>' if (show_dept and dept) else ""
+    dl = f'<div class="dep">{e(f.get("dlabel") or DEPARTMENTS[dept]["name"])}</div>' if (show_dept and dept) else ""
     dd = (f' data-dept="{dept}" data-dname="{e(DEPARTMENTS[dept]["name"])}"' if dept else "") + f' data-rank="{fac_rank(f, False)}" data-key="{e(name_sort_key(f["name"]))}" data-head="{1 if f.get("head") else 0}"'
     if "page_pos" in f: dd += f' data-dorder="{f["page_pos"]}"'
     slug = fac_slug(f["name"])
@@ -1782,6 +1782,11 @@ def build_faculty():
     def entry(f, s, pos):
         k = _ok(f["name"]); base = fac_rank(f, False)
         g = dict(f, page_pos=pos)
+        gl = FACULTY_GROUPS.get(s) or []                      # shown under its group (Statistics, Biotechnology, Botany), not the joint department
+        if len([x for x in gl if x[2] is None]) <= 1:
+            for title, _d, names, _h in gl:
+                if (names and f["name"] in names) or (names is None and not any(f["name"] in (x[2] or []) for x in gl)):
+                    g["dlabel"] = title; break
         if base < 9: g["lead_rank"] = base                      # Principal 0, Vice-Principals 1, Bursar 2
         elif k in leads:
             rank, role = leads[k]
