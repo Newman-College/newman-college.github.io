@@ -633,7 +633,6 @@ def nav_html(r, active):
     a = lambda href, text: f'<a href="{r}{href}">{text}</a>'
     x = lambda href, text: f'<a href="{href}" target="_blank" rel="noopener">{text} <span aria-hidden="true">↗</span></a>'
     proposed = ' <span class="tag-p gold">Autonomy</span>'
-    new = ' <span class="tag-p">New</span>'
     dep_links = lambda slugs: [a(f"departments/{s}.html", e(DEPARTMENTS[s]["name"])) for s in slugs]
     about = mega(4,
         col("The College", [a("about.html", "About Newman"), a("about.html#vision", "Vision and mission"), a("about.html#history", "History and milestones"), a("about.html#newman", "St. John Henry Newman"), a("achievements.html", "Achievements"), a("iqac.html#naac", "Accreditation and recognition"), a("contact.html", "Contact and location")]) +
@@ -647,7 +646,7 @@ def nav_html(r, active):
         col("Departments", dep_links(sorted(ORDER, key=lambda s: DEPARTMENTS[s]["name"]))).replace("<div>", '<div class="span2">', 1))
     res = mega(4,
         col("Research at Newman", [a("research.html", "Overview"), a("research.html#centres", "Research centres"), a("research.html#guides", "Research guides"), a("research.html#other-centres", "Guides at other centres"), a("research.html#scholars", "Research scholars"), a("research.html#phds", "PhDs produced")]) +
-        col("Output", [a("publications.html", "Publications by school" + new), a("research.html#projects", "Funded projects"), a("research.html#stride", "UGC STRIDE project"), a("research.html#patents", "Patents"), a("research.html#journals", "Journals")]) +
+        col("Output", [a("publications.html", "Publications by school"), a("research.html#projects", "Funded projects"), a("research.html#stride", "UGC STRIDE project"), a("research.html#patents", "Patents"), a("research.html#journals", "Journals")]) +
         col("Policy and innovation", [a("research.html#policy", "Research policy and ethics"), a("research.html#committee", "Research Promotion Committee"), a("innovation.html#iic", "Innovation Council (IIC)"), a("innovation.html#iedc", "IEDC and ED Club"), a("innovation.html#ipr", "IPR Cell")]) +
         col("Research centres", [a(f"departments/{s}.html#research", e(n)) for n, s, y in PHD]))
     adm = mega(3,
@@ -661,7 +660,7 @@ def nav_html(r, active):
     camp = mega(3,
         col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Photo gallery")]) +
         col("Support", [a("cells.html", "Cells and committees"), a("cells.html#grievance", "Grievance redressal"), a("cells.html#anti-ragging", "Anti-ragging"), a("cells.html#icc", "Internal Complaints Committee"), a("scholarships.html", "Scholarships"), a("portals.html", "Student portals and apps")]) +
-        col("Campus", [a("facilities.html", "Facilities" + new), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
+        col("Campus", [a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
     iq = mega(3,
         col("IQAC", [a("iqac.html", "About IQAC"), a("iqac.html#initiatives", "Initiatives"), a("iqac.html#minutes", "Minutes and action taken"), a("iqac.html#policies", "Policies and best practices"), a("iqac.html#feedback", "Feedback")]) +
         col("Accreditation and ranking", [a("iqac.html#naac", "NAAC (A++, 3.71)"), a("iqac.html#ssr", "Self Study Reports"), a("iqac.html#aqar", "AQAR"), a("nirf.html", "NIRF"), a("iqac.html#rankings", "KIRF and rankings")]) +
