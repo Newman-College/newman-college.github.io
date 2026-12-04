@@ -227,7 +227,7 @@ def build_news():
     body = page_hero("News and events", ["News"], "Announcements, newest first.") + f'''
 <section class="section"><div class="wrap split"><div class="card"><h2 class="vh">Latest news</h2><ul class="ann">{items}</ul></div>
 <div><h2 class="vh">More</h2><div class="card"><h3>All notices in one place</h3><p class="meta">Admission notices, exam notifications, time tables, results and tenders are collected on the Notices page, with filters and search.</p><a class="btn" href="{{R}}notices.html">Open Notices</a></div>
-<div class="card" style="margin-top:16px"><h3>Follow us</h3><p class="meta">Campus news as it happens.</p><ul class="ticks" style="margin:0"><li><a href="{COLLEGE["facebook"]}" target="_blank" rel="noopener">Facebook</a></li><li><a href="{COLLEGE["instagram"]}" target="_blank" rel="noopener">Instagram (@newmancollegeofficial)</a></li><li><a href="{COLLEGE["youtube"]}" target="_blank" rel="noopener">YouTube</a></li></ul></div><div class="card" style="margin-top:16px"><h3>Photo gallery</h3><p class="meta">Campus and event photographs.</p><a class="btn ghost" href="{{R}}gallery.html">View gallery</a></div></div></div></section>
+<div class="card" style="margin-top:16px"><h3>Follow us</h3><p class="meta">Campus news as it happens.</p><ul class="ticks" style="margin:0"><li><a href="{COLLEGE["facebook"]}" target="_blank" rel="noopener">Facebook</a></li><li><a href="{COLLEGE["instagram"]}" target="_blank" rel="noopener">Instagram (@newmancollegeofficial)</a></li><li><a href="{COLLEGE["youtube"]}" target="_blank" rel="noopener">YouTube</a></li></ul></div><div class="card" style="margin-top:16px"><h3>Gallery</h3><p class="meta">Campus and event photographs.</p><a class="btn ghost" href="{{R}}gallery.html">View gallery</a></div></div></div></section>
 <section class="section soft" id="newsletter"><div class="wrap"><div class="update"><b>Newman News</b><span>The college e-newsletter, with news of the departments, achievements and events. Latest issue: {e(NEWSLETTER[0][0])}.</span><a class="btn" href="{e(NEWSLETTER[0][1])}" target="_blank" rel="noopener" style="margin-left:auto">Read Newman News <span aria-hidden="true">↗</span></a></div>
 {('<ul class="ticks" style="margin-top:14px">' + "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(m)} issue</a></li>' for m, u in NEWSLETTER[1:]) + "</ul>") if len(NEWSLETTER) > 1 else ""}</div></section>'''
     layout("news.html", "News and events", body, "campus", search_text="News and events Newman News e-newsletter newsletter")
@@ -925,16 +925,16 @@ def build_gallery():
             '<a href="#departments">Departments</a><a href="#clubs">Clubs and forums</a></nav>')
     vid = "7MxJNXqTZ2Q"
     video = (f'<div class="yt-wrap"><button type="button" class="yt" data-yt="{vid}" aria-label="Play video: Newman College Kolayam">'
-             f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="yt-play" aria-hidden="true"></span></button>'
+             f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="yt-play" aria-hidden="true"></span><span class="yt-cap" aria-hidden="true">Watch the video</span></button>'
              '<p class="meta">Video from the college YouTube channel. It loads only when you press play.</p></div>')
-    body = page_hero("Photo gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
+    body = page_hero("Gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
 <section class="section"><div class="wrap">{jump}
 <h2 id="college">College and campus</h2>{video}<div class="gal">{figs}</div>
 <h2 id="arts" class="gal-h">Arts, sports and service</h2><div class="cphotos g3ph">{"".join(B.club_photo(p, c) for p, c in GALLERY_ALBUM)}</div>
 <h2 id="departments" class="gal-h">Departments</h2>{depts}
 <h2 id="clubs" class="gal-h">Clubs and forums</h2>{clubs}
 {todo("Albums by event and year (convocation, arts festival, sports day, NCC and NSS camps, seminars), with captions.")}</div></section>'''
-    layout("gallery.html", "Photo gallery", body, "campus")
+    layout("gallery.html", "Gallery", body, "campus")
 
 # ---------------------------------------------------------------- IQAC
 def build_iqac():

@@ -658,7 +658,7 @@ def nav_html(r, active):
         col("Assessment", [a("internal-evaluation.html", "Internal evaluation"), a("internal-evaluation.html#grievance", "Evaluation grievances"), a("examinations.html#analysis", "Result analysis"), a("rank-holders.html", "University rank holders")]) +
         f'<div class="promo"><b>Ready for autonomy</b>Modelled on Nirmala College (Autonomous), Muvattupuzha. Until autonomy, end-semester examinations are conducted by MG University.<br><br><a href="{r}examinations.html#results">Results</a></div>')
     camp = mega(3,
-        col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Photo gallery")]) +
+        col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Gallery")]) +
         col("Support", [a("cells.html", "Cells and committees"), a("cells.html#grievance", "Grievance redressal"), a("cells.html#anti-ragging", "Anti-ragging"), a("cells.html#icc", "Internal Complaints Committee"), a("scholarships.html", "Scholarships"), a("portals.html", "Student portals and apps")]) +
         col("Campus", [a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
     iq = mega(3,
@@ -733,7 +733,7 @@ def footer(r):
     return f'''
 <footer class="footer">{ridge}<div class="wrap">
   <div class="top">
-    <div class="f-brand"><b>Newman College</b>Thodupuzha, Kerala<br><span class="acc">NAAC A++ (CGPA 3.71) · Affiliated to MG University</span>
+    <div class="f-brand">
       <p>{e(COLLEGE["address"])}<br>Phone: 04862-222686, 229797<br>IGNOU Study Centre: {COLLEGE["ignou_phone"]}<br><a href="mailto:{COLLEGE["email"]}">{COLLEGE["email"]}</a></p>
       <div class="soc"><a href="{COLLEGE["facebook"]}" target="_blank" rel="noopener" aria-label="Facebook">{ICON["fb"]}</a><a href="{COLLEGE["instagram"]}" target="_blank" rel="noopener" aria-label="Instagram">{ICON["ig"]}</a><a href="{COLLEGE["youtube"]}" target="_blank" rel="noopener" aria-label="YouTube">{ICON["yt"]}</a></div>
     </div>
@@ -1750,7 +1750,7 @@ def dept_page(slug):
     report = f'<p style="margin-top:10px">{xa(d["report"], "Sports Annual Report 2021 (PDF)")}</p>' if d.get("report") else ""
     dphotos = ('<div class="cphotos" style="margin-bottom:14px">' + "".join(club_photo(p, c) for p, c in DEPT_PHOTOS[slug]) + "</div>") if DEPT_PHOTOS.get(slug) else ""
     activities = f'''<div class="panel" id="activities"><h2>Activities & facilities</h2><section><h3>Activities, events & associations</h3>{act}{report}</section>
-<section><h3>Facilities</h3>{fac}</section><section><h3>Gallery</h3>{dphotos}<p><a href="{{R}}gallery.html">Photo gallery</a></p></section></div>'''
+<section><h3>Facilities</h3>{fac}</section><section><h3>Gallery</h3>{dphotos}<p><a href="{{R}}gallery.html">Gallery</a></p></section></div>'''
 
     others = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in sslugs if s != slug)
     facts = [("Head", head["name"] if head else "—"), ("Programmes", str(len(d["programmes"])) if d["programmes"] else "—")] + ([("Research centre", "Yes")] if phd_year else [])   # only research departments mention it
