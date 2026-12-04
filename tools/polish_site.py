@@ -1,6 +1,6 @@
 """Last build step: removes working notes that should not appear on the public site.
 Content gaps are tracked in CONTENT-TODO.md instead."""
-import glob, re, sys
+import glob, hashlib, os, re, sys
 root = sys.argv[1] if len(sys.argv) > 1 else "site"
 SUBS = [
     (r"Modelled on Nirmala College \(Autonomous\), Muvattupuzha\.\s*", ""),
@@ -36,12 +36,27 @@ def mark_prose(m):
     return f"<p{attrs}>{inner}</p>"
 
 
+# Photographs get a version mark from their contents (photo.jpg?v=1a2b3c4d), so a replaced photograph shows at once
+# instead of the copy a visitor's browser saved earlier under the same name.
+PHOTO = re.compile(r"""((?:\.\./)*)(assets/photos/[^"'?#\s<>]+\.(?:jpe?g|png|webp))(?=["'])""")
+_ver = {}
+def version(rel):
+    if rel not in _ver:
+        f = os.path.join(root, rel)
+        _ver[rel] = hashlib.md5(open(f, "rb").read()).hexdigest()[:8] if os.path.isfile(f) else ""
+    return _ver[rel]
+def mark_photo(m):
+    v = version(m.group(2))
+    return m.group(0) + ("?v=" + v if v else "")
+
+
 n = 0
 for p in glob.glob(f"{root}/**/*.html", recursive=True):
     s = open(p, encoding="utf-8").read(); t = s
     for a, b in SUBS:
         t = re.sub(a, b, t)
     t = PARA.sub(mark_prose, t)
+    t = PHOTO.sub(mark_photo, t)
     if t != s:
         open(p, "w", encoding="utf-8").write(t); n += 1
 print(f"Polished {n} pages.")
