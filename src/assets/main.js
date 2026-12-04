@@ -113,7 +113,7 @@
       var v = fs.value, arr = cards.slice();
       arr.sort(function (a, b) {
         var ka = a.dataset.key || '', kb = b.dataset.key || '';
-        if (v === 'dept') { var da = a.dataset.dname || '', db = b.dataset.dname || ''; if (da !== db) return da.localeCompare(db); var ha = a.dataset.head === '1' ? 0 : 1, hb = b.dataset.head === '1' ? 0 : 1; if (ha !== hb) return ha - hb; return ka.localeCompare(kb); }
+        if (v === 'dept') { var da = a.dataset.dname || '', db = b.dataset.dname || ''; if (da !== db) return da.localeCompare(db); var oa = +(a.dataset.dorder || 999), ob = +(b.dataset.dorder || 999); if (oa !== ob) return oa - ob; return ka.localeCompare(kb); }   // the department page's order
         if (v === 'lead') { var ra = +(a.dataset.rank || 9), rb = +(b.dataset.rank || 9); if (ra !== rb) return ra - rb; }
         return ka.localeCompare(kb);
       });
@@ -549,4 +549,15 @@
   }
   fit(); window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+/* Recruiters on the home page: pause and resume the two moving rows of logos */
+(function () {
+  document.querySelectorAll('[data-recmarquee-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = document.querySelector('[data-recmarquee]'); if (!box) return;
+      var on = box.classList.toggle('paused');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Play' : 'Pause';
+    });
+  });
 })();

@@ -1200,14 +1200,15 @@ ALUMNI_VOICES = [
      "link": "https://www.instagram.com/reel/DgHroVLPsNY/"},
 ]
 
-# Notable alumni shown in the moving strip on the home page. Only names the college has published.
+# Notable alumni shown in the moving strip on the home page: (name, what they do, portrait supplied by the college).
+# Only names the college has published. Portraits: assets/photos/alumni/ (4 December 2026).
 ALUMNI_NAMES = [
-    ("Adv. Sunny Joseph", "Minister of Electricity, Kerala"),
-    ("Adv. Joice George", "Former Member of Parliament, Idukki"),
-    ("Late Adv. P. T. Thomas", "Former MLA and Member of Parliament"),
-    ("Shri. Jeevan Babu IAS", "Director, Sports Department, Ministry of Youth Affairs and Sports"),
-    ("Rear Admiral S. Balachandran, VSM", "Indian Navy; from the first batch of the college"),
-    ("Ameya Mathew", "Film actress"),
+    ("Adv. Sunny Joseph", "Minister of Electricity, Kerala", "sunny-joseph"),
+    ("Adv. Dean Kuriakose", "Member of Parliament, Idukki", "dean-kuriakose"),
+    ("Adv. Joice George", "Former Member of Parliament, Idukki", "joice-george"),
+    ("Late Adv. P. T. Thomas", "Former MLA and Member of Parliament", "pt-thomas"),
+    ("Shri. Jeevan Babu IAS", "Director, Sports Department, Ministry of Youth Affairs and Sports", "jeevan-babu"),
+    ("Ameya Mathew", "Film actress", "ameya-mathew"),
 ]
 
 # Staff career news kept off the Notices list and the home page (first review): years of service, appointments

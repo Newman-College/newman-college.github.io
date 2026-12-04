@@ -1425,3 +1425,43 @@ html.a11y-contrast .section.blue.cvm .tips-l{background:#ffd400;color:#000}
 @media (max-width:760px){.page-hero .wrap.ph-split{flex-direction:column;align-items:flex-start;gap:20px}.ph-tile{margin:0 0 8px 6px}.ph-tiles{width:250px}.ph-tiles .sh{filter:blur(5px)}}
 html.a11y-contrast .ph-tiles .sh,html.a11y-contrast .ph-tiles .t::after{display:none}
 @media print{.ph-tile{display:none}}
+
+/* Home page: alumni band. On wide screens the video sits beside the words and the notable alumni; on phones the
+   words come first, then the video, then the notable alumni, each with a portrait in the same round frame (4 December 2026) */
+.alum-band .alum-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);grid-template-areas:"text reel" "names reel";column-gap:48px;align-items:start;position:relative}
+.alum-layout .alum-text{grid-area:text}
+.alum-layout .reel{grid-area:reel;align-self:center}
+.alum-layout .alum-names{grid-area:names}
+.alum-grid li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.alum-ph{display:block;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#f6eadf;border:3px solid #fff;box-shadow:0 0 0 1.5px #d4a24c,0 6px 14px rgba(20,30,90,.18)}
+.alum-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.alum-ph.none{background:linear-gradient(135deg,#eef2ff,#fff4ef)}
+.alum-tx{min-width:0}
+.alum-scroll{height:320px}
+@media (max-width:980px){.alum-band .alum-layout{grid-template-columns:1fr;grid-template-areas:"text" "reel" "names";row-gap:24px}.alum-layout .reel{justify-self:center}}
+@media (max-width:700px){.alum-scroll{height:300px}.alum-grid li{grid-template-columns:56px minmax(0,1fr)}.alum-ph{width:56px;height:56px}}
+
+/* Home page: recruiters in two rows moving slowly in opposite directions; still, and scrollable, for reduced motion (4 December 2026) */
+.rec-rows{display:grid;gap:12px;margin-top:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rec-row{overflow:hidden;padding:4px 0 8px}
+.rec-track{display:flex;width:max-content;animation:recMove var(--dur,40s) linear infinite;will-change:transform}
+.rec-row.rev .rec-track{animation-direction:reverse}
+.rec-set{display:flex;gap:12px;padding-right:12px}
+.rec-rows .rec{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;width:168px;height:76px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r);background:#fff;font-weight:650;font-size:.9rem;line-height:1.25;color:var(--night);box-shadow:var(--sh-1)}
+.rec-rows .rec.logo img{object-fit:contain;max-width:100%}
+.rec-rows:hover .rec-track,.rec-rows:focus-within .rec-track,.rec-rows.paused .rec-track{animation-play-state:paused}
+@keyframes recMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rec-ctl{margin:6px 0 0}
+@media (max-width:640px){.rec-rows .rec{width:140px;height:66px}}
+@media (prefers-reduced-motion:reduce){.rec-track{animation:none}.rec-row{overflow-x:auto}.rec-set[aria-hidden]{display:none}.rec-rows{-webkit-mask-image:none;mask-image:none}.rec-ctl{display:none}}
+
+/* Tabs: labels as large as the text below them, in a dark colour that is easy to spot (4 December 2026) */
+.tabbar a{font:650 1.04rem/1.25 var(--sans);color:#1b2744;padding:9px 12px}
+.tabbar a:hover{color:#0f1a3d;background:#e8edfb}
+.tabbar a.on{color:#fff}
+.tabbar.inline a{font-size:1.02rem}
+.ftabs button{font:650 1rem/1.25 var(--sans);color:#1b2744;border-color:#c9d1e6}
+.ftabs button:hover{background:#f1f4fd}
+.ftabs button.on{color:#fff}
+.ftabs button small{color:#4a5675}
+@media (max-width:640px){.tabbar a{font-size:1rem;padding:10px 15px}.ftabs button{font-size:.97rem}}

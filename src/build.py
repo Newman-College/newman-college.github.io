@@ -312,7 +312,7 @@ for _n in NSS_OFFICERS:
 
 # Order of teachers: Principal, Vice-Principals, Bursar, Head, then A–Z by name
 def fac_rank(f, dept_level=True):
-    if not dept_level and f.get("lead_rank"): return f["lead_rank"]   # e.g. the IQAC Coordinator, after the Bursar in the directory
+    if not dept_level and "lead_rank" in f: return f["lead_rank"]   # the faculty directory's order (directory_rank)
     dz = f.get("desig", "")
     if re.search(r"\bPrincipal\b", dz) and "Vice" not in dz: return 0
     if "Vice-Principal" in dz: return 1
@@ -349,7 +349,7 @@ BOS_FUNCTIONS = [
 ]
 def bos_boards(slug):
     """Boards of Studies shown on a department page: (subject, teachers, chairperson's name or None)."""
-    groups = FACULTY_GROUPS.get(slug)
+    groups = FACULTY_GROUPS.get(slug) if slug not in FACULTY_GROUPS_PAGE_ONLY else None
     out = []
     if groups:
         for gname, gdept, members, ghead in groups:
@@ -438,7 +438,24 @@ def bos_panel(slug):
 FACULTY_GROUPS = {
     "mathematics": [("Mathematics", "mathematics", None, "Dr. Sona Jose"), ("Statistics", "mathematics", ["Dr. Anju J. B.", "Ms. Alby Joseph"], "Dr. Anju J. B.")],
     "history": [("History", "history", None, "Dr. Krishnakumar M. V."), ("Political Science", "political-science", None, None)],
+    "botany-biotechnology": [("Botany", "botany-biotechnology", None, "Dr. Jaiby Cyriac"),
+                             ("Biotechnology", "botany-biotechnology", ["Dr. Anju T. R.", "Dr. Bijosh M. G."], "Dr. Anju T. R.")],
 }
+FACULTY_GROUPS_PAGE_ONLY = {"botany-biotechnology"}   # grouped on the department page; one Board of Studies for both
+def group_heads():
+    """Heads of the groups within a department (Statistics, Biotechnology): listed with the Heads in the faculty directory."""
+    return {_ok(gh) for gs in FACULTY_GROUPS.values() for _, _, _, gh in gs if gh}
+def page_order(slug):
+    """Names of a department's teachers in the order its page lists them (groups one after another)."""
+    groups = FACULTY_GROUPS.get(slug)
+    if not groups:
+        lst = [f for f in DEPARTMENTS[slug]["faculty"] if f.get("group") != "English"]
+        return [f["name"] for f in dept_order(slug, lst)] + [f["name"] for f in DEPARTMENTS[slug]["faculty"] if f.get("group") == "English"]
+    out = []
+    for gname, gdept, members, ghead in groups:
+        src = [f for f in DEPARTMENTS[gdept]["faculty"] if f.get("group") != "English"]
+        out += [f["name"] for f in dept_order(gdept, src) if (members is None and not any(f["name"] in (m or []) for _, _, m, _ in groups if m)) or (members and f["name"] in members)]
+    return out
 def dept_order(s, lst):
     """Teachers in the order of the department's page on the current college website; others follow in their existing order."""
     keys = [_ok(x) for x in OFFICIAL_FACULTY_ORDER.get(s, [])]
@@ -934,6 +951,7 @@ def person(f, dept=None, show_dept=False, link=True):
     head = '<span class="pill gold hd">Head</span>' if f.get("head") else ""
     dl = f'<div class="dep">{e(DEPARTMENTS[dept]["name"])}</div>' if (show_dept and dept) else ""
     dd = (f' data-dept="{dept}" data-dname="{e(DEPARTMENTS[dept]["name"])}"' if dept else "") + f' data-rank="{fac_rank(f, False)}" data-key="{e(name_sort_key(f["name"]))}" data-head="{1 if f.get("head") else 0}"'
+    if "page_pos" in f: dd += f' data-dorder="{f["page_pos"]}"'
     slug = fac_slug(f["name"])
     inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(short_qual(f))}</div>{dl}'''
     if link and slug:
@@ -1032,7 +1050,6 @@ def build_home():
     v0 = ALUMNI_VOICES[0]
     more_voices = "".join(f'<figure class="card avoice"><blockquote>“{e(v["quote"])}”</blockquote><figcaption><b>{e(v["name"])}</b><span>{e(v["role"])}</span>'
                           + (f' <a href="{e(v["link"])}" target="_blank" rel="noopener">Watch ↗</a>' if v.get("link") else "") + '</figcaption></figure>' for v in ALUMNI_VOICES[1:])
-    names = "".join(f'<li><b>{e(n)}</b><span>{e(r)}</span></li>' for n, r in ALUMNI_NAMES)
     _vid = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "video", "alumni-voice.mp4")
     if os.path.isfile(_vid):
         reel = f'<video class="reel-video" controls playsinline preload="metadata" poster="{{R}}assets/video/alumni-voice.jpg" title="{e(v0["name"])} speaking at Newman College"><source src="{{R}}assets/video/alumni-voice.mp4" type="video/mp4"></video>'
@@ -1040,18 +1057,34 @@ def build_home():
         reel = f'<iframe class="reel-frame" src="{e(v0["video"])}" title="{e(v0["name"])} speaking at Newman College" loading="lazy" scrolling="no" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
     else:
         reel = ""
-    grid = "".join(f'<li><b>{e(n)}</b><span>{e(r)}</span></li>' for n, r in ALUMNI_NAMES)
+    def _alum(x):
+        n, r = x[0], x[1]
+        ph = x[2] if len(x) > 2 else ""
+        pic = (f'<span class="alum-ph"><img src="{{R}}assets/photos/alumni/{ph}.jpg" alt="" width="300" height="300" loading="lazy" decoding="async"></span>' if ph
+               else '<span class="alum-ph none" aria-hidden="true"></span>')
+        return f'<li>{pic}<span class="alum-tx"><b>{e(n)}</b><span>{e(r)}</span></span></li>'
+    grid = "".join(_alum(x) for x in ALUMNI_NAMES)
     _dur = max(24, 4 * len(ALUMNI_NAMES))   # seconds for one pass; more names, slower pass, same speed
-    alumni_block = f'''<section class="section alum-band" id="alumnus-voice"><div class="wrap split video-split">
-  <div><div class="eyebrow">Proud voices, inspiring journeys</div><h2>Hear it from our alumni</h2>
+    # The words, then (on phones) the video, then the notable alumni; on wide screens the video sits beside both
+    alumni_block = f'''<section class="section alum-band" id="alumnus-voice"><div class="wrap alum-layout">
+  <div class="alum-text"><div class="eyebrow">Proud voices, inspiring journeys</div><h2>Hear it from our alumni</h2>
   <p class="lead">{e(v0["intro"])}</p>
-  <blockquote class="hodmsg">“{e(v0["quote"])}”</blockquote>
-  <h3 class="alum-h">Notable alumni</h3>
+  <blockquote class="hodmsg">“{e(v0["quote"])}”</blockquote></div>
+  <div class="reel">{reel}</div>
+  <div class="alum-names"><h3 class="alum-h">Notable alumni</h3>
   <div class="alum-scroll" data-vmarquee><div class="alum-vtrack" style="--dur:{_dur}s"><ul class="alum-grid">{grid}</ul><ul class="alum-grid" aria-hidden="true">{grid}</ul></div></div>
   <p class="alum-ctl"><button type="button" class="linkish dark" data-vmarquee-toggle aria-pressed="false">Pause</button><a class="btn ghost" href="{{R}}alumni.html">Our alumni</a></p></div>
-  <div class="reel">{reel}</div>
 </div>{f'<div class="wrap grid g3" style="margin-top:28px">{more_voices}</div>' if more_voices else ""}</section>'''
-    rec = "".join(recruiter_tile(x) for x in RECRUITERS)
+    # Recruiters: two rows of logos moving slowly in opposite directions (pause on hover, focus or the button)
+    _tiles = [recruiter_tile(x) for x in RECRUITERS]
+    _half = (len(_tiles) + 1) // 2
+    def _row(ts, rev, dur):
+        t = "".join(ts)
+        return (f'<div class="rec-row{" rev" if rev else ""}"><div class="rec-track" style="--dur:{dur}s">'
+                f'<div class="rec-set">{t}</div><div class="rec-set" aria-hidden="true">{t}</div></div></div>')
+    rec = ('<div class="rec-rows" data-recmarquee>' + _row(_tiles[:_half], False, max(28, 4 * _half))
+           + _row(_tiles[_half:], True, max(28, 4 * (len(_tiles) - _half))) + '</div>'
+           + '<p class="rec-ctl"><button type="button" class="linkish dark" data-recmarquee-toggle aria-pressed="false">Pause</button></p>')
     jr = "".join(f'<a class="card link" href="{e(u)}" target="_blank" rel="noopener"><span class="pill gold">{e(m)}</span><h3 style="margin-top:10px">{e(t)}</h3><p class="meta" style="margin:0">{e(d)}</p></a>' for t, m, d, u in JOURNALS)
     life = [
         ("NCC", "Three-time Best Institution in Kerala & Lakshadweep; the band played at the Republic Day celebrations in Delhi in 2025 and 2026.", "clubs/ncc.html", "{R}assets/photos/clubs/ncc-band-officers-card.jpg"),
@@ -1116,7 +1149,7 @@ def build_home():
 
 <section class="section"><div class="wrap split">
   <div><div class="eyebrow">Quick access</div><h2>For students and parents</h2><div class="quick">{qhtml}</div>
-  <h2 style="margin-top:44px">Our recruiters</h2><p class="meta">Campus recruitment, career guidance and training through the Placement Cell.</p><div class="recruiters">{rec}</div></div>
+  <h2 style="margin-top:44px">Our recruiters</h2><p class="meta">Campus recruitment, career guidance and training through the Placement Cell.</p>{rec}</div>
   <div><div class="eyebrow">Publications</div><h2>College publications</h2><div class="grid" style="gap:14px"><a class="card link nl-card" href="{e(NEWSLETTER[0][1])}" target="_blank" rel="noopener"><span class="pill">E-newsletter</span><h3 style="margin-top:10px">Newman News</h3><p class="meta" style="margin:0">The college e-newsletter. Latest issue: {e(NEWSLETTER[0][0])}. Opens as a flipbook <span aria-hidden="true">↗</span></p></a>{jr}</div></div>
 </div></section>
 
@@ -1741,21 +1774,34 @@ def directory_leads():
     return {_ok(n): (3, r) for r, n in ADMIN_OFFICERS if r == "IQAC Coordinator"}
 
 def build_faculty():
-    leads = directory_leads()
-    def lead(f):
-        k = _ok(f["name"])
-        if k not in leads or fac_rank(f, False) < 9: return f
-        rank, role = leads[k]
-        return dict(f, desig=f"{role} · {f['desig']}" if f.get("desig") else role, lead_rank=rank)
-    allf = [(lead(f), s) for s in ORDER for f in DEPARTMENTS[s]["faculty"]]
+    """The directory: Principal, Vice-Principals, Bursar, IQAC Coordinator, then Heads (of departments and of groups such as
+    Statistics), permanent teachers and teachers on contract, each in alphabetical order. Sorted by department, teachers keep
+    the order of their department's page."""
+    leads, gheads = directory_leads(), group_heads()
+    def entry(f, s, pos):
+        k = _ok(f["name"]); base = fac_rank(f, False)
+        g = dict(f, page_pos=pos)
+        if base < 9: g["lead_rank"] = base                      # Principal 0, Vice-Principals 1, Bursar 2
+        elif k in leads:
+            rank, role = leads[k]
+            g.update(desig=f"{role} · {f['desig']}" if f.get("desig") else role, lead_rank=rank, head=f.get("head") or k in gheads)
+        elif f.get("head") or k in gheads: g.update(lead_rank=4, head=True)
+        elif re.search(r"\bon contract\b|\bguest\b", f.get("desig", ""), re.I): g["lead_rank"] = 6
+        else: g["lead_rank"] = 5
+        return g
+    allf = []
+    for s in ORDER:
+        order = {n: i for i, n in enumerate(page_order(s))}
+        for f in DEPARTMENTS[s]["faculty"]:
+            allf.append((entry(f, s, order.get(f["name"], len(order))), s))
     allf.sort(key=lambda x: (fac_rank(x[0], False), name_sort_key(x[0]["name"])))
     cards = "".join(person(f, s, show_dept=True) for f, s in allf)
     n = len(allf)
     opts = "".join(f'<option value="{s}">{e(DEPARTMENTS[s]["name"])}</option>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then everyone in alphabetical order.") + f'''
+    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
 <section class="section"><div class="wrap"><div class="filters"><input id="fq" type="search" placeholder="Search by name, designation or qualification…" aria-label="Search faculty">
 <select id="fd" aria-label="Filter by department"><option value="">All departments</option>{opts}</select>
-<select id="fs" aria-label="Sort teachers"><option value="lead">Leadership first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, then name</option></select></div>
+<select id="fs" aria-label="Sort teachers"><option value="lead">Position first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, in the department’s order</option></select></div>
 <h2 class="vh">Faculty members</h2><div class="count" id="fcount" role="status" aria-live="polite"></div><div class="people" id="fpeople">{cards}</div></div></section>'''
     st = "Faculty directory " + " ".join(f["name"] + " " + f["desig"] for s in ORDER for f in DEPARTMENTS[s]["faculty"])
     layout("faculty.html", "Faculty directory", body, "academics", search_text=st)
