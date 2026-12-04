@@ -531,11 +531,11 @@ DEPARTMENTS["english"] = {
         F("Dr. Princy Jacob", "Assistant Professor & Head", "MA, BEd, PhD", "2017/10/Princy_150x150_acf_cropped.jpg", head=True),
         F("Dr. Jerome K. Jose", "Associate Professor · Research Guide", "MA, MPhil, PhD", "2024/02/DSC2020-scaled_150x150_acf_cropped-1.jpg"),
         F("Ms. Ajomy Maria Joseph", "Assistant Professor", "MA, MPhil, NET", "2026/09/IMG-20260912-WA0024.jpg_150x150_acf_cropped.jpeg"),
-        F("Ms. Sona George", "Assistant Professor", "MA, MPhil", "2024/02/DSC2673-scaled_150x150_acf_cropped-1.jpg"),
+        F("Ms. Sona George", "Assistant Professor", "MA, MPhil, NET", "2024/02/DSC2673-scaled_150x150_acf_cropped-1.jpg"),
         F("Dr. George Sebastian", "Assistant Professor · Research Guide", "MA, BEd, PhD, PGDJC", "2024/10/WhatsApp-Image-2024-10-22-at-11.21.14_a2cb76f1_150x150_acf_cropped.jpg"),
         F("Ms. Bindu Joseph", "Assistant Professor", "MA, BEd", "2024/02/DSC1971-scaled_150x150_acf_cropped-1.jpg"),
         F("Dr. Sr. Leena P. Kuriakose", "Assistant Professor", "MA, BEd, NET, PhD", "2017/10/Sr-Leena_150x150_acf_cropped.jpg"),
-        F("Fr. Benson N. Antony", "Assistant Professor · Bursar", "MA", "2023/08/benson.png", "benson@newmancollege.ac.in"),
+        F("Fr. Benson N. Antony", "Assistant Professor · Bursar", "MA, NET", "2023/08/benson.png", "benson@newmancollege.ac.in"),
         F("Dr. Teena Tomson", "Assistant Professor", "MA, MPhil, BEd, PhD", "2024/02/DSC1908-scaled_150x150_acf_cropped-1.jpg", "teenatomson@newmancollege.ac.in"),
         F("Dr. Meera Mathews", "Assistant Professor", "MA, PhD, UGC-NET", "2024/02/DSC1917-scaled_150x150_acf_cropped-1.jpg", "meeramathews@newmancollege.ac.in"),
     ],
@@ -1092,7 +1092,7 @@ DEPARTMENTS["zoology"] = {
     ],
     "faculty": [
         F("Ms. Jisha Jacob", "Assistant Professor & Head", "MSc, BEd, NET", "2024/02/DSC5435-scaled_150x150_acf_cropped.jpg", head=True),
-        F("Dr. Bany Joy", "Assistant Professor", "MSc, PhD", "2025/01/20241017_144856-scaled_150x150_acf_cropped.jpg", "banyjoy@newmancollege.ac.in"),
+        F("Dr. Bany Joy", "Assistant Professor · MGU-UGP Nodal Officer", "MSc, PhD", "2025/01/20241017_144856-scaled_150x150_acf_cropped.jpg", "banyjoy@newmancollege.ac.in"),
         F("Dr. Souji S.", "Assistant Professor on Contract", "MSc, PhD", "2024/02/DSC5432-scaled_150x150_acf_cropped.jpg", "soujis@newmancollege.ac.in"),
     ],
     "research": {
@@ -1191,7 +1191,7 @@ DEPARTMENTS["physical-education"] = {
     ],
     "faculty": [
         F("Mr. Abin Wilson", "Assistant Professor", "MPEd", "2021/06/WhatsApp-Image-2026-02-23-at-4.57.28-PM.jpeg", "abinwilson@newmancollege.ac.in"),
-        F("Dr. Alphonsia N. A.", "Assistant Professor", "MPEd", ""),
+        F("Dr. Alphonsia N. A.", "Assistant Professor", "MPEd, NET", ""),
     ],
     "research": None,
     "publications": [],

@@ -908,10 +908,10 @@ NEW_FACULTY += [
     _nf("chemistry", "Dr. Sr. Nitha T. V.", "Assistant Professor on Contract", "MSc, PhD (Chemistry)", "dr-sr-nitha-t-v"),
     _nf("zoology", "Ms. Alison Shaji Jacob", "Assistant Professor on Contract", "MSc, NET", "alison-shaji-jacob"),
     _nf("botany-biotechnology", "Ms. Veena Vinod", "Assistant Professor on Contract", "MSc, NET", "veena-vinod"),
-    _nf("history", "Mr. Sandeep Sabu", "Assistant Professor on Contract", "MA, BEd", "sandeep-sabu"),
+    _nf("history", "Mr. Sandeep Sabu", "Assistant Professor on Contract", "MA, BEd, SET", "sandeep-sabu"),
     _nf("commerce-self-financing", "Ms. Rose Mary Paul", "Assistant Professor on Contract", "MCom, BEd, SET", "rose-mary-paul"),
     _nf("commerce-self-financing", "Ms. Geethumol Suren", "Assistant Professor on Contract", "MA", "geethumol-suren"),
-    _nf("commerce-self-financing", "Ms. Kiran J. Kattakkayam", "Assistant Professor on Contract", "MCom", "kiran-j-kattakkayam"),
+    _nf("commerce-self-financing", "Ms. Kiran J. Kattakkayam", "Assistant Professor on Contract", "MCom, SET", "kiran-j-kattakkayam"),
     _nf("commerce-self-financing", "Mr. Benny Paulose", "Assistant Professor on Contract", "MCom", "benny-paulose"),
     _nf("commerce-self-financing", "Ms. Neenumol Mathew", "Assistant Professor on Contract", "MCom, MBA, SET", "neenumol-mathew"),
     _nf("commerce-self-financing", "Ms. Anju S. Kumar", "Assistant Professor on Contract", "MCom, NET", "anju-s-kumar"),
@@ -923,7 +923,7 @@ FAC_REMOVE = {"commerce-self-financing": ["Ms. Lakshmi Suresh", "Ms. Renjitha K.
 # name, designation and qualification changes from the 2026–27 faculty lists
 FAC_EDIT = {
     "Mr. Abin Wilson": {"desig": "Assistant Professor & Head", "qual": "MPEd, MPhil", "head": True},
-    "Dr. Alphonsia N. A.": {"name": "Ms. Alphonsia N. A.", "qual": "MPEd, MPhil"},
+    "Dr. Alphonsia N. A.": {"name": "Ms. Alphonsia N. A.", "qual": "MPEd, MPhil, NET"},
     "Mr. Tony George": {"desig": "Assistant Professor & Head", "head": True},
 }
 # extra roles shown on profiles

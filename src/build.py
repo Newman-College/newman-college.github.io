@@ -733,8 +733,8 @@ def footer(r):
     return f'''
 <footer class="footer">{ridge}<div class="wrap">
   <div class="top">
-    <div class="f-brand">
-      <p>{e(COLLEGE["address"])}<br>Phone: 04862-222686, 229797<br>IGNOU Study Centre: {COLLEGE["ignou_phone"]}<br><a href="mailto:{COLLEGE["email"]}">{COLLEGE["email"]}</a></p>
+    <div class="f-brand"><b>Newman College</b>
+      <p>{e(COLLEGE["address"].replace("Newman College, ", "", 1))}<br>Phone: 04862-222686, 229797<br>IGNOU Study Centre: {COLLEGE["ignou_phone"]}<br><a href="mailto:{COLLEGE["email"]}">{COLLEGE["email"]}</a></p>
       <div class="soc"><a href="{COLLEGE["facebook"]}" target="_blank" rel="noopener" aria-label="Facebook">{ICON["fb"]}</a><a href="{COLLEGE["instagram"]}" target="_blank" rel="noopener" aria-label="Instagram">{ICON["ig"]}</a><a href="{COLLEGE["youtube"]}" target="_blank" rel="noopener" aria-label="YouTube">{ICON["yt"]}</a></div>
     </div>
     <div><h2 class="f-h">Quick links</h2><ul>
@@ -934,8 +934,8 @@ def short_qual(f):
     pgs = [t for t in toks if _PG.match(t)]
     if any(_PHD.match(t) for t in toks):
         out = pgs + ["PhD"]
-    elif any(_NET.search(t) for t in toks):
-        out = pgs + ["NET"]
+    elif any(_NET.search(t) or re.search(r"\bSET\b", t) for t in toks):
+        out = pgs + [x for x in ("NET", "SET") if any(re.search(r"\b" + x + r"\b", t) for t in toks)]
     elif re.search(r"on Contract|Guest", f.get("desig") or ""):
         out = toks
     else:
@@ -950,7 +950,11 @@ def person(f, dept=None, show_dept=False, link=True):
     dd = (f' data-dept="{dept}" data-dname="{e(DEPARTMENTS[dept]["name"])}"' if dept else "") + f' data-rank="{fac_rank(f, False)}" data-key="{e(name_sort_key(f["name"]))}" data-head="{1 if f.get("head") else 0}"'
     if "page_pos" in f: dd += f' data-dorder="{f["page_pos"]}"'
     slug = fac_slug(f["name"])
-    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3>{e(f["name"])}</h3><div class="d">{e(f["desig"])}</div><div class="q">{e(short_qual(f))}</div>{dl}'''
+    desig = f["desig"]
+    if show_dept: desig = re.sub(r",\s*(Statistics|Botany|Biotechnology)\b", "", desig)   # the department is shown on its own line
+    dtxt = (f'<b class="role">{e(f["role"])}</b><br>' if f.get("role") else "") + e(desig)
+    ncls = ' class="nm1"' if 23 <= len(f["name"]) <= 26 else ""
+    inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3{ncls}>{e(f["name"])}</h3><div class="d">{dtxt}</div><div class="q">{e(short_qual(f))}</div>{dl}'''
     if link and slug:
         return f'<a class="person{" head" if f.get("head") else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
     return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
@@ -1781,7 +1785,7 @@ def build_faculty():
         if base < 9: g["lead_rank"] = base                      # Principal 0, Vice-Principals 1, Bursar 2
         elif k in leads:
             rank, role = leads[k]
-            g.update(desig=f"{role} · {f['desig']}" if f.get("desig") else role, lead_rank=rank, head=f.get("head") or k in gheads)
+            g.update(role=role, lead_rank=rank, head=f.get("head") or k in gheads)
         elif f.get("head") or k in gheads: g.update(lead_rank=4, head=True)
         elif re.search(r"\bon contract\b|\bguest\b", f.get("desig", ""), re.I): g["lead_rank"] = 6
         else: g["lead_rank"] = 5
