@@ -21,7 +21,6 @@ SCHOLARS = [
     ("Aparna Raj", "Dr. Joe Jacob", "2017", "Multi-wavelength studies on the Stripe 82 region of the Sloan Digital Sky Survey"),
     ("Prathama V.", "Dr. Joe Jacob", "2017", "Study on artifact detection and filtering in astronomical observations"),
     ("Neha P. R.", "Dr. Joe Jacob", "2017", "Multi-wavelength variability studies of active galactic nuclei"),
-    ("Jinsu Ann Mathew", "Dr. Joe Jacob", "2018", "Study of natural language processing using information theory and machine learning"),
     ("Anjaly Jose", "Dr. Thomas Varghese", "2017", "Investigation on the properties of cerium tungstate nanoparticles and their doped forms"),
     ("Soumya Kuriakose", "Dr. Thomas Varghese", "2017", "Synthesis and characterisation of nanophase lanthanum tungstate and its composites"),
     ("Jincy Stephen", "Dr. Beena Mary John", "2022", "Metal nanoparticle incorporated photopolymers for holography"),
@@ -32,4 +31,9 @@ SCHOLARS = [
     ("Anu Thomas", "Dr. Saji Joseph", "2023", ""),
     ("Titu Thomas", "Dr. Sudhakshina B.", "", ""),
     ("Dilshad Kottuparamban", "Dr. Praveen Joseph", "", ""),
+]
+
+# Scholars who have since been awarded the PhD: (name, thesis title, year of award, guide). Added to the awarded list.
+AWARDED = [
+    ("Jinsu Ann Mathew", "Study of natural language processing using information theory and machine learning", "2026", "Dr. Joe Jacob"),
 ]

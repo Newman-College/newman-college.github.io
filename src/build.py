@@ -237,6 +237,7 @@ if _ph:   # the department's own list (December 2026) replaces the guides and sc
     import physics_research_2627 as _PR
     _ph["guides"] = list(_PR.GUIDES)
     _ph["scholars"] = [{"name": n, "topic": t, "year": y, "guide": g, "disc": "Physics", "centre": "Newman College"} for n, g, y, t in _PR.SCHOLARS]
+    _ph["phds"] = list(_ph.get("phds") or []) + [a for a in _PR.AWARDED if not any(str(x[0]).lower() == a[0].lower() for x in _ph.get("phds") or [])]
 
 for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University). Part-time scholars: Sindhu Rachel Joy and Livina Lazar (registered 2 March 2023), Resiya Karim and Rahimol Ramesh (registered 31 March 2023)."),
                 ("dr-indu-sebastian", "Approved research guide.")):
@@ -311,6 +312,7 @@ for _n in NSS_OFFICERS:
 
 # Order of teachers: Principal, Vice-Principals, Bursar, Head, then A–Z by name
 def fac_rank(f, dept_level=True):
+    if not dept_level and f.get("lead_rank"): return f["lead_rank"]   # e.g. the IQAC Coordinator, after the Bursar in the directory
     dz = f.get("desig", "")
     if re.search(r"\bPrincipal\b", dz) and "Vice" not in dz: return 0
     if "Vice-Principal" in dz: return 1
@@ -852,13 +854,18 @@ def layout(url, title, body, active="", desc="", search_text=None, kind="page", 
         PAGES.append((url, title, search_text if search_text is not None else body, kind, sub))
 
 SLANTS = '<span class="slants l" aria-hidden="true"></span><span class="slants r" aria-hidden="true"></span>'
-def page_hero(title, crumbs, sub="", bg="", badges=()):
+def page_hero(title, crumbs, sub="", bg="", badges=(), tile=""):
     c = '<a href="{R}index.html">Home</a>' + "".join(f"<span>/</span>{x}" for x in crumbs if x)
     bgd = f'<div class="bg" style="background-image:url(\'{e(bg)}\')"></div>' if bg else ""
     hcls = "page-hero has-bg" if bg else "page-hero"
     bd = ('<div class="ph-badges">' + "".join(f'<span class="pill">{e(b)}</span>' for b in badges) + "</div>") if badges else ""
     s = f"<p>{sub}</p>" if sub else ""
-    return f'<section class="{hcls}">{bgd}{SLANTS}<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">{c}</nav><h1>{e(title)}</h1>{s}{bd}</div>{ridges()}</section>'
+    text = f'<nav class="crumbs" aria-label="Breadcrumb">{c}</nav><h1>{e(title)}</h1>{s}{bd}'
+    if tile:   # the department's picture beside its name, cut into five floating slanted tiles parallel to the gold lines
+        tiles = "".join(f'<div class="t"><img src="{e(tile)}" alt="" width="800" height="600" decoding="async"></div>' for _ in range(5))
+        return (f'<section class="{hcls}">{bgd}{SLANTS}<div class="wrap ph-split"><div class="ph-text">{text}</div>'
+                f'<figure class="ph-tile" aria-hidden="true"><div class="ph-tiles"><span class="sh">{"<i></i>" * 5}</span>{tiles}</div></figure></div>{ridges()}</section>')
+    return f'<section class="{hcls}">{bgd}{SLANTS}<div class="wrap">{text}</div>{ridges()}</section>'
 
 def consent_embed(src, title, provider, link, cls="", scrolling=""):
     """External content (Instagram, Google Maps) is shown only after the visitor chooses to load it,
@@ -1716,25 +1723,36 @@ def dept_page(slug):
 <section><h3>Facilities</h3>{fac}</section><section><h3>Gallery</h3>{dphotos}<p><a href="{{R}}gallery.html">Photo gallery</a></p></section></div>'''
 
     others = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in sslugs if s != slug)
-    facts = [("Head", head["name"] if head else "—"), ("Programmes", str(len(d["programmes"])) if d["programmes"] else "—"), ("Research centre", "Yes" if phd_year else "—")]
+    facts = [("Head", head["name"] if head else "—"), ("Programmes", str(len(d["programmes"])) if d["programmes"] else "—")] + ([("Research centre", "Yes")] if phd_year else [])   # only research departments mention it
     facts_html = "".join(f"<li><span>{k}</span><b>{e(v)}</b></li>" for k, v in facts)
     side = f'''<aside class="side"><div class="box"><h2 class="bh">{e(d["name"])}</h2><nav>{sidenav}</nav></div>
 <div class="box"><h2 class="bh">Quick facts</h2><ul class="facts">{facts_html}</ul></div>
 <div class="box"><h2 class="bh">Part of</h2><p style="margin:0 0 8px"><a href="{{R}}schools/{ssl}.html"><strong>{e(sname)}</strong></a></p>{f'<ul class="ticks" style="font-size:.92rem">{others}</ul>' if others else ''}</div>
 <div class="box"><h2 class="bh">Contact</h2><p style="margin:0;font-size:.9rem">{e(d["title"])}<br>Newman College, Thodupuzha – 685 585<br>04862-222686</p></div></aside>'''
     badges = [d["badge"]] + (["Research centre"] if phd_year else [])
-    hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges)
+    hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges, tile=dept_picture(slug))
     body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
     st = " ".join([d["title"], d["name"], ov] + HISTORY.get(slug, []) + [f["name"] + " " + f["desig"] for f in d["faculty"]] + [p[1] for p in d["programmes"]])
     layout(f"departments/{slug}.html", d["title"], body, "academics", desc=(ov[:155] if ov else d["title"]), search_text=st, kind="dept", sub=sname)
 
+def directory_leads():
+    """Office holders listed right after the Bursar at the top of the faculty directory, with the office shown on the card."""
+    from data_pages import ADMIN_OFFICERS
+    return {_ok(n): (3, r) for r, n in ADMIN_OFFICERS if r == "IQAC Coordinator"}
+
 def build_faculty():
-    allf = [(f, s) for s in ORDER for f in DEPARTMENTS[s]["faculty"]]
+    leads = directory_leads()
+    def lead(f):
+        k = _ok(f["name"])
+        if k not in leads or fac_rank(f, False) < 9: return f
+        rank, role = leads[k]
+        return dict(f, desig=f"{role} · {f['desig']}" if f.get("desig") else role, lead_rank=rank)
+    allf = [(lead(f), s) for s in ORDER for f in DEPARTMENTS[s]["faculty"]]
     allf.sort(key=lambda x: (fac_rank(x[0], False), name_sort_key(x[0]["name"])))
     cards = "".join(person(f, s, show_dept=True) for f, s in allf)
     n = len(allf)
     opts = "".join(f'<option value="{s}">{e(DEPARTMENTS[s]["name"])}</option>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals and Bursar first, then everyone in alphabetical order.") + f'''
+    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then everyone in alphabetical order.") + f'''
 <section class="section"><div class="wrap"><div class="filters"><input id="fq" type="search" placeholder="Search by name, designation or qualification…" aria-label="Search faculty">
 <select id="fd" aria-label="Filter by department"><option value="">All departments</option>{opts}</select>
 <select id="fs" aria-label="Sort teachers"><option value="lead">Leadership first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, then name</option></select></div>
@@ -1744,7 +1762,8 @@ def build_faculty():
 
 def build_research():
     centres = [
-        ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport", str(len(DEPARTMENTS["physics"]["research"]["guides"])), "8 awarded; 1 ongoing listed"),
+        ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport", str(len(DEPARTMENTS["physics"]["research"]["guides"])),
+         f'{len(DEPARTMENTS["physics"]["research"]["phds"])} awarded; {len(DEPARTMENTS["physics"]["research"]["scholars"])} ongoing listed'),
         ("English", "english", "14 July 2009", "To be added", "4", "3 awarded; 3 ongoing listed"),
         ("Chemistry", "chemistry", "2018", "Biopolymers, electrochemistry for clean energy, polymeric nanocomposites, biomedical nanomaterials", str(len(DEPARTMENTS["chemistry"]["research"]["guides"])),
          f'{len(DEPARTMENTS["chemistry"]["research"]["phds"])} awarded; {len(DEPARTMENTS["chemistry"]["research"]["scholars"])} ongoing listed'),

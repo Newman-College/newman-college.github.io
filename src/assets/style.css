@@ -1398,3 +1398,30 @@ html.a11y-contrast .section.blue.cvm h2,html.a11y-contrast .section.blue.cvm .vm
 html.a11y-contrast .section.blue.cvm .tips li{background:#000;border-color:#fff;box-shadow:none}
 html.a11y-contrast .section.blue.cvm .tips-l{background:#ffd400;color:#000}
 
+
+/* Department banner: the department's picture beside its name, cut into five slanted tiles parallel to the gold lines,
+   each floating with its own shadow, a thin light rim and a soft sheen; kept clear of the lines on the right (4 December 2026) */
+.page-hero .wrap.ph-split{display:flex;align-items:center;gap:44px}
+.ph-split .ph-text{flex:1;min-width:0}
+.ph-tile{flex:0 0 auto;margin:0 110px 0 0}
+.ph-tiles{position:relative;width:clamp(280px,31vw,420px);aspect-ratio:420/250}
+.ph-tiles .t{position:absolute;inset:0;background:rgba(255,255,255,.9)}
+.ph-tiles .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph-tiles .t::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,0) 40%)}
+.ph-tiles .sh{position:absolute;inset:0;transform:translate(2.4%,6.4%);filter:blur(8px);opacity:.55}
+.ph-tiles .sh i{position:absolute;inset:0;background:#06092a}
+.ph-tiles .t:nth-of-type(1),.ph-tiles .sh i:nth-child(1){clip-path:polygon(21.67% 0.00%,35.43% 0.00%,13.76% 100.00%,0.00% 100.00%)}
+.ph-tiles .t:nth-of-type(1) img,.ph-tiles .t:nth-of-type(1)::after{clip-path:polygon(22.03% 0.88%,34.68% 0.88%,13.40% 99.12%,0.75% 99.12%)}
+.ph-tiles .t:nth-of-type(2),.ph-tiles .sh i:nth-child(2){clip-path:polygon(37.81% 0.00%,51.57% 0.00%,29.90% 100.00%,16.14% 100.00%)}
+.ph-tiles .t:nth-of-type(2) img,.ph-tiles .t:nth-of-type(2)::after{clip-path:polygon(38.18% 0.88%,50.82% 0.88%,29.54% 99.12%,16.89% 99.12%)}
+.ph-tiles .t:nth-of-type(3),.ph-tiles .sh i:nth-child(3){clip-path:polygon(53.95% 0.00%,67.71% 0.00%,46.05% 100.00%,32.29% 100.00%)}
+.ph-tiles .t:nth-of-type(3) img,.ph-tiles .t:nth-of-type(3)::after{clip-path:polygon(54.32% 0.88%,66.97% 0.88%,45.68% 99.12%,33.03% 99.12%)}
+.ph-tiles .t:nth-of-type(4),.ph-tiles .sh i:nth-child(4){clip-path:polygon(70.10% 0.00%,83.86% 0.00%,62.19% 100.00%,48.43% 100.00%)}
+.ph-tiles .t:nth-of-type(4) img,.ph-tiles .t:nth-of-type(4)::after{clip-path:polygon(70.46% 0.88%,83.11% 0.88%,61.82% 99.12%,49.18% 99.12%)}
+.ph-tiles .t:nth-of-type(5),.ph-tiles .sh i:nth-child(5){clip-path:polygon(86.24% 0.00%,100.00% 0.00%,78.33% 100.00%,64.57% 100.00%)}
+.ph-tiles .t:nth-of-type(5) img,.ph-tiles .t:nth-of-type(5)::after{clip-path:polygon(86.60% 0.88%,99.25% 0.88%,77.97% 99.12%,65.32% 99.12%)}
+@media (min-width:1500px){.ph-tile{margin-right:30px}}
+@media (max-width:1100px){.ph-tile{margin-right:70px}.page-hero .wrap.ph-split{gap:28px}}
+@media (max-width:760px){.page-hero .wrap.ph-split{flex-direction:column;align-items:flex-start;gap:20px}.ph-tile{margin:0 0 8px 6px}.ph-tiles{width:250px}.ph-tiles .sh{filter:blur(5px)}}
+html.a11y-contrast .ph-tiles .sh,html.a11y-contrast .ph-tiles .t::after{display:none}
+@media print{.ph-tile{display:none}}

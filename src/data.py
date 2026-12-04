@@ -743,7 +743,7 @@ DEPARTMENTS["commerce"] = {
 
 DEPARTMENTS["commerce-self-financing"] = {
     "name": "Commerce (Self-Financing)",
-    "title": "Self-Financing Division — Commerce",
+    "title": "Department of Commerce (SF)",
     "badge": "Self-Financing Division",
     "est": "",
     "icon": "◇",

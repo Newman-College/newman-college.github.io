@@ -360,6 +360,7 @@ def apply(B, P):
         for x in sorted(staff, key=lambda x: (x.get("order") or 0, x["name"])):
             groups.setdefault(x.get("subgroup") or "Office staff", []).append((x["name"], x.get("designation") or ""))
         P.OFFICE_STAFF[:] = list(groups.items())
+    apply_retired(B, P)
 
     apply_texts(B)
     apply_bodies(B)
@@ -390,6 +391,36 @@ def apply(B, P):
 
 
 # ---------------------------------------------------------------- page texts edited in the admin (010_page_texts.sql)
+def apply_retired(B, P):
+    """Teachers and office staff moved to the retired list in the admin (013_people_status.sql): a card on the retired
+    page in their department's section, their name in the department's list of retired teachers, and the office staff
+    at the end of the non-teaching list (which runs in order of retirement). Names already on those lists are left as they are."""
+    rows = [x for x in SNAP.get("retired") or [] if isinstance(x, dict) and x.get("name") and x.get("kind") in ("faculty", "office_staff")]
+    if not rows:
+        return
+    sec_of = {}
+    for sec, sl in B.RET_SLUG.items():
+        if sec != "Statistics":
+            sec_of.setdefault(sl, sec)
+    known = {B._sk(n.replace(" †", "")) for v in B.RETIRED.values() for n in v} | {B._sk(n) for n in P.RETIRED_NONTEACHING}
+    for x in sorted(rows, key=lambda x: (x.get("retired_year") or 0, x["name"])):
+        if B._sk(x["name"]) in known:
+            continue
+        known.add(B._sk(x["name"]))
+        if x["kind"] == "office_staff":
+            P.RETIRED_NONTEACHING.append(x["name"])
+            continue
+        dslug = x.get("department") or ""
+        sec = sec_of.get(dslug) or (B.DEPARTMENTS[dslug]["name"].split(" (")[0] if dslug in B.DEPARTMENTS else "Other departments")
+        if dslug in B.DEPARTMENTS and sec not in B.RET_SLUG:
+            B.RET_SLUG[sec] = dslug
+        B.RETIRED.setdefault(sec, []).append(x["name"])
+        yrs = f"{x['joined_year']}–{x['retired_year']}" if x.get("joined_year") else ""
+        P.RETIRED_FROM_ADMIN.append({"name": x["name"], "section": sec, "designation": x.get("designation") or "",
+                                     "qualification": x.get("qualification") or "", "photo": _photo(x, getattr(B, "_PORTRAITS", None)),
+                                     "service": yrs, "retired": str(x.get("retired_year") or "")})
+
+
 def _clean_list(v):
     return [str(x).strip() for x in v if isinstance(x, str) and str(x).strip()] if isinstance(v, list) else None
 

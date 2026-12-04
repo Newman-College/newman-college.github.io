@@ -596,6 +596,9 @@ def build_admin():
 </div></section>'''
     layout("administration.html", "Administration", body, "about", search_text="Administration management principal officers office staff organogram RTI right to information " + " ".join(n for r, n in ADMIN_OFFICERS))
 
+RETIRED_FROM_ADMIN = []   # teachers moved to the retired list in the admin panel (db_content.apply_retired)
+
+
 def build_retired():
     from emeritus_2026 import EMERITUS, SECTIONS as EM_SECTIONS, DIRECTORY_PDF, DIRECTORY_COVER
     import os as _os
@@ -622,18 +625,26 @@ def build_retired():
                 + _phone(phone) + "</article>")
     def _extra(name):
         return f'<article class="person ret-card">{avatar(name, "")}<h3>{e(name)}</h3></article>'
+    def _admin_card(r):
+        return (f'<article class="person ret-card">{avatar(r["name"], r["photo"])}<h3>{e(r["name"])}</h3>'
+                + (f'<div class="d">{e(r["designation"])}</div>' if r["designation"] else "")
+                + (f'<div class="q">{e(r["qualification"])}</div>' if r["qualification"] else "")
+                + (f'<div class="dep">Service {e(r["service"])}</div>' if r["service"] else (f'<div class="dep">Retired {e(r["retired"])}</div>' if r["retired"] else ""))
+                + "</article>")
     sid = lambda t: "ret-" + re.sub(r"[^a-z]+", "-", t.lower()).strip("-")
     secs, nav = "", ""
-    for t in EM_SECTIONS:
+    sections = list(EM_SECTIONS) + [r["section"] for r in RETIRED_FROM_ADMIN if r["section"] not in EM_SECTIONS]
+    for t in dict.fromkeys(sections):
         xs = [x for x in EMERITUS if x[1] == t]
         extra = RETIRED_NOT_IN_DIRECTORY.get(t, [])
-        cards = "".join(_card(x, principals=(t == EM_SECTIONS[0])) for x in xs) + "".join(_extra(n) for n in extra)
+        adm = [r for r in RETIRED_FROM_ADMIN if r["section"] == t]
+        cards = "".join(_card(x, principals=(t == EM_SECTIONS[0])) for x in xs) + "".join(_extra(n) for n in extra) + "".join(_admin_card(r) for r in adm)
         title = t if t == EM_SECTIONS[0] else f"Department of {t}"
         link = (f' <a class="meta" href="{{R}}departments/{B.RET_SLUG[t]}.html#history">Department page</a>' if t in B.RET_SLUG else "")
-        secs += f'<section class="ret-sec" id="{sid(t)}"><h3>{e(title)} <span class="meta">({len(xs) + len(extra)})</span>{link}</h3><div class="people">{cards}</div></section>'
+        secs += f'<section class="ret-sec" id="{sid(t)}"><h3>{e(title)} <span class="meta">({len(xs) + len(extra) + len(adm)})</span>{link}</h3><div class="people">{cards}</div></section>'
         nav += f'<a href="#{sid(t)}">{e(t)}</a>'
     nt = "".join(f"<li>{e(n)}</li>" for n in RETIRED_NONTEACHING)
-    nteach = len(EMERITUS) + sum(len(v) for v in RETIRED_NOT_IN_DIRECTORY.values())
+    nteach = len(EMERITUS) + sum(len(v) for v in RETIRED_NOT_IN_DIRECTORY.values()) + len(RETIRED_FROM_ADMIN)
     ndead = sum(1 for x in EMERITUS if x[9])
     pdf_mb = _os.path.getsize(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), DIRECTORY_PDF)) / 1e6
     tabs = [("teachers", f"Teachers ({nteach})"), ("non-teaching", f"Non-teaching staff ({len(RETIRED_NONTEACHING)})")]
@@ -648,7 +659,7 @@ def build_retired():
 <div><div class="eyebrow">Retired Teachers Forum</div><h2>Emeritus Newman: Directory 2026</h2><p class="lead">The directory of the college's retired teachers, compiled by the Retired Teachers Forum, Newman College: photographs, qualifications, years of service and contact details of {len(EMERITUS)} teachers, with a list of phone numbers by department.</p>
 <div class="btn-row"><a class="btn" href="{{R}}{DIRECTORY_PDF}" target="_blank" rel="noopener">Open the directory <span class="ftype">PDF</span></a><a class="btn ghost" href="{{R}}{DIRECTORY_PDF}" download>Download ({pdf_mb:.0f} MB)</a></div>
 <p class="meta" style="margin-top:12px">80 pages. Compressed for the web from the printed edition.</p></div></div></section>'''
-    st = "Retired teachers retired staff Emeritus Newman directory Retired Teachers Forum " + " ".join(x[2] + " " + x[3] for x in EMERITUS) + " " + " ".join(n for v in RETIRED_NOT_IN_DIRECTORY.values() for n in v)
+    st = "Retired teachers retired staff Emeritus Newman directory Retired Teachers Forum " + " ".join(x[2] + " " + x[3] for x in EMERITUS) + " " + " ".join(n for v in RETIRED_NOT_IN_DIRECTORY.values() for n in v) + " " + " ".join(r["name"] for r in RETIRED_FROM_ADMIN) + " " + " ".join(RETIRED_NONTEACHING)
     layout("retired.html", "Retired teachers and staff", body, "about", search_text=st)
 
 # ---------------------------------------------------------------- university rank holders
