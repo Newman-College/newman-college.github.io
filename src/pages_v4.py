@@ -928,7 +928,7 @@ def build_gallery():
     jump = ('<nav class="gal-jump" aria-label="Gallery sections"><a href="#college">College and campus</a><a href="#arts">Arts, sports and service</a>'
             '<a href="#departments">Departments</a><a href="#clubs">Clubs and forums</a></nav>')
     vid = "7MxJNXqTZ2Q"
-    video = (f'<div class="yt-wrap"><button type="button" class="yt" data-yt="{vid}" aria-label="Play video: Newman College Kolayam">'
+    video = (f'<div class="yt-wrap"><button type="button" class="vidp" data-yt="{vid}" aria-label="Play video: Newman College Kolayam">'
              f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="yt-play" aria-hidden="true"></span><span class="yt-cap" aria-hidden="true">Watch the video</span></button>'
              '<p class="meta">Video from the college YouTube channel. It loads only when you press play.</p></div>')
     body = page_hero("Gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''

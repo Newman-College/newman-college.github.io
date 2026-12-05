@@ -564,7 +564,7 @@
 
 /* YouTube video: the player is added only when play is pressed */
 (function () {
-  document.querySelectorAll('button.yt[data-yt]').forEach(function (b) {
+  document.querySelectorAll('button.vidp[data-yt]').forEach(function (b) {
     b.addEventListener('click', function () {
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-yt') + '?autoplay=1&rel=0&modestbranding=1&vq=hd1080';
