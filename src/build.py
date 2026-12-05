@@ -150,14 +150,11 @@ for _sl, _p in FPROF.items():
 for _n, _s, _area, _centre, _sch, _cnt in EXTERNAL_GUIDES:
     _r = DEPARTMENTS[_s].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
     DEPARTMENTS[_s]["research"] = _r
-    _r["guides"] = [g for g in _r.get("guides", []) if _nk(g[0]) != _nk(_n)] + [(_n, f"Newman College; guide at the {_centre}" + (f" ({_cnt})" if _cnt else ""))]
+    _r["guides"] = [g for g in _r.get("guides", []) if _nk(g[0]) != _nk(_n)] + [(_n, f"Newman College; guide at the {_centre}")]   # scholars at other centres are not listed
     if _s == "botany-biotechnology":
         _r["guides_note"] = ""
         _r["centre"] = _r.get("centre") or "The department is not yet a research centre. Its teachers guide PhD research at other research centres of Mahatma Gandhi University."
         _r["areas"] = _r.get("areas") or ["Plant biotechnology"]
-    for _x in _sch:
-        if not any((y["name"] if isinstance(y, dict) else y[0]) == _x for y in _r.setdefault("scholars", [])):
-            _r["scholars"].append({"name": _x, "topic": _area, "year": "", "guide": _n, "disc": _area, "centre": _centre.split(" (")[0]})
 if not DEPARTMENTS["commerce"].get("research"): DEPARTMENTS["commerce"]["research"] = dict(COMMERCE_RESEARCH)
 for _s, _gs in GUIDES_ADD.items():
     _r = DEPARTMENTS[_s].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
@@ -239,7 +236,7 @@ if _ph:   # the department's own list (December 2026) replaces the guides and sc
     _ph["scholars"] = [{"name": n, "topic": t, "year": y, "guide": g, "disc": "Physics", "centre": "Newman College"} for n, g, y, t in _PR.SCHOLARS]
     _ph["phds"] = list(_ph.get("phds") or []) + [a for a in _PR.AWARDED if not any(str(x[0]).lower() == a[0].lower() for x in _ph.get("phds") or [])]
 
-for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University). Part-time scholars: Sindhu Rachel Joy and Livina Lazar (registered 2 March 2023), Resiya Karim and Rahimol Ramesh (registered 31 March 2023)."),
+for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University)."),
                 ("dr-indu-sebastian", "Approved research guide.")):
     if _sl in FPROF and not FPROF[_sl].get("guidance"): FPROF[_sl]["guidance"] = _g
 
@@ -1875,7 +1872,7 @@ def build_research():
 
 <section class="section soft" id="guides"><div class="wrap"><div class="eyebrow">Supervisors</div><h2>Research guides</h2><div class="flow-cols">{guides}</div></div></section>
 <section class="section" id="other-centres"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Beyond Newman</div><h2>Newman Teachers Guiding Research at Other Centres</h2></div><p>Teachers approved as research guides by Mahatma Gandhi University who supervise scholars at research centres in other colleges.</p></div>
-{table(["Guide", "Department", "Research centre", "Area", "Scholars"], [(f'<a href="{{R}}faculty/{SLUG_BY_NAME.get(next((f["name"] for f in DEPARTMENTS[s]["faculty"] if _nk(f["name"]) == _nk(n)), ""), "")}.html">{e(n)}</a>' if any(_nk(f["name"]) == _nk(n) for f in DEPARTMENTS[s]["faculty"]) else e(n), f'<a href="{{R}}departments/{s}.html#research">{e(DEPARTMENTS[s]["name"])}</a>', e(c), e(a), e(cnt) + (("<br><span class=meta>" + e(", ".join(sch)) + "</span>") if sch else "")) for n, s, a, c, sch, cnt in EXTERNAL_GUIDES])}
+{table(["Guide", "Department", "Research centre", "Area"], [(f'<a href="{{R}}faculty/{SLUG_BY_NAME.get(next((f["name"] for f in DEPARTMENTS[s]["faculty"] if _nk(f["name"]) == _nk(n)), ""), "")}.html">{e(n)}</a>' if any(_nk(f["name"]) == _nk(n) for f in DEPARTMENTS[s]["faculty"]) else e(n), f'<a href="{{R}}departments/{s}.html#research">{e(DEPARTMENTS[s]["name"])}</a>', e(c), e(a)) for n, s, a, c, sch, cnt in EXTERNAL_GUIDES])}
 <p class="note" style="margin-top:10px">From teacher profiles and the websites of the research centres. Teachers in Zoology are also said to be approved guides; their names and centres are to be added.</p></div></section>
 <section class="section" id="scholars"><div class="wrap"><div class="eyebrow">Doctoral research</div><h2>Research scholars (ongoing)</h2>{table(["#", "Scholar", "Department", "Guide", "Research centre", "Registered", "Status"], scholars)}
 <p class="note" style="margin-top:10px">Compiled from the current "Ongoing" page and faculty profiles. Guide and mode are missing for most entries, and the Research Centres page separately mentions 11 PhD scholars in Physics, so this list needs updating.</p></div></section>

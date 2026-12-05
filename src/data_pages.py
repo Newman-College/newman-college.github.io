@@ -217,24 +217,24 @@ LIBRARY = {
 
 FAC_GROUPS = [
     ("learning", "Learning and research", [
-        ("Library", ["50,431 books, 1,674 reference volumes and 97 journals and magazines.", "LIBSOFT library management system, Web OPAC, N-LIST, DELNET and remote access to MG University e-journals.", "Research scholars' hub and browsing centre."], "library.html"),
+        ("Library", ["50,431 books, 1,674 reference volumes and 97 journals and magazines.", "LIBSOFT library management system, Web OPAC, N-LIST, DELNET and remote access to MG University e-journals.", "Research scholars' hub and browsing centre.", "Open to the local community for learning during working hours. Librarian: Smt. Liz Jacob."], "library.html"),
         ("Research laboratories", ["DST-FIST materials science laboratory (Chemistry): IR, UV-Vis-DRS and fluorescence spectrometers, electrochemical workstation, ultracentrifuge.", "KSCSTE-supported cellulose nanocomposites laboratory (Chemistry).", "DST-FIST supported Botany and Biotechnology laboratories.", "Computational facility for quantum transport simulations (Physics)."], "research.html#facilities"),
-        ("IUCAA Centre for Astronomy Research and Development (ICARD)", ["Hosted by the Department of Physics, with two telescopes."], "departments/physics.html"),
-        ("Department laboratories", [], ""),
-        ("Language laboratory", ["30 web-enabled computers for English language training."], ""),
-        ("Computer centre", ["About 150 computers across the campus."], ""),
-        ("Conference halls and ICT", ["Four air-conditioned conference halls.", "16 DLP projectors for classrooms and seminars."], ""),
+        ("IUCAA Centre for Astronomy Research and Development (ICARD)", ["Hosted by the Department of Physics, linking the college with the Inter-University Centre for Astronomy and Astrophysics (IUCAA), Pune.", "Two telescopes for observational astronomy and public sky-watch programmes.", "A research team led by Dr. Joe Jacob was part of the discovery of the 'Saraswati' supercluster of galaxies."], "departments/physics.html"),
+        ("Department laboratories", ["Physics, Chemistry, Botany and Biotechnology, Zoology and Psychology each have their own modern laboratories.", "They are used for the practical classes of the undergraduate and postgraduate programmes and for student projects.", "Specialised research equipment is listed under Research laboratories."], ""),
+        ("Language laboratory", ["The English Language Lab has 30 web-enabled computers for English language training.", "Students practise listening, speaking and pronunciation at their own pace.", "Director: Dr. Jerome K. Jose."], ""),
+        ("Computer centre", ["About 150 computers across the campus.", "Computer labs in A Block and E Block, a PG Physics computer lab and a computer lab in the library.", "Campus network and internet are looked after by a committee convened by Dr. Alex Joseph."], ""),
+        ("Conference halls and ICT", ["Four air-conditioned conference halls.", "16 DLP projectors for classrooms and seminars.", "Smart classrooms, and a Media Lab directed by Dr. Jithin Joy."], ""),
     ]),
     ("sports", "Sports and fitness", [
-        ("Indoor stadium", ["Courts for basketball, volleyball and badminton.", "Table tennis training facility.", "Has hosted the Kerala State Youth Volleyball Championship."], "departments/physical-education.html"),
-        ("Outdoor sports ground", ["A 4-acre ground for outdoor games and athletics.", "Football, cricket, handball and track-and-field events."], "departments/physical-education.html"),
+        ("Indoor stadium", ["Courts for basketball, volleyball and badminton.", "Table tennis training facility.", "Has hosted the Kerala State Youth Volleyball Championship.", "Run by the Department of Physical Education, headed by Mr. Abin Wilson, for training, matches and indoor events."], "departments/physical-education.html"),
+        ("Outdoor sports ground", ["A 4-acre ground for outdoor games and athletics.", "Football, cricket, handball and track-and-field events.", "College teams train here under the Department of Physical Education; the Sports Club is coordinated by Mr. Abin Wilson."], "departments/physical-education.html"),
         ("Health club and gym", ["Open gymnasium with machines, free weights and space for functional training, open to students and the local community.", "Indoor gymnasium.", "Newman College Weightlifting Academy with certified trainers.", "Powerlifting, weightlifting and wrestling."], ""),
-        ("Yoga centre", ["Yoga training by an instructor for students and staff; Yoga Day observed with NCC cadets and NSS volunteers."], ""),
+        ("Yoga centre", ["Yoga training by an instructor for students and staff.", "International Yoga Day is observed with NCC cadets and NSS volunteers.", "Director: Mr. Abin Wilson."], ""),
     ]),
     ("green", "Green campus", [
-        ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala."], "departments/botany-biotechnology.html"),
+        ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala.", "Students learn to identify medicinal plants and their uses in traditional systems of medicine."], "departments/botany-biotechnology.html"),
         ("Butterfly garden", ["Set up with the Department of Social Forestry, Government of Kerala, for native and migratory butterflies at every life stage.", "Open to students and the local community."], "departments/botany-biotechnology.html"),
-        ("26-acre campus", ["Green-campus, biodiversity and organic farming initiatives."], "about.html"),
+        ("26-acre campus", ["Green-campus, biodiversity and organic farming initiatives.", "Home to the botanical, herbal and butterfly gardens and the Pachathuruthu.", "Swachhta Campus committees of teachers look after cleanliness and green initiatives."], "about.html"),
     ]),
     ("student-life", "Student support and residence", [
         ("Counselling", ["The Counselling Cell offers free, confidential one-to-one counselling for personal, academic and emotional concerns. Students can walk in or be referred by a teacher, and a counsellor will see them in private.",
@@ -245,32 +245,32 @@ FAC_GROUPS = [
                          "A trained Jeevani counsellor, Abhijith C. Aji, is available on campus.",
                          "Services: confidential counselling for students and staff, mental-health awareness classes, workshops on stress management and life skills, and early identification of students who need support.",
                          "Tele-MANAS, the national mental-health helpline, is free and open round the clock: 14416."], ""),
-        ("Mentoring", ["Every student has a teacher mentor, with about 20 students per mentor.", "Individual mentoring sessions at least twice a semester; one or two class advisors for each class.", "The IQAC Mentoring Committee monitors the system."], ""),
+        ("Mentoring", ["Every student has a teacher mentor, with about 20 students per mentor.", "Individual mentoring sessions at least twice a semester; one or two class advisors for each class.", "Mentors follow their students' academic progress and are the first person to turn to with any difficulty, academic or personal.", "Students who need more help are referred to the Counselling Cell.", "The IQAC Mentoring Committee monitors the system."], ""),
         ("Hostel for girls", ["Hostel accommodation on campus is for girl students only.", "Director: Fr. Benson N. Antony. Warden: Sr. Celine Kallumgal SABS. Phone: 04862 223503.",
                          "Admission is for one academic year and is confirmed after the admission fee and first instalment are paid. A seat in the college does not guarantee a place in the hostel.",
                          "Fixed study hours in the evening, residents back by 5.30 pm after classes, and guests only with the warden's written permission."], ""),
-        ("Accommodation for boys", ["The college has no hostel for boys. Private hostels and rooms are available near the campus."], ""),
-        ("Coaching centre", ["Guidance and coaching for competitive examinations and entrance tests for higher studies.", "Remedial teaching for students who need extra help."], ""),
-        ("IGNOU study centre", ["Distance-education programmes of IGNOU. Phone: 04862-229086."], ""),
+        ("Accommodation for boys", ["The college has no hostel for boys. Private hostels and rooms are available near the campus.", "A committee of teachers acts as caretakers for students living in private hostels, convened by Maj. Prageesh C. Mathew.", "Students staying away from home can approach their mentor or the committee for help."], ""),
+        ("Coaching centre", ["Coaching for PSC and UPSC examinations, coordinated by Dr. Xavier Kurian P.", "Coaching for UGC NET and CSIR NET, and for CA foundation and bank examinations.", "Guidance for entrance tests for higher studies.", "The Newman Civil Service Forum, convened by Mr. Sandeep Sabu.", "Remedial teaching for students who need extra help."], ""),
+        ("IGNOU study centre", ["Distance-education programmes of IGNOU. Phone: 04862-229086.", "IGNOU examinations are held on campus, coordinated by Dr. Subin Jose."], ""),
     ]),
     ("culture", "Culture and reflection", [
         ("Vijnana Matha Church", ["The church inside the campus, Vijnana Matha Church, Thodupuzha, is open to students and staff for prayer and quiet reflection.", "The church and its premises are kept for prayer, in silence.",
                                   "The college day begins with a morning prayer.", "The Catholic Students Movement (CSM) brings students together for prayer and faith formation.", "Phone: 04862 225958."], "clubs/csm.html"),
-        ("Theatre", ["A small theatre with modern audio-visual equipment and comfortable seating, used for film festivals and world-cinema study."], ""),
-        ("Video centre", ["Used for student film-making."], ""),
-        ("Gandhian study centre", ["Promotes the study of Gandhi's life and thought: non-violence, simple living and service, through talks and the observance of Gandhi Jayanti."], ""),
+        ("Theatre", ["A small theatre with modern audio-visual equipment and comfortable seating, used for film festivals and world-cinema study.", "Also used for talks, seminars and student productions, and available to departments and clubs for screenings.", "Director: Dr. George Sebastian, who also coordinates the Drama and Film Club."], ""),
+        ("Video centre", ["Used for student film-making: shooting, editing and screening short films and documentaries.", "Works alongside the Media Lab, directed by Dr. Jithin Joy, and the Photography Club."], ""),
+        ("Gandhian study centre", ["Promotes the study of Gandhi's life and thought: non-violence, simple living and service, through talks and the observance of Gandhi Jayanti.", "Encourages students to take Gandhian values into community service.", "Programmes on peace, non-violence and communal harmony for students.", "Director: Mr. Tony George."], ""),
         ("Arts and clubs", ["Cultural programmes led by the Student Union's Arts Club.", "Music, Dance, Debate, Quiz and Spoken English clubs."], "campus-life.html#clubs"),
     ]),
     ("amenities", "Everyday amenities", [
-        ("Canteen", ["Open 8.30 am to 4.30 pm.", "Spacious and well furnished, with meals and snacks at subsidised rates."], ""),
+        ("Canteen", ["Open 8.30 am to 4.30 pm.", "Spacious and well furnished, with meals and snacks at subsidised rates.", "A Canteen Committee of teachers, convened by Fr. Benson N. Antony, looks after the canteen."], ""),
         ("Honesty Shop", ["Run by the NSS unit: notebooks, pens and other stationery for students and teachers.", "No one staffs the shop. You pick what you need and put the price in the cash box, so it runs on trust."], "clubs/nss.html"),
         ("Co-operative society and store", ["Staff co-operative society. Phone: 04862 227805.", "Campus store for stationery and everyday needs."], ""),
         ("Bank, ATM and post office", ["On-campus bank branch and ATM.", "On-campus post office."], ""),
         ("Photostat and DTP", ["Photocopying, printing and desktop publishing on campus, for notes, records and project reports."], ""),
         ("Drinking water and rest rooms", ["Drinking water and rest rooms for students and staff across the campus."], ""),
-        ("Wi-Fi and internet", ["Campus network and internet in departments, laboratories and the library."], ""),
+        ("Wi-Fi and internet", ["Campus network and internet in departments, laboratories and the library.", "Maintained by the Computer Networking and Internet Facility committee, convened by Dr. Alex Joseph."], ""),
         ("Parking and travel", ["Students park their vehicles in the designated parking area and register their vehicle with campus security; permits are available for students with disabilities.", "The college ID card is needed for the student bus concession."], ""),
-        ("Accessibility", ["Support for students with disabilities through the Divyangjan support cell."], ""),
+        ("Accessibility", ["Support for students with disabilities through the Divyangjan support cell, convened by Dr. Aby Thomas.", "Parking permits are available for students with disabilities."], ""),
     ]),
 ]
 
@@ -1017,10 +1017,10 @@ FAC_PHOTOS = {"Botanical garden": ("site/botanical-garden.jpg", "Entrance to the
 for _g in FAC_GROUPS:
     if _g[0] == "green":
         _g[2][:0] = [("Botanical garden", ["A botanical garden with labelled plants, used for teaching and field study by the Department of Botany.", "Coordinator: Dr. Jaiby Cyriac. Joint Convener: Dr. Sr. Mariat George."], "departments/botany-biotechnology.html"),
-                     ("Pachathuruthu (green islet)", ["A Pachathuruthu, a small patch of native vegetation planted under the Haritha Kerala Mission.", "Received the Best Pachathuruthu Award of the Haritha Kerala Mission, Government of Kerala, on 16 September 2025."], "")]
-        _g[2].extend([("Solar power and rainwater recharging", ["Solar power system on campus.", "Rainwater recharging to replenish groundwater."], ""),
-                      ("Waste management", ["Waste management, a plastic shredding unit and vermicomposting on campus."], ""),
-                      ("Organic farming and fish farming", ["Organic farming with NCC cadets and NSS volunteers.", "Fish farming on campus."], "")])
+                     ("Pachathuruthu (green islet)", ["A Pachathuruthu, a small patch of native vegetation planted under the Haritha Kerala Mission.", "Native trees and plants that give shelter to birds, insects and other small wildlife.", "Received the Best Pachathuruthu Award of the Haritha Kerala Mission, Government of Kerala, on 16 September 2025.", "Coordinator: Dr. Jaiby Cyriac, with Dr. Sr. Bincy C. J., Dr. Sr. Mariat George and Dr. Ratheesh E. R."], "")]
+        _g[2].extend([("Solar power and rainwater recharging", ["Solar power system on campus.", "Rainwater recharging to replenish groundwater.", "Both are coordinated by Fr. Benson N. Antony."], ""),
+                      ("Waste management", ["Waste is sorted and managed on campus, coordinated by Dr. Cintil Jose Chirayil.", "A plastic shredding unit, coordinated by Dr. Alex Joseph.", "Vermicomposting, coordinated by Dr. Bany Joy."], ""),
+                      ("Organic farming and fish farming", ["Organic farming with NCC cadets and NSS volunteers, coordinated by Maj. Prageesh C. Mathew.", "Fish farming on campus, coordinated by Ms. Jisha Jacob."], "")])
 NAAC_CERT_2024 = ("2024 (fourth cycle)", "{R}assets/photos/site/naac-certificate-2024.jpg")
 PLACEMENTS = [
     ("2025", "Federal Bank", "Campus recruitment 2025", [("Vaishnavi Binesh", "BCom"), ("Merin Antony", "BSc Mathematics"), ("HariKrishnan J.", "BCom")], "", "https://www.instagram.com/newmancollegeofficial/p/DLrHXyNvvKU/"),

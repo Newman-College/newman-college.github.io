@@ -68,7 +68,7 @@ P["dr-krishnakumar-m-v"] = dict(
            "Member, Research Advisory Committee, Sree Sankaracharya University of Sanskrit, Kalady",
            "Reviewer, Shima: International Journal of Research into Island Cultures", "Member, IQAC and Research Promotion Council, Newman College",
            "Life member, Indian, South Indian and Kerala History Congresses"],
-    guidance="Research guide at the Research Centre, Union Christian College, Aluva — 4 registered PhD candidates.",
+    guidance="Research guide at the Research Centre, Union Christian College, Aluva.",
     links=dict(),
     other=["28 paper presentations", "35 seminars and lectures organised", "7 refresher, orientation and faculty development courses"],
 )
