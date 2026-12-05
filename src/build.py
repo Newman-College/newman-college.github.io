@@ -1036,7 +1036,7 @@ def build_home():
   <aside class="notice" aria-label="Notice board"><h2>Notice board</h2>{ann}<a class="all" href="{{R}}notices.html">All notices</a></aside>
 </div>{ridges()}</section>
 <section class="qa-strip"><div class="wrap"><nav class="grid qa-grid" aria-label="Main sections">{"".join(f'<a class="qa" href="{{R}}{u}"><b>{t}</b><span>{x}</span></a>' for t, x, u in HOME_BUTTONS)}</nav></div></section>'''
-    tile = lambda v, k: f"<div class='stat{' key' if v.startswith('A++') else ''}'><b>{e(v)}</b><span>{e(k)}</span></div>"   # the NAAC grade in gold
+    tile = lambda v, k: f"<div class='stat'><b>{e(v)}</b><span>{e(k)}</span></div>"
     stats = "".join(tile(v, k) for v, k in STATS[:4])
     stats2 = "".join(tile(v, k) for v, k in STATS[4:])
     quick = [
