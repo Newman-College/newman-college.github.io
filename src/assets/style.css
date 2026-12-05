@@ -1505,3 +1505,5 @@ a.person.principal:hover{border-color:#C99A3E;box-shadow:0 0 0 3px rgba(212,162,
 /* Other cards across the site: a blue ring (people cards are maroon, the Principal's gold) */
 .card,.stats,.quick a,.school,.side .box,.hod,.gov-list .g,.acard,.acc details,.fac-card,.achl li,.mem .g,.news-list li,.rank-list li,.succession li,.rti-steps li{border-color:#C9D5F2;box-shadow:0 0 0 3px rgba(40,72,176,.09),var(--sh-1)}
 a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;box-shadow:0 0 0 3px rgba(40,72,176,.16),var(--sh-2)}
+
+.mem .g.names b+b{margin-top:7px}

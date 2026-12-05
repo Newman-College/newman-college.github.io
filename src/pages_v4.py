@@ -577,7 +577,11 @@ def build_admin():
     mg = "".join(f'<article class="person">{avatar(n, p)}<h3>{e(n)}</h3><div class="d">{e(r)}</div></article>' for n, r, p in MANAGEMENT)
     pm = PRINCIPAL
     off = mem([(n, r) for r, n in ADMIN_OFFICERS])
-    staff = "".join(f'<h3 style="margin-top:22px">{e(g)}</h3>{mem([(n, r or "—") for n, r in m])}' for g, m in OFFICE_STAFF)
+    def staff_group(m):
+        if not any((r or "").strip(" —-") for n, r in m):   # no positions (ad hoc staff): one card listing everyone
+            return '<div class="mem"><div class="g names">' + "".join(f"<b>{plink(n)}</b>" for n, r in m) + "</div></div>"
+        return mem([(n, r or "—") for n, r in m])
+    staff = "".join(f'<h3 style="margin-top:22px">{e(g)}</h3>{staff_group(m)}' for g, m in OFFICE_STAFF)
     org = '''<div class="org"><div class="box top">Corporate Educational Agency, Diocese of Kothamangalam (Management)</div><div class="ln"></div><div class="box top">Governing Body</div><div class="ln"></div>
 <div class="box mar">Principal</div><div class="ln"></div><div class="lvl2"><div class="box">Vice-Principals</div><div class="box">Bursar</div><div class="box">IQAC</div><div class="box">Staff Council</div></div><div class="ln"></div>
 <div class="lvl2"><div class="box">Heads of Departments</div><div class="box">Examination office</div><div class="box">Office (Junior Superintendent)</div><div class="box">Library</div><div class="box">Cells and committees</div></div></div>'''
