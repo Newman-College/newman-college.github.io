@@ -1036,8 +1036,9 @@ def build_home():
   <aside class="notice" aria-label="Notice board"><h2>Notice board</h2>{ann}<a class="all" href="{{R}}notices.html">All notices</a></aside>
 </div>{ridges()}</section>
 <section class="qa-strip"><div class="wrap"><nav class="grid qa-grid" aria-label="Main sections">{"".join(f'<a class="qa" href="{{R}}{u}"><b>{t}</b><span>{x}</span></a>' for t, x, u in HOME_BUTTONS)}</nav></div></section>'''
-    stats = "".join(f"<div class='stat'><b>{e(v)}</b><span>{e(k)}</span></div>" for v, k in STATS[:4])
-    stats2 = "".join(f"<div class='stat'><b>{e(v)}</b><span>{e(k)}</span></div>" for v, k in STATS[4:])
+    tile = lambda v, k: f"<div class='stat{' key' if v.startswith('A++') else ''}'><b>{e(v)}</b><span>{e(k)}</span></div>"   # the NAAC grade in gold
+    stats = "".join(tile(v, k) for v, k in STATS[:4])
+    stats2 = "".join(tile(v, k) for v, k in STATS[4:])
     quick = [
         ("✎", "Admissions 2027–28", "{R}admissions.html"), ("▤", "Examinations", "{R}examinations.html"),
         ("₹", "Fee payment", COLLEGE["fee_portal"]), ("⌂", "Student portals", "{R}portals.html"),
@@ -1116,10 +1117,10 @@ def build_home():
   </div>
   <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The only A++ college in Idukki district</span></div></div></div>
 </div>
-<div class="wrap" style="margin-top:44px"><div class="stats">{stats}</div><div class="stats" style="margin-top:14px">{stats2}</div></div></section>
+<div class="wrap" style="margin-top:44px"><div class="stats tiles">{stats}</div><div class="stats tiles" style="margin-top:14px">{stats2}</div></div></section>
 
 <section class="section"><div class="wrap msg">
-  <div class="portrait"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
+  <div class="portrait principal-photo"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
   <div><div class="eyebrow">From the Principal</div><h2>Holistic, professional and socially relevant</h2><blockquote>{e(pm["message"][0])}</blockquote><p style="margin-top:18px"><strong>{e(pm["name"])}</strong><br><span class="meta">{e(pm["role"])}</span></p><a class="btn ghost" href="{{R}}administration.html#principal">Read the full message</a></div>
 </div></section>
 

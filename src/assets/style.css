@@ -1507,3 +1507,13 @@ a.person.principal:hover{border-color:#C99A3E;box-shadow:0 0 0 3px rgba(212,162,
 a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;box-shadow:0 0 0 3px rgba(40,72,176,.16),var(--sh-2)}
 
 .mem .g.names b+b{margin-top:7px}
+
+/* Principal's photograph (home page and Administration): gold frame, as on her card */
+.portrait.principal-photo{box-shadow:0 0 0 4px #fff,0 0 0 7px #D9B25F,0 0 0 13px rgba(212,162,76,.2),var(--sh-2)}
+/* Home page facts: separate tiles with the site's blue-maroon-gold line on top; the NAAC grade in gold */
+.stats.tiles{background:none;border:0;box-shadow:none;overflow:visible;gap:14px}
+.stats.tiles .stat{position:relative;overflow:hidden;background:linear-gradient(158deg,#fff 0%,#fff 60%,#F3F5FE 100%);border:1px solid #C9D5F2;border-radius:var(--r);box-shadow:0 0 0 3px rgba(40,72,176,.09),var(--sh-1);padding:24px 20px 20px}
+.stats.tiles .stat:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--blue),#8E2F4C,#d4a24c)}
+.stats.tiles .stat.key{border-color:#D9B25F;box-shadow:0 0 0 3px rgba(212,162,76,.38),var(--sh-1);background:linear-gradient(158deg,#fff 0%,#fff 55%,#FBF3E2 100%)}
+.stats.tiles .stat.key b{color:#8E2F4C}
+@media (max-width:640px){.stats.tiles{gap:10px}.stats.tiles .stat{padding:20px 14px 16px}}

@@ -589,7 +589,7 @@ def build_admin():
 {tabbar([("management", "Management"), ("principal", "Principal"), ("officers", "Officers"), ("staff", "Office staff"), ("organogram", "Organogram"), ("rti", "Right to Information")])}
 <section class="section"><div class="wrap">
 <div class="panel" id="management"><div class="sec-head"><div><div class="eyebrow">Management</div><h2>Management and leadership</h2></div><a class="btn ghost" href="{{R}}governance.html">Governance</a></div><div class="people">{mg}</div></div>
-<div class="panel" id="principal"><div class="msg"><div class="portrait"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
+<div class="panel" id="principal"><div class="msg"><div class="portrait principal-photo"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
 <div><div class="eyebrow">Principal's message</div><h2>{e(pm["name"])}</h2><p class="meta">{e(pm["role"])}, {e(B.short_qual({"qual": pm["qual"], "desig": pm["role"]}))}</p>{"".join(f"<p>{e(p)}</p>" for p in pm["message"])}<a class="btn ghost" href="{{R}}faculty/{fac_slug("Prof. Dr. Jenni K. Alex")}.html">The Principal's academic profile</a></div></div></div>
 <div class="panel" id="officers"><div class="eyebrow">Officers</div><h2>College officers</h2>{off}<p style="margin-top:14px">All committees and their members: <a href="{{R}}governance/committees.html#task-force">Committees and cells</a>.</p></div>
 <div class="panel" id="staff"><div class="eyebrow">Office</div><h2>Office and support staff</h2><p class="meta">Office hours: 9.30 am to 4.30 pm, with a break from 12.30 to 1.15 pm.</p>{staff}</div>
