@@ -1516,13 +1516,9 @@ a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;
   background:linear-gradient(158deg,#fff 0%,#fff 60%,#F8F1F4 100%) padding-box,linear-gradient(120deg,var(--blue),#8E2F4C 55%,#d4a24c) border-box;
   box-shadow:0 0 0 4px rgba(142,47,76,.08),var(--sh-1)}
 @media (max-width:640px){.stats.tiles{gap:10px}.stats.tiles .stat{padding:20px 14px 16px}}
-/* Home page hero: each honour badge ringed in its own colour (NAAC gold, KIRF rose, since 1964 blue) */
-.honours .honour.naac{border-color:#E9C46A;box-shadow:0 0 0 3px rgba(245,207,107,.7),0 10px 26px rgba(10,18,60,.25)}
-.honours .honour.kirf{border-color:#EFA3BC;box-shadow:0 0 0 3px rgba(247,168,193,.7),0 10px 26px rgba(10,18,60,.25)}
-.honours .honour.est{border-color:#A9CCF7;box-shadow:0 0 0 3px rgba(159,211,255,.7),0 10px 26px rgba(10,18,60,.25)}
-/* Notice board: a soft gold glow around the glass panel and its date chips */
-.notice{border-color:rgba(255,236,190,.5);box-shadow:0 0 0 3px rgba(245,207,107,.28),0 14px 34px rgba(10,18,60,.22)}
-.notice time{box-shadow:0 0 0 2px rgba(245,207,107,.55)}
+/* Home page hero: the three honour badges and the notice board share one thin, light aqua ring (a colour used inside none of them) */
+.honours .honour,.honours .honour.naac,.honours .honour.kirf,.honours .honour.est{border-color:rgba(140,226,218,.9);box-shadow:0 0 0 1.5px rgba(140,226,218,.45),0 10px 26px rgba(10,18,60,.25)}
+.notice{border-color:rgba(140,226,218,.75);box-shadow:0 0 0 1.5px rgba(140,226,218,.35),0 14px 34px rgba(10,18,60,.22)}
 /* Quick-access cards (Admissions, Programmes ...): the blue ring used for other cards */
 .qa{border-color:#C9D5F2;box-shadow:0 0 0 3px rgba(40,72,176,.09),var(--sh-2)}
 .qa:hover{border-color:#9FB4EA;box-shadow:0 0 0 3px rgba(40,72,176,.16),var(--sh-2)}
