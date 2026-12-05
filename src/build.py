@@ -967,9 +967,10 @@ def person(f, dept=None, show_dept=False, link=True):
     dtxt = (f'<span class="role">{e(role)}</span><br>' if role else "") + e(desig)
     ncls = ' class="nm1"' if 23 <= len(f["name"]) <= 26 else ""
     inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3{ncls}>{e(f["name"])}</h3><div class="d">{dtxt}</div><div class="q">{e(DIRECTORY_QUAL.get(f["name"]) if show_dept and f["name"] in DIRECTORY_QUAL else short_qual(f))}</div>{dl}'''
+    cls = ("person" + (" head" if f.get("head") else "") + (" principal" if fac_rank(f) == 0 else ""))   # the Principal's card has its own colour
     if link and slug:
-        return f'<a class="person{" head" if f.get("head") else ""}{" office" if f.get("lead_rank", 9) <= 6 else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
-    return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
+        return f'<a class="{cls}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
+    return f'<article class="{cls}"{dd}>{inner}</article>'
 
 def table(headers, rows, num_cols=()):
     th = "".join(f"<th{' class=\"num\"' if i in num_cols else ''}>{h}</th>" for i, h in enumerate(headers))

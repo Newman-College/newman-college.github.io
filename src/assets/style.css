@@ -1486,8 +1486,11 @@ html.a11y-contrast .mega .mh{color:#000;border-left-color:#000}
 
 .person h3.nm1{white-space:nowrap;font-size:.9rem}.person .d .role{font-weight:inherit}
 @media(max-width:520px){.person h3.nm1{font-size:.84rem}}
-/* Office holders (Principal, Vice-Principals, Bursar, IQAC Coordinator, Heads, MGU-UGP Nodal Officer, Research Director) */
-.person.office{border-color:#E7BCCB;box-shadow:0 0 0 3px rgba(142,47,76,.12),var(--sh-1)}
+/* Every person card has the maroon ring; the Principal's card has a gold one */
+.person{border-color:#E7BCCB;box-shadow:0 0 0 3px rgba(142,47,76,.12),var(--sh-1)}
+a.person:hover{border-color:#D59AAE;box-shadow:0 0 0 3px rgba(142,47,76,.2),var(--sh-2)}
+.person.principal{border-color:#D9B25F;box-shadow:0 0 0 3px rgba(212,162,76,.38),var(--sh-1)}
+a.person.principal:hover{border-color:#C99A3E;box-shadow:0 0 0 3px rgba(212,162,76,.55),var(--sh-2)}
 /* Phones: exactly two cards a row, upright or sideways, never wider than the screen */
 .people>*{min-width:0}
 .person .d,.person .q,.person .dep{overflow-wrap:break-word}
@@ -1499,3 +1502,6 @@ html.a11y-contrast .mega .mh{color:#000;border-left-color:#000}
 @media (orientation:landscape) and (max-height:540px) and (max-width:1000px){
   .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 }
+/* Other cards across the site: a blue ring (people cards are maroon, the Principal's gold) */
+.card,.stats,.quick a,.school,.side .box,.hod,.gov-list .g,.acard,.acc details,.fac-card,.achl li,.mem .g,.news-list li,.rank-list li,.succession li,.rti-steps li{border-color:#C9D5F2;box-shadow:0 0 0 3px rgba(40,72,176,.09),var(--sh-1)}
+a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;box-shadow:0 0 0 3px rgba(40,72,176,.16),var(--sh-2)}
