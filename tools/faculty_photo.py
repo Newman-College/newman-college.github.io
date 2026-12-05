@@ -44,9 +44,35 @@ def find_face(im):
     return None
 
 
-def card_box(W, H, face):
-    """A 4:5 head-and-shoulders box inside the photograph."""
+HAIR_LINE = 0.12     # the top of the hair sits 12% down from the top of every card
+FACE_SHARE = 0.42    # and the face takes the same share of the card's height
+
+
+def hair_top(im, face):
+    """The first row, above the face, where the hair begins (the background is plain)."""
+    import numpy as np
+    a = np.asarray(im).astype(int)
+    fx, fy, fw, fh = face
+    bg = np.median(a[:max(6, a.shape[0] // 30), :].reshape(-1, 3), axis=0)
+    band = a[:fy + fh // 2, int(fx):int(fx + fw)]
+    frac = (np.abs(band - bg).sum(axis=2) > 90).mean(axis=1)
+    for y in range(len(frac) - 8):
+        if frac[y] > 0.05 and frac[y:y + 8].min() > 0.05:
+            return y
+    return None
+
+
+def card_box(W, H, face, top=None):
+    """A 4:5 head-and-shoulders box inside the photograph: hair at HAIR_LINE, face FACE_SHARE of the height."""
     ratio = CARD[0] / CARD[1]
+    if face and top is not None:
+        fx, fy, fw, fh = face
+        cx = fx + fw / 2
+        h = min(fh / FACE_SHARE, (H - top) / (1 - HAIR_LINE), top / HAIR_LINE if top > 0 else H, W / ratio)
+        w = h * ratio
+        x0 = min(max(cx - w / 2, 0), W - w)
+        y0 = top - HAIR_LINE * h
+        return int(round(x0)), int(round(y0)), int(round(x0 + w)), int(round(y0 + h))
     if face:
         fx, fy, fw, fh = face
         cx = fx + fw / 2
@@ -71,7 +97,7 @@ def process(name, path, out_dir=OUT, slug=None):
     face = find_face(im)
     if not face:
         print(f"   {name}: no face found, cropped from the top centre; check it")
-    card = im.crop(card_box(im.width, im.height, face))
+    card = im.crop(card_box(im.width, im.height, face, hair_top(im, face) if face else None))
     if card.width > CARD[0]:
         card = card.resize(CARD, Image.LANCZOS)
     os.makedirs(out_dir, exist_ok=True)
