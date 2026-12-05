@@ -574,3 +574,21 @@
     });
   });
 })();
+
+/* Long names stay on one line: the name is made a little smaller until it fits its card (not below 11px) */
+(function () {
+  var names = document.querySelectorAll('.person h3.nm1');
+  if (!names.length) return;
+  function fit() {
+    names.forEach(function (h) {
+      h.style.fontSize = ''; h.style.whiteSpace = '';
+      if (!h.clientWidth) return;
+      var fs = parseFloat(getComputedStyle(h).fontSize);
+      while (h.scrollWidth > h.clientWidth + 1 && fs > 11) { fs -= 0.5; h.style.fontSize = fs + 'px'; }
+      if (h.scrollWidth > h.clientWidth + 1) h.style.whiteSpace = 'normal';
+    });
+  }
+  var t; function later() { clearTimeout(t); t = setTimeout(fit, 120); }
+  fit(); window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();

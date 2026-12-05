@@ -1486,3 +1486,16 @@ html.a11y-contrast .mega .mh{color:#000;border-left-color:#000}
 
 .person h3.nm1{white-space:nowrap;font-size:.9rem}.person .d .role{font-weight:inherit}
 @media(max-width:520px){.person h3.nm1{font-size:.84rem}}
+/* Office holders (Principal, Vice-Principals, Bursar, IQAC Coordinator, Heads, MGU-UGP Nodal Officer, Research Director) */
+.person.office{border-color:#E7BCCB;box-shadow:0 0 0 3px rgba(142,47,76,.12),var(--sh-1)}
+/* Phones: exactly two cards a row, upright or sideways, never wider than the screen */
+.people>*{min-width:0}
+.person .d,.person .q,.person .dep{overflow-wrap:break-word}
+@media (max-width:520px){
+  .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .person{padding:16px 8px 14px}
+  .person .hd{top:6px;right:6px}
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:1000px){
+  .people{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}

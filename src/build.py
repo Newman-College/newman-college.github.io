@@ -968,7 +968,7 @@ def person(f, dept=None, show_dept=False, link=True):
     ncls = ' class="nm1"' if 23 <= len(f["name"]) <= 26 else ""
     inner = f'''{head}{avatar(f["name"], f["photo"], href=("{R}faculty/" + slug + ".html") if slug else "")}<h3{ncls}>{e(f["name"])}</h3><div class="d">{dtxt}</div><div class="q">{e(DIRECTORY_QUAL.get(f["name"]) if show_dept and f["name"] in DIRECTORY_QUAL else short_qual(f))}</div>{dl}'''
     if link and slug:
-        return f'<a class="person{" head" if f.get("head") else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
+        return f'<a class="person{" head" if f.get("head") else ""}{" office" if f.get("lead_rank", 9) <= 6 else ""}" href="{{R}}faculty/{slug}.html"{dd}>{inner}<span class="view">View profile</span></a>'
     return f'<article class="person{" head" if f.get("head") else ""}"{dd}>{inner}</article>'
 
 def table(headers, rows, num_cols=()):
@@ -1786,6 +1786,9 @@ def directory_leads():
     from data_pages import ADMIN_OFFICERS
     return {_ok(n): (3, r) for r, n in ADMIN_OFFICERS if r == "IQAC Coordinator"}
 
+# Offices listed after the Heads in the faculty directory (pattern in the designation, office shown, rank)
+OFFICE_ROLES = [(r"MGU[- ]?UGP Nodal Officer", "MGU-UGP Nodal Officer", 5), (r"Research Director", "Research Director", 6)]
+
 def build_faculty():
     """The directory: Principal, Vice-Principals, Bursar, IQAC Coordinator, then Heads (of departments and of groups such as
     Statistics), permanent teachers and teachers on contract, each in alphabetical order. Sorted by department, teachers keep
@@ -1804,8 +1807,14 @@ def build_faculty():
             rank, role = leads[k]
             g.update(role=role, lead_rank=rank, head=f.get("head") or k in gheads)
         elif f.get("head") or k in gheads: g.update(lead_rank=4, head=True)
-        elif re.search(r"\bon contract\b|\bguest\b", f.get("desig", ""), re.I): g["lead_rank"] = 6
-        else: g["lead_rank"] = 5
+        elif any(re.search(rx, f.get("desig", ""), re.I) for rx, _r, _n in OFFICE_ROLES):
+            for rx, role, rank in OFFICE_ROLES:                 # MGU-UGP Nodal Officer 5, Research Director 6: office on its own line
+                if re.search(rx, f.get("desig", ""), re.I):
+                    g.update(role=role, lead_rank=rank,
+                             desig=re.sub(r"\s*(·|,|&|and)\s*" + rx + r"\s*$|^\s*" + rx + r"\s*(·|,|&)?\s*", "", f["desig"], flags=re.I).strip(" ,·&") or f["desig"])
+                    break
+        elif re.search(r"\bon contract\b|\bguest\b", f.get("desig", ""), re.I): g["lead_rank"] = 8
+        else: g["lead_rank"] = 7
         return g
     allf = []
     for s in ORDER:
@@ -1816,7 +1825,7 @@ def build_faculty():
     cards = "".join(person(f, s, show_dept=True) for f, s in allf)
     n = len(allf)
     opts = "".join(f'<option value="{s}">{e(DEPARTMENTS[s]["name"])}</option>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
+    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, the MGU-UGP Nodal Officer and the Research Director, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
 <section class="section"><div class="wrap"><div class="filters"><input id="fq" type="search" placeholder="Search by name, designation or qualification…" aria-label="Search faculty">
 <select id="fd" aria-label="Filter by department"><option value="">All departments</option>{opts}</select>
 <select id="fs" aria-label="Sort teachers"><option value="lead">Position first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, in the department’s order</option></select></div>
