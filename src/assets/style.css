@@ -347,8 +347,9 @@ a.person:hover h4{color:var(--blue)}
 .pub{list-style:none;counter-reset:p;padding:0;margin:0}
 .pub li{counter-increment:p;position:relative;padding:13px 0 13px 46px;border-bottom:1px solid var(--line-2)}
 .pub li::before{content:counter(p);position:absolute;left:0;top:13px;width:32px;height:32px;border-radius:9px;background:var(--mist);color:var(--blue);font:700 .85rem var(--sans);display:flex;align-items:center;justify-content:center}
-.pub i{color:var(--muted)}
-.pub .y{float:right;font-weight:700;color:var(--blue);margin-left:12px}
+.pub i{color:inherit}
+.act-h{font:700 1.02rem var(--sans);color:var(--night);margin:20px 0 4px}
+.act-h:first-child{margin-top:0}
 
 /* banners and services */
 .auto-banner{background:linear-gradient(135deg,var(--lamp-soft),#fff);border:1px solid #EBC3CF;border-radius:var(--r);padding:18px 20px;display:flex;gap:16px;align-items:flex-start}

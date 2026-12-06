@@ -1,0 +1,554 @@
+# -*- coding: utf-8 -*-
+"""One format for publications and for talks and seminars, on every teacher's profile.
+
+    Publication:      Authors, Title, Journal or conference, Vol. 12, 2024.
+    Talk or seminar:  Event, Title of the talk, Invited talk, 2024.
+
+The title is in italics; the volume and the talk's title are left out when there is none.
+The same format is used by the admin panel's preview (admin/app/lib.js formatPub, formatTalk).
+
+normalize_pub() and split_other() also bring the entries written before this format into it
+(the volume inside the journal's name, abbreviated journal names, talks written as sentences).
+Both can be run again on tidy entries without changing them."""
+import re
+from html import escape as _e
+
+TALK_LABELS = {"invited": "Invited talk", "paper": "Paper presented", "poster": "Poster presented",
+               "resource": "Resource person", "chair": "Session chair", "panel": "Panellist",
+               "organised": "Organiser", "attended": "Participation", "training": "Participation", "other": ""}
+
+
+def _s(x):
+    return str(x if x is not None else "").strip()
+
+
+def _join(pieces):
+    """Pieces joined with commas, ending in one full stop. No comma after a piece that ends in ? or !"""
+    def plain(x):
+        return re.sub(r"<[^>]+>|\*", "", x)
+    out = ""
+    for p in pieces:
+        if not out:
+            out = p
+        else:
+            out += (" " if plain(out).endswith(("?", "!")) else ", ") + p
+    return out if not out or plain(out).endswith((".", "?", "!")) else out + "."
+
+
+def pub_parts(p):
+    return _s(p.get("authors")), _s(p.get("title")), _s(p.get("venue")), _s(p.get("volume")), _s(p.get("year"))
+
+
+def pub_html(p, doi=None):
+    a, t, v, vol, y = pub_parts(p)
+    title = _e(t)
+    if doi:
+        title = f'<a href="https://doi.org/{_e(doi)}" target="_blank" rel="noopener">{title}</a>'
+    pieces = ([_e(a)] if a else []) + ([f"<i>{title}</i>"] if t else []) + ([_e(v)] if v else []) \
+        + ([f"Vol. {_e(vol)}"] if vol else []) + ([_e(y)] if y else [])
+    return _join(pieces)
+
+
+def pub_text(p):
+    """The same line as plain text, the title between asterisks (for checking)."""
+    a, t, v, vol, y = pub_parts(p)
+    return _join(([a] if a else []) + ([f"*{t}*"] if t else []) + ([v] if v else []) + ([f"Vol. {vol}"] if vol else []) + ([y] if y else []))
+
+
+def talk_label(kind):
+    k = _s(kind)
+    return TALK_LABELS.get(k, k)
+
+
+def talk_parts(t):
+    return _s(t.get("event")), _s(t.get("title")), talk_label(t.get("type")), _s(t.get("year") or t.get("date"))
+
+
+def talk_html(t):
+    ev, ti, kind, y = talk_parts(t)
+    return _join(([_e(ev)] if ev else []) + ([f"<i>{_e(ti)}</i>"] if ti else []) + ([_e(kind)] if kind else []) + ([_e(y)] if y else []))
+
+
+def talk_text(t):
+    ev, ti, kind, y = talk_parts(t)
+    return _join(([ev] if ev else []) + ([f"*{ti}*"] if ti else []) + ([kind] if kind else []) + ([y] if y else []))
+
+
+# ----------------------------------------------------------------------------- publications
+# Journal names written in short (PubMed style) and venues that carried the volume, issue or pages.
+# Each becomes (journal, volume); the issue and the pages are not part of the format.
+VENUE_FIX = {
+    "Arch Physiol Biochem. 121 (1): 1-12": ("Archives of Physiology and Biochemistry", "121"),
+    "Biochem Biophys Rep. 10:46–51": ("Biochemistry and Biophysics Reports", "10"),
+    "Biochem Cell Biol. 91(5): 350-356": ("Biochemistry and Cell Biology", "91"),
+    "Biochem Cell Biol. 93(1):47-53": ("Biochemistry and Cell Biology", "93"),
+    "Biochem Cell Biol. 96(4): 433-440": ("Biochemistry and Cell Biology", "96"),
+    "Biomed J. 40 (2): 94–100": ("Biomedical Journal", "40"),
+    "Can J Physiol Pharmacol. 94(9): 1015-1022": ("Canadian Journal of Physiology and Pharmacology", "94"),
+    "Cell Mol Neurobiol. 30(4):599-606": ("Cellular and Molecular Neurobiology", "30"),
+    "Chem Biol Interact. 201(1-3): 39-48": ("Chemico-Biological Interactions", "201"),
+    "Current Trends in Biotechnology and Pharmacy. 15 (3) 233-240": ("Current Trends in Biotechnology and Pharmacy", "15"),
+    "ECS Trans. 107, 799": ("ECS Transactions", "107"),
+    "Fetal Pediatr Pathol. 30(5):338-49": ("Fetal and Pediatric Pathology", "30"),
+    "IJBP. 4(3): 000162": ("International Journal of Biochemistry & Physiology", "4"),
+    "Indian J Biochem Biophys. 46(2):166-71": ("Indian Journal of Biochemistry and Biophysics", "46"),
+    "Int. J. Neurosci. 123(2):80-8": ("International Journal of Neuroscience", "123"),
+    "Int. J.Bioassays. 6.01: 5218-5223": ("International Journal of Bioassays", "6"),
+    "Int.J.Bio.Pharm.Res. 8 (8): 2749-2757": ("International Journal of Biological & Pharmaceutical Research", "8"),
+    "J Biomed Nanotechnol. 10 (4), 622-631(10)": ("Journal of Biomedical Nanotechnology", "10"),
+    "J Biomed Sci. 15(5):623-31": ("Journal of Biomedical Science", "15"),
+    "J Biomed Sci. 17(1): 7": ("Journal of Biomedical Science", "17"),
+    "J Biomed Sci. 18:31": ("Journal of Biomedical Science", "18"),
+    "J Mol Neurosci. 43(3): 350-7": ("Journal of Molecular Neuroscience", "43"),
+    "J Nutr Biochem. 26(10):1041-9": ("The Journal of Nutritional Biochemistry", "26"),
+    "J Virol 94: e01692-19": ("Journal of Virology", "94"),
+    "J. Pediatr Neonatal Biol. 1 (2): 1-5": ("Journal of Pediatrics and Neonatal Biology", "1"),
+    "Materials Today: Proceedings. 43: 6, 3956-3960": ("Materials Today: Proceedings", "43"),
+    "Med Hypotheses. 76(1):138-40": ("Medical Hypotheses", "76"),
+    "Mol Cell Biochem. 343: 1- 11": ("Molecular and Cellular Biochemistry", "343"),
+    "Mol Cell Biochem. 354(1-2):151-60": ("Molecular and Cellular Biochemistry", "354"),
+    "Neurochem Int. 61(3):302-9": ("Neurochemistry International", "61"),
+    "Neurochem Res. 34(9):1535-41": ("Neurochemical Research", "34"),
+    "Neurochem Res. 37(3):629-38": ("Neurochemical Research", "37"),
+    "Neurochem Res. 38(2):389-97": ("Neurochemical Research", "38"),
+    "Neurochem Res. 40(1):216-25": ("Neurochemical Research", "40"),
+    "Neurol Sci. 34(3):287-96": ("Neurological Sciences", "34"),
+    "Neurosci Lett. 483: 23–27": ("Neuroscience Letters", "483"),
+    "Neurosci Lett. 502(3):129-32": ("Neuroscience Letters", "502"),
+    "Neuroscience. 236:253-61": ("Neuroscience", "236"),
+    "Nutr Res. 35(9):823-33": ("Nutrition Research", "35"),
+    "Pharmacol Biochem Behav. 95: 216 – 222": ("Pharmacology Biochemistry and Behavior", "95"),
+    "Respir Physiol Neurobiol. 172 (3):147-153": ("Respiratory Physiology & Neurobiology", "172"),
+    "Respir Physiol Neurobiol. 180(1):8-13": ("Respiratory Physiology & Neurobiology", "180"),
+    "Vistas- A Multidisciplinary Res. J. 1-5": ("Vistas: A Multidisciplinary Research Journal", ""),
+    "JAMB. 1(1): 72-79": ("JAMB", "1"),
+    "Special Issue on Emerging Trends in Science and Technology, Vol. 7 No. 2": ("Special Issue on Emerging Trends in Science and Technology", "7"),
+    "Special Issue on Innovations for Sustainable Futures, Vol. 6 No. 2": ("Special Issue on Innovations for Sustainable Futures", "6"),
+    "Special Issue on Innovations for Sustainable Futures: Bridging Technology and Environmental Conservation":
+        ("Special Issue on Innovations for Sustainable Futures: Bridging Technology and Environmental Conservation", ""),
+    # conferences written in short
+    "IEEE ISIT, Istanbul": ("IEEE International Symposium on Information Theory (ISIT), Istanbul", ""),
+    "SPCOM, Bangalore": ("International Conference on Signal Processing and Communications (SPCOM), Bangalore", ""),
+    "Allerton Conference, Illinois": ("Annual Allerton Conference on Communication, Control, and Computing, Illinois", ""),
+    "Coding Theory and Applications, Springer LNCS": ("Coding Theory and Applications (ICMCTA 2017), Lecture Notes in Computer Science", "10495"),
+    "IJPCL": ("Indian Journal of Postcolonial Literatures", ""),
+    "Lecture Notes in Networks and Systems": ("Proceedings of the 15th International Conference on Soft Computing and Pattern Recognition (SoCPaR 2023), "
+                                              "Lecture Notes in Networks and Systems, Springer", ""),
+    "preprint, arXiv": ("arXiv (preprint)", ""),
+    "preprint, SSRN Electronic Journal": ("SSRN (preprint)", ""),
+    "National Seminar on Green Perceptions (St. Paul's College, Kalamassery & CUSAT)": ("National Seminar on Green Perceptions, St. Paul's College, Kalamassery and CUSAT", ""),
+    # one book or journal, written two ways: one name, with its publisher
+    "Paschimaghattam: Jeevanam, Athijeevanam": ("Pashchimaghattam: Jeevanam, Athijeevanam, Jeevan Books", ""),
+    "Conservation, Development and Displacement": ("Conservation, Development and Displacement, Scholars' Press", ""),
+    "Land Rights, Conservation and People": ("Land Rights, Conservation and People, Notion Press", ""),
+    "Ecology Environment and Conservation": ("Ecology, Environment and Conservation", ""),
+    "International Journal of Multicultural Literature": ("International Journal on Multicultural Literature", ""),
+    "Applications of Biopolymers in Science, Biotechnology and Engineering": ("Applications of Biopolymers in Science, Biotechnology, and Engineering, Wiley", ""),
+    "chapter in The Art of Life: Essential Skills for a Meaningful Journey": ("The Art of Life: Essential Skills for a Meaningful Journey, Jeevan Books", ""),
+    "Thudi (Kannur University research journal)": ("Thudi", ""),
+    "Ikkeesveen Sadi ke Vividh Sahitya Vimarsh (Geena Prakashan), book chapter": ("Ikkeesveen Sadi ke Vividh Sahitya Vimarsh, Geena Prakashan", ""),
+    "Book, Book Publisher International (ISBN 978-81-19761-35-9)": ("Book Publisher International", ""),
+    "Book (ISBN 9789388951371)": ("", ""),
+    "Book (ISBN 9789388951999)": ("", ""),
+    "book chapter": ("", ""),
+    "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (ISBN 978-1-105-89284-4)":
+        ("edited by Krishnakumar M. V., Xavier Kurian P. and Bany Joy", ""),
+    "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (edited book)":
+        ("Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth", ""),
+    "The Fragile Web: Climate Change, Biodiversity, Ecosystem Health and Sustainability (ISBN 978-1-105-48642-5)":
+        ("edited by Brilliant R. and Vincy M. V.", ""),
+    "Man, Nature and Sustainability (Scholars' Press), pp. 174–183": ("Man, Nature and Sustainability, Scholars' Press", ""),
+}
+
+# Chapters listed as "Springer eBooks" or by the book series: the book, from the chapter's DOI (checked with Crossref).
+BOOK_BY_DOI = {
+    "10.1007/978-3-031-81896-7": "Plant Nanotechnology: Fundamentals and Methodologies, Springer",
+    "10.1007/978-3-031-84643-4": "Nanomaterial Green Synthesis, Springer",
+    "10.1007/978-3-031-90506-3": "Nanotechnology Applications in Modern Agriculture, Springer",
+    "10.1007/978-3-031-90766-1": "Green Nanotechnology Applications for Ecosystem Sustainability, Springer",
+    "10.1007/978-3-031-56011-8": "Plant Quarantine Challenges under Climate Change Anxiety, Springer",
+    "10.1007/978-981-97-4300-1": "Handbook of Advanced Biomass Materials for Environmental Remediation, Springer",
+    "10.1007/978-981-96-9501-0": "Green Chemistry Methods for Producing Biopolymeric Nanomaterials, Springer",
+    "10.1007/978-981-95-4216-1": "Nanotechtonics, Springer",
+    "10.1007/978-3-031-35828-9": "Artificial Intelligence and Transforming Digital Marketing, Springer",
+    "10.1007/978-981-99-5245-8": "Sustainable Utilization and Conservation of Plant Genetic Diversity, Springer",
+    "10.1007/978-981-99-6727-8": "Handbook of Biomass, Springer",
+    "10.1007/978-981-19-0710-4": "Handbook of Biopolymers, Springer",
+    "10.1016/b978-0-443-36619-2": "Microbial Exopolysaccharides, Elsevier",
+    "10.1016/b978-0-443-26733-8": "Processing of Nanocellulose and Nanocellulose-Based Composites, Elsevier",
+    "10.1016/b978-0-323-99452-1": "Handbook of Thermosetting Foams, Aerogels, and Hydrogels, Elsevier",
+    "10.1016/b978-0-323-99856-7": "Handbook of Natural Polymers, Volume 2, Elsevier",
+    "10.1016/b978-0-443-40559-4": "Diabetes and Alzheimer's Disease, Elsevier",
+    "10.1016/b978-0-443-34178-6": "Harnessing Quorum Quenching for Disease Management, Elsevier",
+    "10.1016/b978-0-443-13332-9": "Nanofertilizer Delivery, Effects and Application Methods, Elsevier",
+    "10.1002/9781119783473": "Applications of Biopolymers in Science, Biotechnology, and Engineering, Wiley",
+    "10.1002/9781394234318": "Novel Anti-Corrosion and Anti-Fouling Coatings and Thin Films, Wiley",
+}
+_SERIES = re.compile(r"^(chapter in )?(Springer|Elsevier|Wiley) eBooks$|^chapter in (Materials Horizons|Smart Nanomaterials Technology|Engineering Materials|"
+                     r"Studies in Systems, Decision and Control|Sustainable Development and Biodiversity) \(Springer\)$")
+
+# Authors written as notes rather than as a list
+AUTHOR_FIX = {
+    "Anju T. R. (editor); chapters by Cintil Jose Chirayil, Alex Joseph, Cincy George, Anu Mary Joseph and others":
+        "Jameel M. Al-Khayri, Anju T. R., Shri Mohan Jain (eds.)",
+    "S. B. Bernadsha et al., N. J. Simi": "S. B. Bernadsha et al. (including N. J. Simi)",
+    "Anju T. R., Peeysh KT, Paulose CS": "Anju T. R., Peeyush KT, Paulose CS",
+    "Dr. Sr. Noel Rose (editor)": "Noel Rose (ed.)",
+    "Sabu Thomas, Mahesh Hosur, Daniel Pasquini, Cintil Jose Chirayil": "Sabu Thomas, Mahesh Hosur, Daniel Pasquini, Cintil Jose Chirayil (eds.)",
+    "Sabu Thomas, A. R. Ajitha, Cintil Jose Chirayil, Bejoy Thomas": "Sabu Thomas, A. R. Ajitha, Cintil Jose Chirayil, Bejoy Thomas (eds.)",
+    "Celine Mylx LI, Guangzhe Frank Yuan, Edward K. S. Wang, Vedat Şar, Stanley Kam Ki Lam, Marc Eric S. Reyes et al.":
+        "Celine Mylx Li, Guangzhe Frank Yuan, Edward K. S. Wang, Vedat Şar, Stanley Kam Ki Lam, Marc Eric S. Reyes et al.",
+    "Celine Mylx LI, Guangzhe Frank Yuan, Stanley Kam Ki Lam, Marc Eric S. Reyes, Edo Sebastian Jaya, Firdaus Mukhtar et al.":
+        "Celine Mylx Li, Guangzhe Frank Yuan, Stanley Kam Ki Lam, Marc Eric S. Reyes, Edo Sebastian Jaya, Firdaus Mukhtar et al.",
+    "Hong Wang Fung, Stanley Kam Ki Lam, Celine Mylx LI, Cherry Tin Yan Cheung, Marc Eric S. Reyes, Edo Sebastian Jaya et al.":
+        "Hong Wang Fung, Stanley Kam Ki Lam, Celine Mylx Li, Cherry Tin Yan Cheung, Marc Eric S. Reyes, Edo Sebastian Jaya et al.",
+}
+
+TITLE_FIX = {
+    "Articles in Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (edited by Dr. Krishnakumar M. V., Mr. Xavier Kurian P. and Dr. Bany Joy)":
+        "Articles in Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth",
+    "Article in The Fragile Web: Climate Change, Biodiversity, Ecosystem Health and Sustainability (edited by Brilliant R. and Vincy M. V.)":
+        "Article in The Fragile Web: Climate Change, Biodiversity, Ecosystem Health and Sustainability",
+}
+
+
+# The same work, listed with fewer details in one profile than in another: the full entry.
+SAME_AS = {
+    "Innovative Strategies for Sustainable Agriculture: The Role of Integrated Farming System":
+        {"authors": "Alison Shaji Jacob, Souji S., Jisha Jacob", "title": "Innovative strategies for sustainable agriculture: the role of integrated farming system",
+         "venue": "African Journal of Biomedical Research", "volume": "27", "year": "2024"},
+}
+# Listed twice in a profile: once in full and once again as below. These are left out.
+DROP_TITLES = {
+    "Eco-anxiety without borders",                                      # in full: Eco-Anxiety Without Borders: A Cross-National Study ... (2025)
+    "Synthetic biopolymers: properties, fabrication and applications",   # in full: Synthetic Biopolymers (Wiley, 2024)
+}
+
+
+def tidy_authors(a):
+    a = _s(a)
+    a = AUTHOR_FIX.get(a, a)
+    a = re.sub(r"\s+and co-authors$", " et al.", a)
+    a = re.sub(r"\s*\(co-author\)$", " et al.", a)
+    a = re.sub(r"\s*\((?:editor|ed\.)\)$", " (ed.)", a)
+    a = re.sub(r"\s*\((?:editors|eds\.)\)$", " (eds.)", a)
+    a = re.sub(r"\b([A-Z])\.(?=[A-Z])", r"\1. ", a)          # C.M. Sreejit -> C. M. Sreejit
+
+    def name(n):
+        words = n.split(" ")
+        if len(words) < 2:
+            return n
+        out = []
+        for w in words:
+            if re.fullmatch(r"[A-Z]", w):                         # Naijil G -> Naijil G.
+                w += "."
+            elif re.fullmatch(r"[A-Z]{2,3}", w):                  # Paulose CS -> Paulose C. S.
+                w = " ".join(c + "." for c in w)
+            out.append(w)
+        return " ".join(out)
+    return ", ".join(name(n) for n in a.split(", "))
+
+
+def tidy_title(t):
+    t = _s(t)
+    t = TITLE_FIX.get(t, t)
+    t = re.sub(r"\s*\((?:book|edited book|co-editor)\)$", "", t)
+    return re.sub(r"\s{2,}", " ", t)
+
+
+def _book_from_doi(doi):
+    d = _s(doi).lower()
+    for prefix, book in BOOK_BY_DOI.items():
+        if d.startswith(prefix.lower()):
+            return book
+    return None
+
+
+def tidy_venue(v, doi=None):
+    """(venue, volume, doi found in the venue)"""
+    v = _s(v)
+    found = None
+    m = re.search(r"\s*\(doi:\s*([^)\s]+)\)", v)
+    if m:
+        found, v = m.group(1), (v[:m.start()] + v[m.end():]).strip()
+    if v in VENUE_FIX:
+        name, vol = VENUE_FIX[v]
+        return name, vol, found
+    if _SERIES.match(v):
+        book = _book_from_doi(doi or found)
+        if book:
+            return book, "", found
+    v = re.sub(r"\s*\(ISBN[^)]*\)", "", v)
+    v = re.sub(r"\s*\(UGC-CARE\)$", "", v)
+    m = re.match(r"^chapter in (.+?) \(([^()]+)\)$", v)                 # chapter in Handbook of Biomass (Springer)
+    if m:
+        return f"{m.group(1)}, {m.group(2)}", "", found
+    v = re.sub(r"^chapter in ", "", v)
+    m = re.match(r"^(.+?) \((Scholars' Press|Selvi Publications|Soba Publications|Authors Press|Edinburgh University Press|"
+                 r"Cambridge Scholars Publishing)\)$", v)                 # Book (Publisher) -> Book, Publisher
+    if m:
+        return f"{m.group(1)}, {m.group(2)}", "", found
+    m = re.match(r"^(.*[A-Za-z)]),\s*(\d{1,4})(?:\s*\([^)]*\))?(?:\s*[:,]\s*[A-Za-z]?[\d–-]+)?$", v)   # Journal, 10(4): 1–9
+    if m:
+        return m.group(1), m.group(2), found
+    return v, "", found
+
+
+def normalize_pub(x, doi=None):
+    """A publication as {authors, title, venue, volume, year} (with doi when there is one); None for one listed twice."""
+    if isinstance(x, dict):
+        a, t, v, y = x.get("authors"), x.get("title"), x.get("venue"), x.get("year")
+        vol, doi = _s(x.get("volume")), _s(x.get("doi")) or doi
+    else:
+        a, t, v, y, vol = (list(x) + ["", "", "", "", ""])[:5]
+        vol = _s(vol)
+    if _s(t) in DROP_TITLES:
+        return None
+    if _s(t) in SAME_AS:
+        out = dict(SAME_AS[_s(t)])
+        if doi:
+            out["doi"] = _s(doi)
+        return out
+    venue, vol2, found = tidy_venue(v, doi)
+    out = {"authors": tidy_authors(a), "title": tidy_title(t), "venue": venue, "volume": vol or vol2, "year": _s(y)}
+    if doi or found:
+        out["doi"] = _s(doi or found)
+    return out
+
+
+# ----------------------------------------------------------------------------- talks and other activities
+def _t(event, kind, year="", title=""):
+    return {"event": event, "title": title, "type": kind, "year": year}
+
+
+RAMANUJAN = "Ramanujan College, University of Delhi"
+ARM = "Refresher Course in Advanced Research Methodology, " + RAMANUJAN
+
+# Lines written before this format: each becomes talks (the event first) and lines of other activities.
+# A line not listed here is kept as it is, as an activity.
+OTHER_TO_TALKS = {
+    "Faculty induction programme (2021) and refresher course in advanced research methodology, Ramanujan College, University of Delhi (2022)":
+        [_t("Faculty Induction Programme, " + RAMANUJAN, "attended", "2021"), _t(ARM, "attended", "2022")],
+    "Took part in preparing the FYUGP syllabus of Mahatma Gandhi University": ["Took part in preparing the FYUGP syllabus of Mahatma Gandhi University."],
+    "11 extension activities (2019–2023)": ["11 extension activities, 2019–2023."],
+    "6 conference presentations": ["Six conference presentations."],
+    "2 book chapters": ["Two book chapters."],
+    "Resource person, workshops on quantitative data analysis, Mount Carmel College (2025, 2026)":
+        [_t("Workshop on Quantitative Data Analysis, Mount Carmel College", "resource", "2025"),
+         _t("Workshop on Quantitative Data Analysis, Mount Carmel College", "resource", "2026")],
+    "Twelve years of teaching experience": ["12 years of teaching experience."],
+    "Resource person, Floresco Lecture Series, Mar Thoma College, Malappuram": [_t("Floresco Lecture Series, Mar Thoma College, Malappuram", "resource")],
+    "Resource person, national seminar on biodiversity and the importance of kavu (sacred groves), organised with the Kerala Forest Department and the National and State Medicinal Plant Boards":
+        [_t("National Seminar on Biodiversity and the Importance of Kavu (Sacred Groves), with the Kerala Forest Department and the National and State Medicinal Plant Boards", "resource")],
+    "Research paper writing, Research Foundation of India, 2025": [_t("Research Paper Writing, Research Foundation of India", "attended", "2025")],
+    "FDPs on statistical applications and data analytics, SRM Institute of Science and Technology, 2024": [],   # the same programme is listed in full
+    "Coordinator, KSCSTE-supported World Ozone Day seminar (2019)": [_t("World Ozone Day Seminar, supported by KSCSTE", "organised", "2019")],
+    "4 conference presentations": ["Four conference presentations."],
+    "3 book chapters": ["Three book chapters."],
+    "Resource person and jury member, International Conference on Medical Biotechnology (ICoMB 2026), Amity University, Noida (January 2026)":
+        [_t("International Conference on Medical Biotechnology (ICoMB 2026), Amity University, Noida", "Resource person and jury member", "2026")],
+    "Invited speaker, national seminar on materials for a sustainable future, Al Ameen College, Aluva (February 2026)":
+        [_t("National Seminar on Materials for a Sustainable Future, Al Ameen College, Aluva", "invited", "2026")],
+    "Session chair, international conference on biotechnological applications in Ayurveda and biomedical sciences, Mahayogi Gorakhnath University, Gorakhpur (2025)":
+        [_t("International Conference on Biotechnological Applications in Ayurveda and Biomedical Sciences, Mahayogi Gorakhnath University, Gorakhpur", "chair", "2025")],
+    "Invited lecture, 'Neuro-narratives of epilepsy', Institute of Science, Nirma University, Ahmedabad (May 2024)":
+        [_t("Institute of Science, Nirma University, Ahmedabad", "invited", "2024", "Neuro-narratives of epilepsy")],
+    "Invited talk, 'Ethical framework of synthetic biology', Mar Augusthinose College, Ramapuram (July 2024)":
+        [_t("Mar Augusthinose College, Ramapuram", "invited", "2024", "Ethical framework of synthetic biology")],
+    "Session chair, national conference on healthcare biotechnology, Regional Cancer Centre, Thiruvananthapuram (2023)":
+        [_t("National Conference on Healthcare Biotechnology, Regional Cancer Centre, Thiruvananthapuram", "chair", "2023")],
+    "35 book chapters (Springer, Elsevier, Wiley and others) and 6 papers in conference proceedings":
+        ["35 book chapters (Springer, Elsevier, Wiley and others) and six papers in conference proceedings."],
+    "Designed the certificate course in plant tissue culture for the DASP of Mahatma Gandhi University, and the e-content of the MGU second-semester MDC in Biotechnology (KSHEC repository)":
+        ["Designed the certificate course in plant tissue culture for the DASP of Mahatma Gandhi University, and the e-content of the MGU second-semester MDC in Biotechnology (KSHEC repository)."],
+    "Research collaborations with Nirma University, NIT Raipur, King Faisal University (Saudi Arabia) and the Institute of Advanced Virology, Kerala":
+        ["Research collaborations with Nirma University, NIT Raipur, King Faisal University (Saudi Arabia) and the Institute of Advanced Virology, Kerala."],
+    "Workshop on the operation and maintenance of analytical instruments, Western Regional Instrumentation Centre, Mumbai, and Newman College (2025)":
+        [_t("Workshop on the Operation and Maintenance of Analytical Instruments, Western Regional Instrumentation Centre, Mumbai, and Newman College", "attended", "2025")],
+    "Refresher courses: Kannur University (2024), Ramanujan College, University of Delhi (2022), SGTB Khalsa College (ARPIT, 2020–21) and Radhadevi Goenka College for Women (2021); induction programme, Ramanujan College (2020)":
+        [_t("Refresher Course, Kannur University", "attended", "2024"), _t("Refresher Course, " + RAMANUJAN, "attended", "2022"),
+         _t("Refresher Course (ARPIT), SGTB Khalsa College", "attended", "2020–21"), _t("Refresher Course, Radhadevi Goenka College for Women", "attended", "2021"),
+         _t("Faculty Induction Programme, " + RAMANUJAN, "attended", "2020")],
+    "Seven book chapters (Springer, Elsevier, Central West Publishing) and seven conference presentations":
+        ["Seven book chapters (Springer, Elsevier, Central West Publishing) and seven conference presentations."],
+    "UGC orientation programme, UGC-HRDC, MANUU, Hyderabad (2018); refresher course, University of Kerala (2020); refresher course in advanced research methodology, Ramanujan College, University of Delhi (2022)":
+        [_t("UGC Orientation Programme, UGC-HRDC, MANUU, Hyderabad", "attended", "2018"), _t("Refresher Course, University of Kerala", "attended", "2020"), _t(ARM, "attended", "2022")],
+    "Five edited books and about 20 book chapters (Elsevier, Springer, Wiley, CRC Press, RSC and Apple Academic Press)":
+        ["Five edited books and about 20 book chapters (Elsevier, Springer, Wiley, CRC Press, RSC and Apple Academic Press)."],
+    "Research consultancy: one": ["One research consultancy."],
+    "Panellist at the national conference of St. Teresa's College, Ernakulam (December 2025).": [_t("National Conference, St. Teresa's College, Ernakulam", "panel", "2025")],
+    "refresher courses at NEHU (2023) and CUH (2018)": [_t("Refresher Course, NEHU", "attended", "2023"), _t("Refresher Course, CUH", "attended", "2018")],
+    "About 18 plenary and invited talks": ["About 18 plenary and invited talks."],
+    "8 sessions chaired": ["Eight sessions chaired."],
+    "about 14 seminars and workshops organised": ["About 14 seminars and workshops organised."],
+    "4 theatre productions directed, adapted or written": ["Four theatre productions directed, adapted or written."],
+    "28 paper presentations": ["28 paper presentations."],
+    "35 seminars and lectures organised": ["35 seminars and lectures organised."],
+    "7 refresher, orientation and faculty development courses": ["Seven refresher, orientation and faculty development courses."],
+    "Eight years of teaching and four years of research experience": ["Eight years of teaching and four years of research experience."],
+    "Four journal papers, one book, five book chapters and four conference papers listed in her profile; one patent":
+        ["Four journal papers, one book, five book chapters, four conference papers and one patent."],
+    "Designed two new courses": ["Designed two new courses."],
+    "Resource person, workshop on research methodology and recent trends in literature, Akal University, Punjab (February 2023)":
+        [_t("Workshop on Research Methodology and Recent Trends in Literature, Akal University, Punjab", "resource", "2023")],
+    "Resource person, workshop on research methodology, JPM Arts and Science College, Labbakkada (November 2023)":
+        [_t("Workshop on Research Methodology, JPM Arts and Science College, Labbakkada", "resource", "2023")],
+    "Faculty induction programme (2022) and refresher course in advanced research methodology, Ramanujan College, University of Delhi; international FDP, Kristu Jayanti College, Bengaluru (2022)":
+        [_t("Faculty Induction Programme, " + RAMANUJAN, "attended", "2022"), _t(ARM, "attended"),
+         _t("International Faculty Development Programme, Kristu Jayanti College, Bengaluru", "attended", "2022")],
+    "6 conference presentations (2 international, 4 national), 2015–2017": ["Six conference presentations (two international, four national), 2015–2017."],
+    "UGC orientation programme, HRDC, Kannur University (2020); refresher courses at the University of Calicut (2020), Ramanujan College, University of Delhi (2021, 2022) and Sardar Patel University (2023)":
+        [_t("UGC Orientation Programme, HRDC, Kannur University", "attended", "2020"), _t("Refresher Course, University of Calicut", "attended", "2020"),
+         _t("Refresher Course, " + RAMANUJAN, "attended", "2021"), _t("Refresher Course, " + RAMANUJAN, "attended", "2022"),
+         _t("Refresher Course, Sardar Patel University", "attended", "2023")],
+    "NEP 2020 orientation programme, UGC Malaviya Mission Teacher Training Centre, University of Calicut (December 2025); national workshop on the operation and maintenance of analytical instruments (2025)":
+        [_t("NEP 2020 Orientation Programme, UGC Malaviya Mission Teacher Training Centre, University of Calicut", "attended", "2025"),
+         _t("National Workshop on the Operation and Maintenance of Analytical Instruments", "attended", "2025")],
+    "Papers and posters at eight conferences, including the 103rd Indian Science Congress (2016) and the Kerala Science Congress":
+        ["Papers and posters at eight conferences, including the 103rd Indian Science Congress (2016) and the Kerala Science Congress."],
+    "Seven years of research experience; four and a half years of teaching":
+        ["Seven years of research experience and four and a half years of teaching experience."],
+    "Talk on fuzzy sets (2024) and on career opportunities in mathematics (2022), Nirmala College, Muvattupuzha; webinar on recent advances in graph theory, Mount Carmel College, Karukadom (2021)":
+        [_t("Nirmala College, Muvattupuzha", "invited", "2024", "Fuzzy sets"), _t("Nirmala College, Muvattupuzha", "invited", "2022", "Career opportunities in mathematics"),
+         _t("Webinar on Recent Advances in Graph Theory, Mount Carmel College, Karukadom", "invited", "2021")],
+    "UGC orientation programme, HRDC, Osmania University (2019); refresher course in mathematics, HRDC, University of Kerala (2020); refresher course in advanced research methodology, Ramanujan College, University of Delhi (2022)":
+        [_t("UGC Orientation Programme, HRDC, Osmania University", "attended", "2019"), _t("Refresher Course in Mathematics, HRDC, University of Kerala", "attended", "2020"),
+         _t(ARM, "attended", "2022")],
+    "UGC orientation programme, Jawaharlal Nehru University (2015); refresher courses, University of Kerala (2010) and Guru Nanak Dev University (2018)":
+        [_t("UGC Orientation Programme, Jawaharlal Nehru University", "attended", "2015"), _t("Refresher Course, University of Kerala", "attended", "2010"),
+         _t("Refresher Course, Guru Nanak Dev University", "attended", "2018")],
+    "More than 100 talks on All India Radio; external expert for All India Radio auditions (2017)":
+        ["More than 100 talks on All India Radio; external expert for All India Radio auditions (2017)."],
+    "Directed documentaries and short films, among them a documentary on Mudiyettu, the short film 'U Turn' and 'Arivu' for the Department of Women and Child Development, Idukki":
+        ["Directed documentaries and short films, among them a documentary on Mudiyettu, the short film 'U Turn' and 'Arivu' for the Department of Women and Child Development, Idukki."],
+    "Founded Sahridaya Kootam and Ezhuthukootam, literary groups that train students to speak and write on current issues":
+        ["Founded Sahridaya Kootam and Ezhuthukootam, literary groups that train students to speak and write on current issues."],
+    "Twenty journal articles and nine book chapters in Malayalam": ["20 journal articles and nine book chapters in Malayalam."],
+    "UGC faculty induction programme, HRDC, University of Calicut (2023); refresher course in advanced research methodology, Ramanujan College, University of Delhi (2022)":
+        [_t("UGC Faculty Induction Programme, HRDC, University of Calicut", "attended", "2023"), _t(ARM, "attended", "2022")],
+    "Twelve book chapters, among them in Folklore Puthuvaayanakal (Femingo Books), Gurumozhikal and Being Newman Being Human (Jeevan Books)":
+        ["12 book chapters, among them in Folklore Puthuvayanakal (Femingo Books), Gurumozhikal and Being Newman Being Human (Jeevan Books)."],
+    "Courses taught: Nuclear Physics": ["Courses taught: Nuclear Physics, Optics, Mathematical Methods and Digital Electronics."],
+    "Optics": [], "Mathematical Methods": [], "Digital Electronics": [],
+    "Collaborations with the National Center for Atmospheric Research (USA) and the Space Physics Laboratory, VSSC, ISRO":
+        ["Collaborations with the National Center for Atmospheric Research (USA) and the Space Physics Laboratory, VSSC, ISRO."],
+    "6 online courses completed, including Transgender Medicine for General Medical Providers and Masterpieces of World Literature (HarvardX)":
+        ["Six online courses completed, including Transgender Medicine for General Medical Providers and Masterpieces of World Literature (HarvardX)."],
+    "Invited lectures in Kerala (2020–2023) on mathematics, coding theory and batch codes": ["Invited lectures in Kerala on mathematics, coding theory and batch codes, 2020–2023."],
+    "Refresher and faculty development courses, Ramanujan College, University of Delhi (2021–2022)":
+        [_t("Refresher Course and Faculty Development Programmes, " + RAMANUJAN, "attended", "2021–2022")],
+    "Talks at the University of Tartu, the Estonian Winter School and Estonian-Latvian Theory Days (2016–2019)":
+        ["Talks at the University of Tartu, the Estonian Winter School and the Estonian-Latvian Theory Days, 2016–2019."],
+    "Conference presentations at ISIT (2013), SPCOM (2012, 2014) and NUS/IISc (2014–2015)":
+        [_t("IEEE International Symposium on Information Theory (ISIT), Istanbul", "paper", "2013"),
+         _t("International Conference on Signal Processing and Communications (SPCOM), Bangalore", "paper", "2012"),
+         _t("International Conference on Signal Processing and Communications (SPCOM), Bangalore", "paper", "2014"),
+         "Presentations at NUS/IISc, 2014–2015."],
+    "Seven papers presented at international conferences (2022)": ["Seven papers presented at international conferences, 2022."],
+    "FDPs on statistical applications and data analytics (SRM Institute of Science and Technology, 2024) and research paper writing (Research Foundation of India, 2025)":
+        [_t("Faculty Development Programme on Statistical Applications and Data Analytics for Modern Research, SRM Institute of Science and Technology, Chennai", "attended", "2024"),
+         _t("Research Paper Writing, Research Foundation of India", "attended", "2025")],
+    "Invited talk, 'Mathematics: pathways to possibilities', Nirmala College, Muvattupuzha (June 2025)":
+        [_t("Nirmala College, Muvattupuzha", "invited", "2025", "Mathematics: pathways to possibilities")],
+    "NEP 2020 orientation and sensitisation programme, UGC-MMTTC, University of Calicut (2025)":
+        [_t("NEP 2020 Orientation and Sensitisation Programme, UGC-MMTTC, University of Calicut", "attended", "2025")],
+    "PhD research scholar in Mathematics under Dr. Fr. Eldho K. Thomas": ["PhD research scholar in Mathematics under Dr. Fr. Eldho K. Thomas."],
+    "Submitted his PhD thesis at YMCA College of Physical Education, Tamil Nadu Physical Education and Sports University, Chennai (June 2026)":
+        ["Submitted his PhD thesis at YMCA College of Physical Education, Tamil Nadu Physical Education and Sports University, Chennai (June 2026)."],
+    "3 edited books": ["Three edited books."],
+    "1 completed research project": ["One completed research project."],
+    "Paper presented at the international conference, Newman College (1–2 December 2022)": [_t("International Conference, Newman College", "paper", "2022")],
+    "Oral paper, 35th Kerala Science Congress (2023)": [_t("35th Kerala Science Congress", "paper", "2023")],
+    "Paper, International Conference on Material Science, Bharata Mata College (2023)": [_t("International Conference on Material Science, Bharata Mata College", "paper", "2023")],
+    "Oral paper, STAM 20, MA College, Kothamangalam (2020)": [_t("STAM 20, MA College, Kothamangalam", "paper", "2020")],
+    "Resource person, KSCSTE environment teachers' training (2019)": [_t("KSCSTE Environment Teachers' Training", "resource", "2019")],
+    "1 book chapter and 4 popular articles": ["One book chapter and four popular articles."],
+    "Collaborations with Tamil Nadu Agricultural University, Coimbatore, and Bharata Mata College, Thrikkakara":
+        ["Collaborations with Tamil Nadu Agricultural University, Coimbatore, and Bharata Mata College, Thrikkakara."],
+    "8 paper presentations (6 national, 2 international), 2011–2019": ["Eight paper presentations (six national, two international), 2011–2019."],
+    "8 conference papers": ["Eight conference papers."],
+    "21 conferences and workshops attended": ["21 conferences and workshops attended."],
+    "Eleven years of teaching experience": ["11 years of teaching experience."],
+    "3 faculty development and refresher courses (UGC-HRDC Mysore 2017, UGC-HRDC Kerala 2019, research methodology FDP 2021)":
+        ["Three faculty development and refresher courses: UGC-HRDC, Mysore (2017), UGC-HRDC, Kerala (2019) and a research methodology FDP (2021)."],
+    "Papers at sixteen international and national seminars, among them the Animal Taxonomy Summit of the Zoological Survey of India (2024) and AIST 2025 at Newman College":
+        ["Papers at 16 international and national seminars, among them the Animal Taxonomy Summit of the Zoological Survey of India (2024) and AIST 2025 at Newman College."],
+    "3 paper presentations": ["Three paper presentations."],
+    "9 faculty development, orientation and refresher programmes": ["Nine faculty development, orientation and refresher programmes."],
+    "6 MOOCs": ["Six MOOCs."],
+    "8 programmes organised": ["Eight programmes organised."],
+    "Talk on organic reaction mechanisms at the association inauguration, St. Joseph's College, Moolamattom (December 2024)":
+        [_t("Association Inauguration, St. Joseph's College, Moolamattom", "invited", "2024", "Organic reaction mechanisms")],
+    "Merit Day lecture, 'Celebrating excellence: the power of perseverance and purpose', St. Sebastian's High School, Thodupuzha (January 2024)":
+        [_t("Merit Day, St. Sebastian's High School, Thodupuzha", "invited", "2024", "Celebrating excellence: the power of perseverance and purpose")],
+    "Skill development programme for non-teaching staff, Nirmala College of Pharmacy, Muvattupuzha (2017)":
+        [_t("Skill Development Programme for Non-Teaching Staff, Nirmala College of Pharmacy, Muvattupuzha", "resource", "2017")],
+    "UGC orientation course (University of Kerala, 2001) and refresher courses (University of Kerala, 2002 and 2006; University of Calicut, 2005)":
+        [_t("UGC Orientation Course, University of Kerala", "attended", "2001"), _t("Refresher Course, University of Kerala", "attended", "2002"),
+         _t("Refresher Course, University of Calicut", "attended", "2005"), _t("Refresher Course, University of Kerala", "attended", "2006")],
+    "5 conference presentations (2 national, 3 international)": ["Five conference presentations (two national, three international)."],
+}
+
+# Talks saved in the admin panel before this format, by type and "title, event" as they were shown: the event first,
+# and the talk's title only when one was given.
+OLD_TALKS = {
+    ("attended", "Data Analysis with R Studio, Training Workshop, Commacad Data Analysis Training Platform"):
+        _t("Training Workshop on Data Analysis with R Studio, Commacad Data Analysis Training Platform", "attended"),
+    ("attended", "AI-Powered Research, International Faculty Development Programme, IIRA, Mumbai"):
+        _t("International Faculty Development Programme on AI-Powered Research, IIRA, Mumbai", "attended"),
+    ("attended", "Ethical Use of Artificial Intelligence in Academic Research, International Online Workshop, Global Research and Training Centre and A V College of Arts and Science"):
+        _t("International Online Workshop on Ethical Use of Artificial Intelligence in Academic Research, Global Research and Training Centre and A V College of Arts and Science", "attended"),
+    ("attended", "Data Analysis Using JAMOVI, National-Level Faculty Development Programme, IIRA, Thane, Mumbai"):
+        _t("National-Level Faculty Development Programme on Data Analysis Using JAMOVI, IIRA, Thane, Mumbai", "attended"),
+    ("training", "NEP 2020 Orientation and Sensitization ProgrammeNEP 2020 Orientation and Sensitization Programme, MMTTC, University of Calicut"):
+        _t("NEP 2020 Orientation and Sensitization Programme, MMTTC, University of Calicut", "attended"),
+    ("attended", "Statistical Applications and Data Analytics for Modern Research, Faculty Development Programme, SRM Institute of Science and Technology, Chennai"):
+        _t("Faculty Development Programme on Statistical Applications and Data Analytics for Modern Research, SRM Institute of Science and Technology, Chennai", "attended"),
+    ("attended", "Basic Statistical Analysis and Its Interpretation Using SPSS, International Workshop, Global Institute of Statistical Solutions"):
+        _t("International Workshop on Basic Statistical Analysis and Its Interpretation Using SPSS, Global Institute of Statistical Solutions", "attended"),
+    ("paper", "Panel Data Modeling of COVID-19 Cases and Deaths, Sixth International Conference on Recent Trends in Statistical Theory and Applications, University of Kerala, Thiruvananthapuram"):
+        _t("Sixth International Conference on Recent Trends in Statistical Theory and Applications, University of Kerala, Thiruvananthapuram", "paper", "",
+           "Panel Data Modeling of COVID-19 Cases and Deaths"),
+    ("paper", "Estimating Trends in COVID-19 Monthly Infected Cases and Deaths Based on Panel Data Modeling, nternational Conference on Recent Trends in Stochastic Modeling and Its Applications, Manonmaniam Sundaranar University"):
+        _t("International Conference on Recent Trends in Stochastic Modeling and Its Applications, Manonmaniam Sundaranar University", "paper", "",
+           "Estimating Trends in COVID-19 Monthly Infected Cases and Deaths Based on Panel Data Modeling"),
+}
+
+
+def normalize_talk(t):
+    """A talk as {event, title, type, year}."""
+    t = t if isinstance(t, dict) else {}
+    year = _s(t.get("year") or t.get("date"))
+    key = (_s(t.get("type")), ", ".join(x for x in (_s(t.get("title")), _s(t.get("event"))) if x))
+    if key in OLD_TALKS:
+        out = dict(OLD_TALKS[key])
+        out["year"] = year
+        return out
+    kind = _s(t.get("type"))
+    if kind == "training":
+        kind = "attended"
+    if kind == "other":
+        kind = ""
+    return {"event": _s(t.get("event")), "title": _s(t.get("title")), "type": kind, "year": year}
+
+
+def tidy_line(s):
+    """An activity line: a capital letter first and a full stop at the end."""
+    s = re.sub(r"\s{2,}", " ", _s(s))
+    if not s:
+        return s
+    s = s[0].upper() + s[1:]
+    return s if s.endswith((".", "?", "!")) else s + "."
+
+
+def split_other(lines):
+    """Lines of 'other activities' written before this format -> (talks, lines that stay as activities)."""
+    talks, other = [], []
+    for line in lines or []:
+        s = _s(line)
+        if s in OTHER_TO_TALKS:
+            for x in OTHER_TO_TALKS[s]:
+                (talks if isinstance(x, dict) else other).append(x)
+        elif s:
+            other.append(tidy_line(s))
+    return talks, other

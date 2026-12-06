@@ -58,7 +58,7 @@
 .pf-frame:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pf-img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
 .pf-hair{position:absolute;left:0;right:0;top:12%;border-top:2px dashed #fff;box-shadow:0 1px 0 rgba(0,0,0,.35);pointer-events:none}
-.pf-hair span{position:absolute;right:6px;top:2px;font:600 .72rem var(--sans);color:#fff;background:rgba(18,26,74,.65);padding:1px 6px;border-radius:6px}
+.pf-hair span{position:absolute;right:6px;top:-21px;font:600 .72rem var(--sans);color:#fff;background:rgba(18,26,74,.65);padding:1px 6px;border-radius:6px}
 .pf-oval{position:absolute;left:27%;width:46%;top:12%;height:52%;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .pf-zoom{display:flex;align-items:center;gap:10px;width:min(100%,300px);font:600 .86rem var(--sans);color:var(--ink)}
 .pf-zoom input{flex:1}
@@ -79,8 +79,9 @@
 .pu-tests-title{font:700 .98rem var(--sans);color:var(--night);margin:0}
 .pu-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:560px){.pu-grid.three{grid-template-columns:minmax(0,1fr)}}
-.pu-examples{margin:4px 0 10px}
-.pu-examples-row{display:flex;gap:10px;align-items:center}
-.pu-examples figure{margin:0;flex:none}
-.pu-examples img{display:block;width:88px;height:110px;border-radius:10px;border:1px solid var(--line)}
-.pu-examples .pu-help{margin:0;max-width:260px}
+.pu-guide{margin:0;flex:none;width:160px}
+.pu-guide-frame{position:relative;width:160px;height:200px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#e9ebee}
+.pu-guide-frame img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.pu-guide figcaption{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.4}
+.pu-guide .pf-hair span{font-size:.66rem;top:-19px}
+@media(max-width:560px){.pu-photo-current{flex-direction:column}.pu-guide,.pu-guide-frame{width:200px}.pu-guide-frame{height:250px}}

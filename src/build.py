@@ -5,6 +5,7 @@ from data import *
 from data_profiles import OVERVIEW, HISTORY, SCHOOLS_FULL
 from site_config import *
 import seo
+import profile_format as PF
 from faculty_profiles import P as FPROF, SLUG_BY_NAME
 from data_pages import LINWAYS, NOT_NOTICES, NOT_PUBLISHED, HOME_BUTTONS, SUPPORT_PARA, ALUMNI_VOICES, ALUMNI_NAMES, STRIDE, RESEARCH_COMMITTEE, TASK_FORCE_PDF, HOD_MESSAGES, INSTA_NEWS, INSTA_PUBS, INSTA_MORE, PHD_AWARDED, NEW_FACULTY, ACH_KIND, WEB_ACH, FAC_UPDATES, EXTERNAL_GUIDES, NCC_BAND, CLUBS_FULL, SCHOLAR_ADD, SCHOLAR_GUIDE, DISCIPLINE, CLUB_PHOTOS, SOCIAL, NCC_NEWS, NSS_NEWS, NCC_BEST_CADETS, OFFICIAL_FACULTY_ORDER, SUCCESSION, SUCCESSION_SOURCE, FORMER_ADD, FORMER_GROUPS, RETIRED_ADD, RANK_HOLDERS, MGU_BOS_MEMBERS, FAC_REMOVE, FAC_EDIT, FAC_ROLES_2627, GUIDES_ADD, COMMERCE_RESEARCH, RETIRED, DEPT_PHOTOS, DEPT_HIGHLIGHTS_ADD
 
@@ -1525,23 +1526,33 @@ def build_faculty_profile(f, dslug):
     intr = ('<div class="chips">' + "".join(f"<span>{e(x)}</span>" for x in p["interests"]) + "</div>") if p.get("interests") else ""
     pubs = ""
     if p.get("pubs"):
-        def _pli(a, t, v, y):
-            doi = PUB_DOI.get((slug, _tkey(t)))
-            title = f'<a href="https://doi.org/{e(doi)}" target="_blank" rel="noopener">{e(t)}</a>' if doi else e(t)
-            return f'<li>{f"<span class=y>{e(y)}</span>" if y else ""}{e(a) + ", " if a else ""}“{title}”{", <i>" + e(v) + "</i>" if v else ""}</li>'
-        items = [_pli(*x) for x in latest_first(p["pubs"], lambda x: x[3])]
+        def _pli(x):
+            # Authors, Title (italics), Journal or conference, Vol. 12, 2024.  (profile_format.py)
+            doi = PUB_DOI.get((slug, _tkey(x[1]))) or DOI_BY_TITLE.get(_tkey(x[1]))
+            pub = PF.normalize_pub(x, doi)
+            return f'<li>{PF.pub_html(pub, pub.get("doi"))}</li>' if pub else ""
+        items = [li for li in (_pli(x) for x in latest_first(p["pubs"], lambda x: x[3])) if li]
         SHOW = 10
         pl = "".join(items[:SHOW])
         more = f'<details class="more-pubs"><summary>View more ({len(items) - SHOW})</summary><ul class="pub" style="counter-reset:p {SHOW}">{"".join(items[SHOW:])}</ul></details>' if len(items) > SHOW else ""
         tot = p.get("pubs_total")
-        note = f'<p class="note" style="margin-top:10px">Showing {len(p["pubs"])} of {tot} publications.</p>' if tot and tot > len(p["pubs"]) else ""
+        note = f'<p class="note" style="margin-top:10px">Showing {len(items)} of {tot} publications.</p>' if tot and tot > len(items) else ""
         pubs = f'<p class="meta" style="margin:-4px 0 12px">Latest first.</p><ul class="pub">{pl}</ul>{more}{note}'
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
     proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in latest_first(p["projects"], lambda x: x[3])]) if p.get("projects") else ""
     guid = f"<p>{e(p['guidance'])}</p>" if p.get("guidance") else ""
     awards = ticks(award_l) if award_l else ""
     roles = ticks(latest_first(p["roles"])) if p.get("roles") else ""
-    other = ticks(latest_first(p["other"])) if p.get("other") else ""
+    # Talks and seminars: Event, Title of the talk (italics), Invited talk, 2024.  Then any other activities.
+    talk_l, other_l = PF.split_other(p.get("other"))
+    talk_l = [PF.normalize_talk(t) for t in p.get("talks", [])] + talk_l
+    talk_l = latest_first(talk_l, lambda t: t.get("year", ""))
+    other_l = latest_first(other_l)
+    other = ""
+    if talk_l:
+        other += ('<h3 class="act-h">Talks, seminars and programmes</h3>' if other_l else "") + "<ul class=\"ticks\">" + "".join(f"<li>{PF.talk_html(t)}</li>" for t in talk_l) + "</ul>"
+    if other_l:
+        other += ('<h3 class="act-h">Other activities</h3>' if talk_l else "") + ticks(other_l)
     links = idlinks(p.get("links", {}))
     hero_links = "".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in links)
     if f.get("email"): hero_links = f'<a href="mailto:{e(f["email"])}">E-mail</a>' + hero_links

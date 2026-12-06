@@ -281,22 +281,31 @@ function photoCard(data, state, touch) {
   take.addEventListener('change', () => chosen(take));
   pick.addEventListener('change', () => chosen(pick));
   queueMicrotask(showEditor);
+  // The present photograph shows the rule every photograph follows: the top of the hair on the line, the head in the oval.
+  const guide = current
+    ? el('figure', { class: 'pu-guide' },
+      el('div', { class: 'pu-guide-frame' },
+        el('img', { src: current, alt: 'Your present photograph on the website', width: 160, height: 200, loading: 'lazy' }),
+        el('div', { class: 'pf-hair', 'aria-hidden': 'true' }, el('span', {}, 'Top of the hair')),
+        el('div', { class: 'pf-oval', 'aria-hidden': 'true' })),
+      el('figcaption', {}, 'Your present photograph, with the line for the top of the hair and the oval for the head.'))
+    : el('div', { class: 'pu-photo-none' }, 'No photograph yet');
   return el('div', {},
     el('div', { class: 'pu-photo-current' },
-      current ? el('img', { src: current, alt: 'Your present photograph on the website', width: 120, height: 150, loading: 'lazy' }) : el('div', { class: 'pu-photo-none' }, 'No photograph'),
+      guide,
       el('div', {},
-        el('p', { class: 'pu-tip-title' }, 'For a good photograph'),
+        el('p', { class: 'pu-tip-title' }, 'Every photograph on the website'),
+        el('ul', { class: 'pu-tips' },
+          el('li', {}, 'Portrait, 4 wide by 5 high, at least 800 × 1000 pixels. A phone photograph is large enough.'),
+          el('li', {}, 'The top of the hair at the same height in every photograph; the head fills the oval.'),
+          el('li', {}, 'A plain light-grey background.')),
+        el('p', { class: 'pu-tip-title' }, 'Taking it'),
         el('ul', { class: 'pu-tips' },
           el('li', {}, 'Stand in front of a plain, light-coloured wall.'),
           el('li', {}, 'Face a window or stand in daylight; no flash.'),
           el('li', {}, 'Ask someone to take it at eye level, from the chest up.'),
-          el('li', {}, 'Formal dress, as you would come to college.')))),
-    el('div', { class: 'pu-examples' },
-      el('p', { class: 'pu-tip-title' }, 'Like these examples'),
-      el('div', { class: 'pu-examples-row' },
-        el('figure', {}, el('img', { src: 'assets/photo-example-woman.svg', alt: 'Example: a woman teacher in a saree, chest up, against a plain light-grey wall', width: 88, height: 110 })),
-        el('figure', {}, el('img', { src: 'assets/photo-example-man.svg', alt: 'Example: a man teacher in a blazer and tie, chest up, against a plain light-grey wall', width: 88, height: 110 })),
-        el('p', { class: 'pu-help' }, 'Plain light-grey wall, from the chest up, formal dress, looking at the camera. (Drawings, not real people.)'))),
+          el('li', {}, 'Formal dress, as you would come to college.')),
+        el('p', { class: 'pu-help' }, 'You can place the photograph on the line yourself after choosing it. The college office makes the background light grey if needed.'))),
     el('div', { class: 'pu-photo-buttons' },
       el('label', { class: 'btn ghost sm', for: take.id }, 'Take a photograph'), take,
       el('label', { class: 'btn ghost sm', for: pick.id }, 'Choose from the gallery'), pick),

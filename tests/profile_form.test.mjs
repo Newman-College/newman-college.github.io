@@ -22,13 +22,13 @@ test('a profile comes back unchanged after going through the form', () => {
       { level: 'pg', degree: 'MSc, Chemistry', institution: "St. Thomas College, Pala", years: '2009' }],
     exp: [{ post: 'Assistant Professor, Department of Chemistry', org: 'Newman College, Thodupuzha', years: '2016–' }],
     interests: ['Green chemistry'],
-    pubs: [{ authors: 'A. B', title: 'On X', venue: 'J. Chem, 12(3)', year: '2020', doi: '10.1000/xyz' }],
+    pubs: [{ authors: 'A. B', title: 'On X', venue: 'Journal of Chemistry', volume: '12', year: '2020', doi: '10.1000/xyz' }],
     pubs_total: 12,
     projects: [{ title: 'Minor project', agency: 'UGC', amount: '₹1,00,000', period: '2017–2019' }],
     guidance: 'Research guide, MG University.',
     awards: ['Best teacher award (2019)'],
     roles: ['Life member, ISCA'],
-    talks: [{ type: 'invited', title: 'Catalysis', event: 'National seminar, Kottayam', date: '2021' }],
+    talks: [{ event: 'National Seminar on Catalysis, Kottayam', title: 'Green catalysts', type: 'invited', year: '2021' }],
     other: ['FDP on OBE, UGC-HRDC (2022)'],
     college_roles: ['Convener, NIRF'],
     links: { orcid: '0000-0002-1825-0097', scholar: 'https://scholar.google.com/citations?user=abc' },
@@ -69,7 +69,10 @@ test('every profile on the website goes through the form without losing anything
     assert.equal((p1.exp ?? []).length, (p0.exp ?? []).length + (p0.edu ?? []).filter((r) => postdoc(r.degree)).length, `${slug}: experience rows`);
     for (const a of p0.awards ?? []) assert.ok(p1.awards.includes(a), `${slug}: award kept`);
     if (p1.exp) assert.deepEqual(p1.exp, F.latestFirst(p1.exp, (r) => r.years), `${slug}: experience latest first`);
-    for (const k of ['about', 'interests', 'pubs', 'pubs_total', 'projects', 'roles', 'college_roles', 'other', 'links']) {
+    // the volume is a field of its own now: an old entry gets an empty one, nothing else changes
+    assert.deepEqual((p1.pubs ?? []).map(({ volume, ...r }) => r), p0.pubs ?? [], `${slug}: pubs`);
+    assert.ok((p1.pubs ?? []).every((r) => r.volume === ''), `${slug}: empty volumes`);
+    for (const k of ['about', 'interests', 'pubs_total', 'projects', 'roles', 'college_roles', 'other', 'links']) {
       assert.deepEqual(p1[k], p0[k], `${slug}: ${k}`);
     }
   }
@@ -146,19 +149,23 @@ test('separate fields come together the way the website shows them', () => {
   f.exp = [{ post: 'Assistant Professor', department: 'Department of Physics', org: 'Newman College', from: '2012', to: '' }];
   f.awards = [{ award: 'Young scientist award', by: 'KSCSTE', year: '2018' }];
   f.roles = [{ role: 'Reviewer', org: 'Journal of Physics', from: '2019', to: '' }];
-  f.talks = [{ type: 'paper', title: 'Thin films', event: 'ICMS', place: 'Kochi', year: '2020' }];
+  f.talks = [{ event: 'International Conference on Material Science, Kochi', title: 'Thin films', type: 'Paper presented', year: '2020' },
+    { event: 'Refresher Course, University of Kerala', title: '', type: 'Resource person and jury member', year: '2019' }];
   f.guidance = { guide: 'yes', university: 'Mahatma Gandhi University', centre: 'Research Centre in Physics', since: '2019', awarded: '2', scholars: '3', other: '' };
-  f.pubs = [{ authors: 'A', title: 'T', venue: 'J', volume: '5(1), 1-9', year: '2021', doi: 'https://doi.org/10.1000/abc' }];
+  f.pubs = [{ authors: 'A. Joseph', title: 'T', venue: 'Journal of Physics', volume: 'Vol. 5', year: '2021', doi: 'https://doi.org/10.1000/abc' }];
   const p = F.profileFromForm(f);
   assert.deepEqual(p.edu[0], { level: 'pg', degree: 'MSc, Physics', institution: 'Newman College, Mahatma Gandhi University', years: '2006–2008' });
   assert.equal(p.exp[0].post, 'Assistant Professor, Department of Physics');
   assert.equal(p.exp[0].years, '2012–');
   assert.equal(p.awards[0], 'Young scientist award, KSCSTE (2018)');
   assert.equal(p.roles[0], 'Reviewer, Journal of Physics (2019–)');
-  assert.equal(p.talks[0].event, 'ICMS, Kochi');
+  // talks: the event first; what the teacher did is kept as its key, or as typed when it is not in the list
+  assert.deepEqual(p.talks, [{ event: 'International Conference on Material Science, Kochi', title: 'Thin films', type: 'paper', year: '2020' },
+    { event: 'Refresher Course, University of Kerala', title: '', type: 'Resource person and jury member', year: '2019' }]);
+  assert.equal(F.formFromProfile(p).talks[0].type, 'Paper presented');
   assert.equal(p.guidance, 'Research guide, Mahatma Gandhi University, since 2019. Research centre: Research Centre in Physics. PhDs awarded: 2. Research scholars at present: 3.');
-  assert.equal(p.pubs[0].venue, 'J, 5(1), 1-9');
-  assert.equal(p.pubs[0].doi, '10.1000/abc');
+  // publications: the volume on its own, without "Vol."; a DOI saved before stays with the entry
+  assert.deepEqual(p.pubs[0], { authors: 'A. Joseph', title: 'T', venue: 'Journal of Physics', volume: '5', year: '2021', doi: '10.1000/abc' });
 });
 
 test('problems are found and say where', () => {
@@ -166,10 +173,12 @@ test('problems are found and say where', () => {
   f.edu = [{ level: 'pg', degree: '', subject: 'Physics', from: '06', to: '2008' }, { level: '', degree: 'BEd' }];
   f.exp = [{ post: 'Lecturer', from: '2015', to: '2010' }];
   f.links.orcid = '1234';
-  f.pubs = [{ title: 'X', doi: 'abc' }];
+  f.pubs = [{ title: 'X' }];
+  f.talks = [{ title: 'A talk' }];
   const msgs = F.problems(f).map((x) => `${x.section}.${x.field}`);
   assert.deepEqual(msgs.sort(), ['edu.degree', 'edu.university', 'edu.from', 'edu.level', 'edu.university', 'edu.from', 'edu.to',
-    'edu.net', 'edu.jrf', 'edu.set', 'exp.org', 'exp.to', 'links.orcid', 'pubs.doi'].sort());
+    'edu.net', 'edu.jrf', 'edu.set', 'exp.org', 'exp.to', 'links.orcid', 'pubs.authors', 'pubs.venue', 'pubs.year',
+    'talks.event', 'talks.type', 'talks.year'].sort());
   f.edu = [{ level: 'pg' }];
   assert.ok(F.problems(f).some((x) => x.section === 'edu' && !x.field), 'a PG degree is required');
   f.edu = [{ level: 'ug', degree: 'BSc', subject: 'Physics', university: 'Mahatma Gandhi University', from: '2003', to: '2006' }];

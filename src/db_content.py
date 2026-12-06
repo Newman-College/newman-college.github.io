@@ -279,7 +279,7 @@ def fprof_from_profile(pr):
     if "edu" in pr: p["edu"] = _tuples(pr["edu"], ("degree", "institution", "years"))
     if "exp" in pr: p["exp"] = _tuples(pr["exp"], ("post", "org", "years"))
     if "interests" in pr: p["interests"] = _strings(pr["interests"])
-    if "pubs" in pr: p["pubs"] = _tuples(pr["pubs"], ("authors", "title", "venue", "year"))
+    if "pubs" in pr: p["pubs"] = _tuples(pr["pubs"], ("authors", "title", "venue", "year", "volume"))
     if "pubs_total" in pr: p["pubs_total"] = pr["pubs_total"] if isinstance(pr["pubs_total"], int) and pr["pubs_total"] > 0 else None
     if "projects" in pr: p["projects"] = _tuples(pr["projects"], ("title", "agency", "amount", "period"))
     for k in ("awards", "roles", "college_roles", "other"):
@@ -289,10 +289,9 @@ def fprof_from_profile(pr):
         L = pr["links"] if isinstance(pr["links"], dict) else {}
         p["links"] = {k: str(v).strip() for k, v in L.items()
                       if k in LINK_RULES and re.match(LINK_RULES[k], str(v or "").strip())}
-    talks = [talk_text(t) for t in pr.get("talks") or [] if isinstance(t, dict)]
-    talks = [t for t in talks if t]
+    talks = [t for t in pr.get("talks") or [] if isinstance(t, dict)]
     if talks:
-        p["other"] = talks + p.get("other", [])
+        p["talks"] = talks
     return p
 
 

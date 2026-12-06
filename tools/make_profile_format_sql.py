@@ -1,0 +1,105 @@
+# -*- coding: utf-8 -*-
+"""Writes admin/db/015_profile_format.sql: every teacher's publications, talks and other activities in the one
+format of src/profile_format.py, for the database (so the admin panel and the teachers' profile form show them
+tidy too). Run once, on 6 December 2026, from what the website showed that day.
+
+    python3 tools/make_profile_format_sql.py ../newman-admin/admin/db/015_profile_format.sql
+"""
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import build                      # noqa: E402  (the profiles as the website builds them)
+import profile_format as PF       # noqa: E402
+
+# Anju J. B.'s talks were added in the admin panel and are only in the database: as the website showed them.
+ANJUJB_TALKS = [
+    ("attended", "Data Analysis with R Studio, Training Workshop, Commacad Data Analysis Training Platform", "2026"),
+    ("attended", "AI-Powered Research, International Faculty Development Programme, IIRA, Mumbai", "2026"),
+    ("attended", "Ethical Use of Artificial Intelligence in Academic Research, International Online Workshop, Global Research and Training Centre and A V College of Arts and Science", "2026"),
+    ("attended", "Data Analysis Using JAMOVI, National-Level Faculty Development Programme, IIRA, Thane, Mumbai", "2026"),
+    ("training", "NEP 2020 Orientation and Sensitization ProgrammeNEP 2020 Orientation and Sensitization Programme, MMTTC, University of Calicut", "2026"),
+    ("attended", "Statistical Applications and Data Analytics for Modern Research, Faculty Development Programme, SRM Institute of Science and Technology, Chennai", "2024"),
+    ("attended", "Basic Statistical Analysis and Its Interpretation Using SPSS, International Workshop, Global Institute of Statistical Solutions", "2022"),
+    ("paper", "Estimating Trends in COVID-19 Monthly Infected Cases and Deaths Based on Panel Data Modeling, nternational Conference on Recent Trends in Stochastic Modeling and Its Applications, Manonmaniam Sundaranar University", "2022"),
+    ("paper", "Panel Data Modeling of COVID-19 Cases and Deaths, Sixth International Conference on Recent Trends in Statistical Theory and Applications, University of Kerala, Thiruvananthapuram", "2022"),
+]
+ANJUJB_OTHER = ["Research paper writing, Research Foundation of India, 2025",
+                "FDPs on statistical applications and data analytics, SRM Institute of Science and Technology, 2024"]
+
+
+def lit(x):
+    return "'" + json.dumps(x, ensure_ascii=False).replace("'", "''") + "'::jsonb"
+
+
+def main(out):
+    rows = []
+    for slug in sorted(build.FPROF):
+        p = build.FPROF[slug]
+        pubs_old = p.get("pubs", [])
+        other_old = list(p.get("other", []))
+        talks_old = []
+        if slug == "anjujb":
+            talks_old = [{"type": k, "title": t, "event": "", "date": y} for k, t, y in ANJUJB_TALKS]
+            other_old = ANJUJB_OTHER
+        pubs = []
+        for x in pubs_old:
+            doi = build.PUB_DOI.get((slug, build._tkey(x[1]))) or build.DOI_BY_TITLE.get(build._tkey(x[1]))
+            n = PF.normalize_pub(x, doi)
+            if n:
+                pubs.append(n)
+        talks2, other = PF.split_other(other_old)
+        talks = [PF.normalize_talk(t) for t in talks_old] + talks2
+        if not (pubs_old or other_old or talks_old):
+            continue
+        rows.append((slug, len(pubs_old), len(talks_old), len(other_old), pubs, talks, other))
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("""-- One format for publications and for talks, seminars and programmes, in every teacher's profile
+-- (src/profile_format.py in the website's source; made by tools/make_profile_format_sql.py on 6 December 2026).
+--   Publication:      Authors, Title, Journal or conference, Vol. 12, 2024.      (volume in a field of its own)
+--   Talk or seminar:  Event, Title of the talk, Invited talk, 2024.             (event, title, type, year)
+-- Lines that were talks written as sentences under "other activities" become talks; the rest stay, tidied.
+--
+-- A teacher's entries are rewritten only if the profile still holds as many publications, talks and other
+-- lines as the website showed on 6 December 2026. Anyone changed since is left as they are and listed at the end:
+-- the website still shows their entries in the new format; correct them in the admin panel or through their link.
+-- Run it once in the Supabase SQL editor. Running it again changes nothing more.
+begin;
+create temp table _fmt (slug text primary key, n_pubs int, n_talks int, n_other int, pubs jsonb, talks jsonb, other jsonb) on commit drop;
+insert into _fmt values
+""")
+        f.write(",\n".join(f"('{s}', {a}, {b}, {c},\n  {lit(pu)},\n  {lit(t)},\n  {lit(o)})" for s, a, b, c, pu, t, o in rows))
+        f.write(""";
+
+create temp table _done on commit drop as
+select p.id, f.slug from people p join _fmt f on f.slug = p.slug
+ where p.kind = 'faculty'
+   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'pubs') = 'array' then p.profile->'pubs' end), 0) = f.n_pubs
+   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'talks') = 'array' then p.profile->'talks' end), 0) = f.n_talks
+   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'other') = 'array' then p.profile->'other' end), 0) = f.n_other
+   and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
+            and coalesce(p.profile->'other', '[]'::jsonb) = f.other);
+
+update people p
+   set profile = (coalesce(p.profile, '{}'::jsonb) - 'pubs' - 'talks' - 'other')
+       || case when jsonb_array_length(f.pubs) > 0 then jsonb_build_object('pubs', f.pubs) else '{}'::jsonb end
+       || case when jsonb_array_length(f.talks) > 0 then jsonb_build_object('talks', f.talks) else '{}'::jsonb end
+       || case when jsonb_array_length(f.other) > 0 then jsonb_build_object('other', f.other) else '{}'::jsonb end
+  from _done d join _fmt f on f.slug = d.slug
+ where p.id = d.id;
+
+-- What happened: the number put in the new format now, those already in it, and anyone left as they were
+select (select count(*) from _done) as "teachers put in the new format",
+       (select count(*) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
+         where f.slug not in (select slug from _done)
+           and coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
+           and coalesce(p.profile->'other', '[]'::jsonb) = f.other) as "already in it",
+       coalesce((select string_agg(f.slug, ', ' order by f.slug) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
+                  where f.slug not in (select slug from _done)
+                    and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
+                             and coalesce(p.profile->'other', '[]'::jsonb) = f.other)), 'none') as "left as they were (changed since)";
+commit;
+""")
+    print(f"{out}: {len(rows)} teachers, {sum(len(r[4]) for r in rows)} publications, {sum(len(r[5]) for r in rows)} talks, {sum(len(r[6]) for r in rows)} other lines")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

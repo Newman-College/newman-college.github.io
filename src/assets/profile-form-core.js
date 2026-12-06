@@ -164,8 +164,12 @@ function isTestLine(r) {
   const first = d.split(/[\s,(]/)[0];
   return Object.values(TEST_RE).some((re) => re.test(d)) && !['ug', 'pg', 'mphil', 'phd', 'postdoc', 'bed'].includes(levelOfDegree(first));
 }
-export const TALK_TYPES = [['invited', 'Invited talk'], ['paper', 'Paper presented'], ['resource', 'Resource person'],
-  ['organised', 'Organised'], ['attended', 'Attended (seminar or workshop)'], ['training', 'Training or FDP'], ['other', 'Other']];
+// What the teacher did at a talk, seminar or programme: stored as the key, shown as the label (src/profile_format.py TALK_LABELS).
+export const TALK_TYPES = [['invited', 'Invited talk'], ['paper', 'Paper presented'], ['poster', 'Poster presented'], ['resource', 'Resource person'],
+  ['chair', 'Session chair'], ['panel', 'Panellist'], ['organised', 'Organiser'], ['attended', 'Participation']];
+const TALK_LABEL = Object.fromEntries([...TALK_TYPES, ['training', 'Participation']]);
+const talkLabel = (k) => TALK_LABEL[str(k)] ?? str(k);
+const talkKey = (label) => (TALK_TYPES.find(([, l]) => l.toLowerCase() === str(label).toLowerCase()) ?? [str(label)])[0];
 
 const YEAR = { kind: 'year', width: 'year' };
 
@@ -199,14 +203,14 @@ export const SECTIONS = [
       { key: 'from', label: 'From (year)', ...YEAR, required: true },
       { key: 'to', label: 'To (year)', ...YEAR, help: 'Leave empty if you still hold this post.' }] },
   { key: 'pubs', title: 'Publications', kind: 'rows', add: 'Add a publication',
-    help: 'Journal articles, conference papers, books and chapters, the latest first.',
+    help: 'Journal articles, conference papers, books and chapters, in any order: the website lists them latest first, as Authors, Title, Journal or conference, Vol., Year.',
     fields: [
-      { key: 'authors', label: 'Authors', example: 'A. Joseph, B. Thomas' },
+      { key: 'authors', label: 'Authors', example: 'A. Joseph, B. Thomas', required: true, wide: true, help: 'In the order of the paper, separated by commas.' },
       { key: 'title', label: 'Title', required: true, wide: true },
-      { key: 'venue', label: 'Journal, conference or book', example: 'Journal of Molecular Structure', wide: true },
-      { key: 'volume', label: 'Volume, issue and pages', example: '1250(2), 131-140' },
-      { key: 'year', label: 'Year', ...YEAR },
-      { key: 'doi', label: 'DOI (if any)', example: '10.1016/j.molstruc.2021.131740' }] },
+      { key: 'venue', label: 'Journal or conference', example: 'Journal of Molecular Structure', required: true, wide: true,
+        help: 'The full name, not a short form. For a book or a chapter: the book\'s title and the publisher.' },
+      { key: 'volume', label: 'Volume (optional)', example: '1250', max: 20 },
+      { key: 'year', label: 'Year', ...YEAR, required: true }] },
   { key: 'interests', title: 'Research interests', kind: 'lines', add: 'Add an interest', example: 'Organic synthesis' },
   { key: 'projects', title: 'Projects and grants', kind: 'rows', add: 'Add a project',
     fields: [
@@ -238,15 +242,16 @@ export const SECTIONS = [
       { key: 'org', label: 'Organisation or journal', example: 'Indian Science Congress Association', wide: true },
       { key: 'from', label: 'From (year)', ...YEAR },
       { key: 'to', label: 'To (year)', ...YEAR }] },
-  { key: 'talks', title: 'Talks, papers and seminars', kind: 'rows', add: 'Add a talk or seminar',
+  { key: 'talks', title: 'Talks, seminars and programmes', kind: 'rows', add: 'Add a talk, seminar or programme',
+    help: 'Conferences, seminars, workshops, refresher courses and faculty development programmes: those where you spoke and those you attended. The website lists them latest first, as Event, Title of the talk, Your part, Year.',
     fields: [
-      { key: 'type', label: 'Type', kind: 'select', options: [['', 'Choose the type'], ...TALK_TYPES] },
-      { key: 'title', label: 'Title or topic', wide: true },
-      { key: 'event', label: 'Event', example: 'National Seminar on Green Chemistry', wide: true },
-      { key: 'place', label: 'Place', example: 'Kottayam' },
-      { key: 'year', label: 'Year', ...YEAR }] },
+      { key: 'event', label: 'Conference, seminar or programme', example: 'National Seminar on Graph Theory, Newman College, Thodupuzha', required: true, wide: true,
+        help: 'Its name, then the institution and the place.' },
+      { key: 'title', label: 'Title of your talk or paper (if any)', wide: true },
+      { key: 'type', label: 'Your part', kind: 'choice', options: TALK_TYPES.map(([, l]) => l), required: true },
+      { key: 'year', label: 'Year', ...YEAR, required: true }] },
   { key: 'other', title: 'Other activities', kind: 'rows', add: 'Add an activity',
-    help: 'Faculty development programmes, training, extension work.',
+    help: 'Anything else: extension work, courses designed, collaborations.',
     fields: [
       { key: 'activity', label: 'Activity', example: 'Faculty development programme on outcome-based education', required: true, wide: true },
       { key: 'by', label: 'Organised by', example: 'UGC-HRDC, Kariavattom' },
@@ -319,7 +324,7 @@ export function formFromProfile(profile = {}, person = {}) {
       return { post: 'Postdoctoral Fellow', department: field, org: str(r.institution), from: y.from, to: y.to };
     })],
     interests: lines('interests'),
-    pubs: rows('pubs').map((r) => ({ authors: str(r.authors), title: str(r.title), venue: str(r.venue), volume: '', year: str(r.year), doi: str(r.doi) })),
+    pubs: rows('pubs').map((r) => ({ authors: str(r.authors), title: str(r.title), venue: str(r.venue), volume: str(r.volume), year: str(r.year), doi: str(r.doi) })),
     projects: rows('projects').map((r) => {
       const y = splitYears(r.period, 'both');
       return { title: str(r.title), agency: str(r.agency), amount: str(r.amount), from: y.from, to: y.to };
@@ -327,7 +332,7 @@ export function formFromProfile(profile = {}, person = {}) {
     guidance: { guide: '', university: '', centre: '', since: '', awarded: '', scholars: '', other: str(p.guidance) },
     awards: lines('awards').map((t) => ({ award: t, by: '', year: '' })),
     roles: lines('roles').map((t) => ({ role: t, org: '', from: '', to: '' })),
-    talks: rows('talks').map((r) => ({ type: str(r.type) || 'other', title: str(r.title), event: str(r.event), place: '', year: str(r.date) })),
+    talks: rows('talks').map((r) => ({ event: str(r.event), title: str(r.title), type: talkLabel(r.type), year: str(r.year) || str(r.date) })),
     other: lines('other').map((t) => ({ activity: t, by: '', year: '' })),
     college_roles: lines('college_roles'),
     links: Object.fromEntries(['scholar', 'orcid', 'scopus', 'vidwan', 'web', 'cv'].map((k) => [k, str(p.links?.[k])])),
@@ -366,8 +371,8 @@ export function profileFromForm(f) {
   if (exp.length) p.exp = exp;
   const interests = (f.interests ?? []).map(str).filter(Boolean);
   if (interests.length) p.interests = interests;
-  const pubs = (f.pubs ?? []).filter((r) => filled(r, ['authors', 'title', 'venue', 'volume', 'year', 'doi'])).map((r) => {
-    const out = { authors: str(r.authors), title: str(r.title), venue: [str(r.venue), str(r.volume)].filter(Boolean).join(', '), year: str(r.year) };
+  const pubs = (f.pubs ?? []).filter((r) => filled(r, ['authors', 'title', 'venue', 'volume', 'year'])).map((r) => {
+    const out = { authors: str(r.authors), title: str(r.title), venue: str(r.venue), volume: str(r.volume).replace(/^vol(ume)?\.?\s*/i, ''), year: str(r.year) };
     if (str(r.doi)) out.doi = str(r.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
     return out;
   });
@@ -402,8 +407,8 @@ export function profileFromForm(f) {
     return [str(r.role), str(r.org)].filter(Boolean).join(', ') + (y ? ` (${y})` : '');
   });
   if (roles.length) p.roles = roles;
-  const talks = (f.talks ?? []).filter((r) => filled(r, ['title', 'event', 'place', 'year'])).map((r) => ({
-    type: str(r.type) || 'other', title: str(r.title), event: [str(r.event), str(r.place)].filter(Boolean).join(', '), date: str(r.year),
+  const talks = (f.talks ?? []).filter((r) => filled(r, ['title', 'event', 'year'])).map((r) => ({
+    event: str(r.event), title: str(r.title), type: talkKey(r.type), year: str(r.year),
   }));
   if (talks.length) p.talks = talks;
   const other = (f.other ?? []).filter((r) => filled(r, ['activity', 'by'])).map((r) => withYear([str(r.activity), str(r.by)].filter(Boolean).join(', '), r.year));
@@ -451,9 +456,7 @@ export function problems(f) {
           if (need && !v) out.push({ section: s.key, row: i, field: fd.key, message: fd.kind === 'select' || fd.kind === 'choice' ? `Choose the ${label.toLowerCase()}.` : `${label} is needed.` });
           if (fd.kind === 'year' && v && !isYear(v)) out.push({ section: s.key, row: i, field: fd.key, message: 'Write the year with four digits, for example 2019.' });
         }
-        if (s.key === 'pubs' && str(r.doi) && !/^(https?:\/\/(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i.test(str(r.doi))) {
-          out.push({ section: s.key, row: i, field: 'doi', message: 'A DOI starts with 10., for example 10.1016/j.molstruc.2021.131740.' });
-        }
+
         if (['edu', 'exp', 'projects', 'roles'].includes(s.key) && isYear(r.from) && isYear(r.to) && Number(r.from) > Number(r.to) && !phdOngoing(r)) {
           out.push({ section: s.key, row: i, field: 'to', message: 'The end year comes before the start year.' });
         }
