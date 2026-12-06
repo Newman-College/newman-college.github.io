@@ -107,20 +107,39 @@ f_ok as (
 -- teachers whose Experience and College roles are rewritten now
 e_ok as (
   select p.id, x.* from public.people p join ex x on x.slug = p.slug
-   where p.kind = 'faculty' and p.profile->'exp' = x.exp_old
+   where p.kind = 'faculty' and coalesce(p.profile->'exp', '[]'::jsonb) = x.exp_old
      and coalesce(p.profile->'college_roles', '[]'::jsonb) = x.roles_old),
-ids as (select id from f_ok union select id from e_ok),
+-- any other teacher whose Experience (edited in the admin panel) still has a post written as "… & Head, Subject":
+-- that line becomes two, "Head, Department of Subject" and "… , Subject", with the same years; the rest stays
+s_ok as (
+  select p.id, (
+    select jsonb_agg(y.v order by t.o, y.k)
+      from jsonb_array_elements(p.profile->'exp') with ordinality t(e, o)
+      cross join lateral (
+        select 1 as k, case when t.e->>'post' ~ '^.+\\s*&\\s*Head,\\s*\\S'
+                            then t.e || jsonb_build_object('post', 'Head, ' || case when substring(t.e->>'post' from '&\\s*Head,\\s*(.+)$') ~ '^Department of '
+                                 then substring(t.e->>'post' from '&\\s*Head,\\s*(.+)$') else 'Department of ' || substring(t.e->>'post' from '&\\s*Head,\\s*(.+)$') end)
+                            else t.e end as v
+        union all
+        select 2, t.e || jsonb_build_object('post', regexp_replace(t.e->>'post', '\\s*&\\s*Head,\\s*', ', '))
+         where t.e->>'post' ~ '^.+\\s*&\\s*Head,\\s*\\S') y) as exp
+    from public.people p
+   where p.kind = 'faculty' and jsonb_typeof(p.profile->'exp') = 'array'
+     and p.id not in (select id from e_ok)
+     and exists (select 1 from jsonb_array_elements(p.profile->'exp') e where e->>'post' ~ '^.+\\s*&\\s*Head,\\s*\\S')),
+ids as (select id from f_ok union select id from e_ok union select id from s_ok),
 done as (
   update public.people p
      set profile = ((coalesce(p.profile, '{}'::jsonb)
            - (case when f.id is not null then array['pubs', 'talks', 'other'] else array[]::text[] end)
-           - (case when e.id is not null then array['exp', 'college_roles'] else array[]::text[] end))
+           - (case when e.id is not null then array['exp', 'college_roles'] when sp.id is not null then array['exp'] else array[]::text[] end))
          || case when f.id is not null and jsonb_array_length(f.pubs) > 0 then jsonb_build_object('pubs', f.pubs) else '{}'::jsonb end
          || case when f.id is not null and jsonb_array_length(f.talks) > 0 then jsonb_build_object('talks', f.talks) else '{}'::jsonb end
          || case when f.id is not null and jsonb_array_length(f.other) > 0 then jsonb_build_object('other', f.other) else '{}'::jsonb end
          || case when e.id is not null then jsonb_build_object('exp', e.exp) else '{}'::jsonb end
-         || case when e.id is not null and jsonb_array_length(e.roles) > 0 then jsonb_build_object('college_roles', e.roles) else '{}'::jsonb end)
-    from ids left join f_ok f on f.id = ids.id left join e_ok e on e.id = ids.id
+         || case when e.id is not null and jsonb_array_length(e.roles) > 0 then jsonb_build_object('college_roles', e.roles) else '{}'::jsonb end
+         || case when e.id is null and sp.id is not null then jsonb_build_object('exp', sp.exp) else '{}'::jsonb end)
+    from ids left join f_ok f on f.id = ids.id left join e_ok e on e.id = ids.id left join s_ok sp on sp.id = ids.id
    where p.id = ids.id
   returning p.id)
 -- What happened (counted from the profiles as they were before this statement)
@@ -132,9 +151,15 @@ select (select count(*) from f_ok) as "teachers put in the new format",
                   where f.slug not in (select slug from f_ok)
                     and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
                              and coalesce(p.profile->'other', '[]'::jsonb) = f.other)), 'none') as "left as they were (changed since)",
-       (select count(*) from e_ok) as "Experience lists rewritten",
+       (select count(*) from e_ok) + (select count(*) from s_ok) as "Experience lists rewritten",
        coalesce((select string_agg(x.slug, ', ' order by x.slug) from ex x join public.people p on p.slug = x.slug and p.kind = 'faculty'
-                  where x.slug not in (select slug from e_ok) and p.profile->'exp' is distinct from x.exp), 'none') as "Experience left as it was (changed since)",
+                  where x.slug not in (select slug from e_ok) and p.id not in (select id from s_ok)
+                    and not (coalesce(p.profile->'exp', '[]'::jsonb) = x.exp and coalesce(p.profile->'college_roles', '[]'::jsonb) = x.roles)
+                    -- only those still needing it: a post written as "… & Head", or an office or headship under College roles
+                    and (exists (select 1 from jsonb_array_elements(case when jsonb_typeof(p.profile->'exp') = 'array' then p.profile->'exp' else '[]'::jsonb end) e
+                                  where e->>'post' ~* '&\\s*head\\y|^head\\s*&')
+                         or exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(p.profile->'college_roles') = 'array' then p.profile->'college_roles' else '[]'::jsonb end) r
+                                     where r ~* '^(vice[- ]principal|bursar|principal|head\\y)'))), 'none') as "Experience left as it was (changed since)",
        (select count(*) from done) as "profiles changed";
 """)
     print(f"{out}: {len(exps)} Experience lists with roles taken out;", end=" ")

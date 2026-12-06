@@ -1507,13 +1507,18 @@ def build_faculty_profile(f, dslug):
     # Head of the Department is a post: from the Experience lines, else from the Head tick or a designation such as
     # "Assistant Professor & Head, Statistics" (shown as the present post)
     _sec = re.search(r"&\s*Head,\s*([A-Za-z][A-Za-z &]+?)\s*(?:·|$)", f["desig"])
+    if _sec and re.search(r"officer|coordinator|co-ordinator|convener|director|warden|principal|bursar|secretary|tutor", _sec.group(1), re.I):
+        _sec = None                                       # "& Head, NCC Officer": the words after Head are another role, not a subject
     _dept = f'Department of {_sec.group(1)}' if _sec else d["title"]
     _posts = [(f"Head, {_dept}" if rl == "Head of the Department" else rl, org, y) for rl, org, y in _posts]
     if (f.get("head") or _sec) and not any(PF.is_head_post(rl) for rl, org, y in _posts):
         _posts.insert(0, (f"Head, {_dept}", "Newman College, Thodupuzha", "Present"))
     # an office post at the college without years is held now
     _posts = [(rl, org, "Present" if not y and PF.is_office_post(rl) and "Newman College" in org else y) for rl, org, y in _posts]
+    _posts = [(rl, org, PF.tidy_years(y)) for rl, org, y in _posts]
     p.update(exp=_posts, college_roles=_roles, other=_other)
+    if p.get("edu"):
+        p["edu"] = [tuple(x[:2]) + (PF.tidy_years(x[2]),) + tuple(x[3:]) if len(x) >= 3 else x for x in p["edu"]]
     desig = f["desig"].replace(" · ", "; ")
     about = f'{f["name"]} is a member of the {d["title"]} at Newman College, Thodupuzha ({desig}).'
     if slug in ABOUT_OVERRIDE:

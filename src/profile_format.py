@@ -671,3 +671,15 @@ def split_experience(exp, roles=None, other=None):
             if not any(_key(p) == _key(name) for p, o, y in posts):
                 posts.insert(0, (name, COLLEGE, ""))
     return posts, roles, other
+
+
+def tidy_years(y):
+    """Years written one way: "2026 Onwards" or "2026-" -> "2026–", "2024-2026" -> "2024–2026"."""
+    t = _s(y)
+    m = re.fullmatch(r"(\d{4})\s*(?:[-–]\s*)?(?:onwards|till date|to date|-|–)", t, re.I)
+    if m:
+        return m.group(1) + "–"
+    m = re.fullmatch(r"(\d{4})\s*[-–]\s*(\d{4})", t)
+    if m:
+        return f"{m.group(1)}–{m.group(2)}"
+    return t
