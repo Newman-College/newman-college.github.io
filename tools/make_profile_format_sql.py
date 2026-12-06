@@ -26,6 +26,14 @@ ANJUJB_OTHER = ["Research paper writing, Research Foundation of India, 2025",
                 "FDPs on statistical applications and data analytics, SRM Institute of Science and Technology, 2024"]
 
 
+# Experience as the database holds it, where the website's data was corrected after the database was filled
+# (Psychology: Sr. Therese, Head 2023–2026; Fr. Georgekutty, Head from 2026; the college, 6 December 2026)
+EXP_IN_DB = {
+    "sr-therese": [("Assistant Professor on Contract & Head, Department of Psychology", "Newman College, Thodupuzha", "2023–")],
+    "dr-fr-georgekutty": [("Assistant Professor on Contract & Head, Department of Psychology", "Newman College, Thodupuzha", "")],
+}
+
+
 def lit(x):
     return "'" + json.dumps(x, ensure_ascii=False).replace("'", "''") + "'::jsonb"
 
@@ -52,7 +60,7 @@ def main(out):
         talks = [PF.normalize_talk(t) for t in talks_old] + talks2
         # Experience keeps posts only: roles to College roles, other work to Other activities (the Head of the
         # Department is not stored: the website takes it from the Head tick)
-        exp_old = [dict(zip(("post", "org", "years"), (list(x) + ["", "", ""])[:3])) for x in p.get("exp", [])]
+        exp_old = [dict(zip(("post", "org", "years"), (list(x) + ["", "", ""])[:3])) for x in EXP_IN_DB.get(slug, p.get("exp", []))]
         roles_old = list(p.get("college_roles") or [])
         posts, roles, other = PF.split_experience(p.get("exp"), roles_old, other)
         posts = [(f"Head, {dept_of.get(slug, '')}" if rl == "Head of the Department" and dept_of.get(slug) else rl, o, y) for rl, o, y in posts]

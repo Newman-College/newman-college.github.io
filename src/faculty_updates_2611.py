@@ -521,7 +521,9 @@ UPDATES["sr-therese"] = dict(
     edu=[("PhD, Clinical Psychology", "University of Santo Tomas, Manila", "2022"),
          ("MA, Psychology", "IGNOU", "2018"),
          ("BSc, Chemistry", "Mahatma Gandhi University", "2013")],
-    exp=[("Assistant Professor on Contract & Head, Department of Psychology", "Newman College, Thodupuzha", "2023–")],
+    # Head of the Department 2023–2026; Fr. Georgekutty from 2026 (the college, 6 December 2026)
+    exp=[("Head, Department of Psychology", "Newman College, Thodupuzha", "2023–2026"),
+         ("Assistant Professor on Contract, Department of Psychology", "Newman College, Thodupuzha", "2023–")],
     interests=["Clinical psychology", "Psychological distress among children of alcoholic fathers"],
     pubs_add=[("Cinjumol Thomas", "A qualitative study on psychological distress among children of alcoholic fathers during the Covid-19 pandemic", "International Journal of Indian Psychology", ""),
               ("Cinjumol Thomas", "Efficacy of an online positive cognitive processing intervention programme (PCPI) on psychological distress among children of alcoholic fathers", "IAHRW International Journal of Social Sciences", ""),

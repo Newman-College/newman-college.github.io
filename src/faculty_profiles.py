@@ -400,7 +400,7 @@ OTHER: 8 conference papers; 21 conferences and workshops attended
 """
 RAW["dr-fr-georgekutty"] = """
 EDU: MSc | | ;; PhD | |
-EXP: Assistant Professor on Contract & Head, Department of Psychology | Newman College, Thodupuzha |
+EXP: Head, Department of Psychology | Newman College, Thodupuzha | 2026– ;; Assistant Professor on Contract, Department of Psychology | Newman College, Thodupuzha |
 LINKS: scholar=https://scholar.google.com/citations?user=QMM3pRkAAAAJ&hl=en
 """
 RAW["tony-george"] = "EMPTY"
