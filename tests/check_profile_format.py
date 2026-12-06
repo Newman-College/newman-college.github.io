@@ -62,7 +62,7 @@ samples = sorted({str(x[0]) for p in build.FPROF.values() for x in p.get("exp", 
                  | {"Principal", "Vice-Principal", "Head & Assistant Professor", "Assistant Professor & Head", "IQAC Coordinator", "Bursar"})
 js = f"""
 import * as F from {json.dumps(core)};
-{"import * as A from " + json.dumps(lib) + ";" if os.path.exists(lib) else "const A = F; A.isRolePost = F.isRolePost;"}
+{"import * as A from " + json.dumps(lib) + ";" if os.path.exists(lib) else "const A = F;"}
 import {{ readFileSync }} from 'node:fs';
 const d = JSON.parse(readFileSync(0, 'utf8'));
 console.log(JSON.stringify(d.map((t) => [F.isRolePost(t), A.isRolePost(t)])));
