@@ -76,68 +76,66 @@ def main(out):
 --   Publication:      Authors, Title, Journal or conference, Vol. 12, 2024.      (volume in a field of its own)
 --   Talk or seminar:  Event, Title of the talk, Invited talk, 2024.             (event, title, type, year)
 -- Lines that were talks written as sentences under "other activities" become talks; the rest stay, tidied.
---
--- A teacher's entries are rewritten only if the profile still holds as many publications, talks and other
--- lines as the website showed on 6 December 2026. Anyone changed since is left as they are and listed at the end:
--- the website still shows their entries in the new format; correct them in the admin panel or through their link.
--- Run it once in the Supabase SQL editor. Running it again changes nothing more.
-begin;
-create temp table _fmt (slug text primary key, n_pubs int, n_talks int, n_other int, pubs jsonb, talks jsonb, other jsonb) on commit drop;
-insert into _fmt values
-""")
-        f.write(",\n".join(f"('{s}', {a}, {b}, {c},\n  {lit(pu)},\n  {lit(t)},\n  {lit(o)})" for s, a, b, c, pu, t, o in rows))
-        f.write(""";
-
-create temp table _done on commit drop as
-select p.id, f.slug from people p join _fmt f on f.slug = p.slug
- where p.kind = 'faculty'
-   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'pubs') = 'array' then p.profile->'pubs' end), 0) = f.n_pubs
-   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'talks') = 'array' then p.profile->'talks' end), 0) = f.n_talks
-   and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'other') = 'array' then p.profile->'other' end), 0) = f.n_other
-   and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
-            and coalesce(p.profile->'other', '[]'::jsonb) = f.other);
-
-update people p
-   set profile = (coalesce(p.profile, '{}'::jsonb) - 'pubs' - 'talks' - 'other')
-       || case when jsonb_array_length(f.pubs) > 0 then jsonb_build_object('pubs', f.pubs) else '{}'::jsonb end
-       || case when jsonb_array_length(f.talks) > 0 then jsonb_build_object('talks', f.talks) else '{}'::jsonb end
-       || case when jsonb_array_length(f.other) > 0 then jsonb_build_object('other', f.other) else '{}'::jsonb end
-  from _done d join _fmt f on f.slug = d.slug
- where p.id = d.id;
-
 -- Experience keeps posts, each on its own line: Assistant Professor, Associate Professor, Postdoctoral Fellow, ..., and
 -- Head, Department of ... (with the same years), Vice-Principal, Bursar, Principal. "Assistant Professor & Head" becomes
 -- two posts; Vice-Principal and Bursar move from College roles to Experience. Roles (IQAC Coordinator, a mentor) move
 -- to College roles and other work to Other activities.
--- Only for a teacher whose Experience and College roles are still exactly as they were on 6 December 2026.
-create temp table _exp (slug text primary key, exp_old jsonb, roles_old jsonb, exp jsonb, roles jsonb) on commit drop;
-insert into _exp values
-""" + ",\n".join(f"('{s}',\n  {lit(eo)},\n  {lit(ro)},\n  {lit(en)},\n  {lit(rn)})" for s, eo, ro, en, rn in exps) + """;
-create temp table _exp_done on commit drop as
-select p.id, x.slug from people p join _exp x on x.slug = p.slug
- where p.kind = 'faculty' and p.profile->'exp' = x.exp_old
-   and coalesce(p.profile->'college_roles', '[]'::jsonb) = x.roles_old;
-update people p
-   set profile = (coalesce(p.profile, '{}'::jsonb) - 'exp' - 'college_roles')
-       || jsonb_build_object('exp', x.exp)
-       || case when jsonb_array_length(x.roles) > 0 then jsonb_build_object('college_roles', x.roles) else '{}'::jsonb end
-  from _exp_done d join _exp x on x.slug = d.slug
- where p.id = d.id;
-
--- What happened: the number put in the new format now, those already in it, and anyone left as they were
-select (select count(*) from _done) as "teachers put in the new format",
-       (select count(*) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
-         where f.slug not in (select slug from _done)
-           and coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
+--
+-- A teacher's publications, talks and other lines are rewritten only if the profile still holds as many of them as
+-- the website showed on 6 December 2026; Experience and College roles only if they are exactly as they were then.
+-- Anyone changed since is left as they are and named in the table at the end.
+--
+-- One statement, so it runs whole or not at all, in any SQL editor. Run it once in the Supabase SQL editor; it ends
+-- with a one-row table of what it did. Running it again changes nothing more.
+with fmt (slug, n_pubs, n_talks, n_other, pubs, talks, other) as (values
+""")
+        f.write(",\n".join(f"('{s}', {a}, {b}, {c},\n  {lit(pu)},\n  {lit(t)},\n  {lit(o)})" for s, a, b, c, pu, t, o in rows))
+        f.write("""
+),
+ex (slug, exp_old, roles_old, exp, roles) as (values
+""" + ",\n".join(f"('{s}',\n  {lit(eo)},\n  {lit(ro)},\n  {lit(en)},\n  {lit(rn)})" for s, eo, ro, en, rn in exps) + """
+),
+-- teachers whose publications, talks and other lines are put in the format now
+f_ok as (
+  select p.id, f.* from public.people p join fmt f on f.slug = p.slug
+   where p.kind = 'faculty'
+     and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'pubs') = 'array' then p.profile->'pubs' end), 0) = f.n_pubs
+     and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'talks') = 'array' then p.profile->'talks' end), 0) = f.n_talks
+     and coalesce(jsonb_array_length(case when jsonb_typeof(p.profile->'other') = 'array' then p.profile->'other' end), 0) = f.n_other
+     and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
+              and coalesce(p.profile->'other', '[]'::jsonb) = f.other)),
+-- teachers whose Experience and College roles are rewritten now
+e_ok as (
+  select p.id, x.* from public.people p join ex x on x.slug = p.slug
+   where p.kind = 'faculty' and p.profile->'exp' = x.exp_old
+     and coalesce(p.profile->'college_roles', '[]'::jsonb) = x.roles_old),
+ids as (select id from f_ok union select id from e_ok),
+done as (
+  update public.people p
+     set profile = ((coalesce(p.profile, '{}'::jsonb)
+           - (case when f.id is not null then array['pubs', 'talks', 'other'] else array[]::text[] end)
+           - (case when e.id is not null then array['exp', 'college_roles'] else array[]::text[] end))
+         || case when f.id is not null and jsonb_array_length(f.pubs) > 0 then jsonb_build_object('pubs', f.pubs) else '{}'::jsonb end
+         || case when f.id is not null and jsonb_array_length(f.talks) > 0 then jsonb_build_object('talks', f.talks) else '{}'::jsonb end
+         || case when f.id is not null and jsonb_array_length(f.other) > 0 then jsonb_build_object('other', f.other) else '{}'::jsonb end
+         || case when e.id is not null then jsonb_build_object('exp', e.exp) else '{}'::jsonb end
+         || case when e.id is not null and jsonb_array_length(e.roles) > 0 then jsonb_build_object('college_roles', e.roles) else '{}'::jsonb end)
+    from ids left join f_ok f on f.id = ids.id left join e_ok e on e.id = ids.id
+   where p.id = ids.id
+  returning p.id)
+-- What happened (counted from the profiles as they were before this statement)
+select (select count(*) from f_ok) as "teachers put in the new format",
+       (select count(*) from fmt f join public.people p on p.slug = f.slug and p.kind = 'faculty'
+         where coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
            and coalesce(p.profile->'other', '[]'::jsonb) = f.other) as "already in it",
-       coalesce((select string_agg(f.slug, ', ' order by f.slug) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
-                  where f.slug not in (select slug from _done)
+       coalesce((select string_agg(f.slug, ', ' order by f.slug) from fmt f join public.people p on p.slug = f.slug and p.kind = 'faculty'
+                  where f.slug not in (select slug from f_ok)
                     and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
                              and coalesce(p.profile->'other', '[]'::jsonb) = f.other)), 'none') as "left as they were (changed since)",
-       (select count(*) from _exp_done) as "Experience lists with roles taken out",
-       coalesce((select string_agg(x.slug, ', ' order by x.slug) from _exp x join people p on p.slug = x.slug and p.kind = 'faculty'
-                  where x.slug not in (select slug from _exp_done) and p.profile->'exp' is distinct from x.exp), 'none') as "Experience left as it was (changed since)";
-commit;
+       (select count(*) from e_ok) as "Experience lists rewritten",
+       coalesce((select string_agg(x.slug, ', ' order by x.slug) from ex x join public.people p on p.slug = x.slug and p.kind = 'faculty'
+                  where x.slug not in (select slug from e_ok) and p.profile->'exp' is distinct from x.exp), 'none') as "Experience left as it was (changed since)",
+       (select count(*) from done) as "profiles changed";
 """)
     print(f"{out}: {len(exps)} Experience lists with roles taken out;", end=" ")
     print(f"{len(rows)} teachers, {sum(len(r[4]) for r in rows)} publications, {sum(len(r[5]) for r in rows)} talks, {sum(len(r[6]) for r in rows)} other lines")
