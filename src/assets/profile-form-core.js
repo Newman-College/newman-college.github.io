@@ -54,9 +54,18 @@ export function latestFirst(items, textOf = (x) => x) {
   keyed.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2] || a[1] - b[1]);
   return keyed.map((k) => k[2]);
 }
-export const POSTS = ['Principal', 'Vice-Principal', 'Professor', 'Associate Professor', 'Assistant Professor', 'Assistant Professor on Contract',
+export const POSTS = ['Principal', 'Professor', 'Associate Professor', 'Assistant Professor', 'Assistant Professor on Contract',
   'Guest Lecturer', 'Lecturer', 'Visiting Faculty', 'Postdoctoral Fellow', 'Research Associate', 'Senior Research Fellow', 'Junior Research Fellow',
   'Project Fellow', 'Scientist', 'Higher Secondary School Teacher', 'High School Teacher', 'Teacher'];
+// A role held inside an institution (Head of the Department, IQAC Coordinator, Bursar, Vice-Principal, a convener,
+// coordinator or mentor) is not a post: it goes under Institutional roles. The same rule as the website's
+// profile_format.is_role.
+const ROLE_POSTS = ['iqac coordinator', 'bursar', 'vice principal', 'vice-principal', 'head', 'head of the department'];
+const ROLE_WORDS = /\b(coordinator|co-ordinator|convener|convenor|bursar|vice[- ]principal|nodal officer|mentor|warden|programme officer|program officer|iqac)\b/i;
+export function isRolePost(text) {
+  const t = String(text ?? '').trim();
+  return ROLE_POSTS.includes(t.toLowerCase()) || ROLE_WORDS.test(t) || /(&|\band)\s*head\b|^head\s*(&|and\b)/i.test(t);
+}
 // "assistant professor" -> "Assistant Professor"; a post not in the list comes back with its capitals put right.
 export function canonicalPost(text) {
   const t = String(text ?? '').trim();
@@ -195,7 +204,7 @@ export const SECTIONS = [
   { key: 'college_roles', title: 'Institutional roles and responsibilities', kind: 'lines', add: 'Add a role', example: 'Convener, NIRF',
     help: 'Your roles and responsibilities in the college this year: committees, cells, clubs, class teacher and others.' },
   { key: 'exp', title: 'Experience', kind: 'rows', add: 'Add a post', required: true,
-    help: 'Every post you have held, including your present post at Newman College and any postdoctoral fellowship. The website lists them latest first.',
+    help: 'Every post you have held, including your present post at Newman College and any postdoctoral fellowship. Roles in the college (Head of the Department, IQAC Coordinator, Bursar, Vice-Principal, a convener or coordinator) go under Institutional roles, not here. The website lists the posts latest first.',
     fields: [
       { key: 'post', label: 'Post', kind: 'choice', options: POSTS, required: true, canon: (t) => canonicalPost(t) },
       { key: 'department', label: 'Department', example: 'Department of Chemistry', tidy: true },
@@ -457,6 +466,9 @@ export function problems(f) {
           if (fd.kind === 'year' && v && !isYear(v)) out.push({ section: s.key, row: i, field: fd.key, message: 'Write the year with four digits, for example 2019.' });
         }
 
+        if (s.key === 'exp' && isRolePost(r.post)) {
+          out.push({ section: s.key, row: i, field: 'post', message: `“${str(r.post)}” is a role in the college, not a post. Add it under Institutional roles; Experience is for posts such as Assistant Professor.` });
+        }
         if (['edu', 'exp', 'projects', 'roles'].includes(s.key) && isYear(r.from) && isYear(r.to) && Number(r.from) > Number(r.to) && !phdOngoing(r)) {
           out.push({ section: s.key, row: i, field: 'to', message: 'The end year comes before the start year.' });
         }

@@ -56,6 +56,63 @@ console.log(JSON.stringify({{ pubs: d.pubs.map((p) => t(L.formatPub(p))), talks:
 else:
     parity = "(admin panel not next to this folder: its preview not compared)"
 
+# Experience holds posts only: the website, the teacher's form and the admin panel draw the line in the same place
+core = os.path.join(HERE, "..", "src", "assets", "profile-form-core.js")
+samples = sorted({str(x[0]) for p in build.FPROF.values() for x in p.get("exp", [])} | {r for p in build.FPROF.values() for r in p.get("college_roles", [])}
+                 | {"Principal", "Vice-Principal", "Head & Assistant Professor", "Assistant Professor & Head", "IQAC Coordinator", "Bursar"})
+js = f"""
+import * as F from {json.dumps(core)};
+{"import * as A from " + json.dumps(lib) + ";" if os.path.exists(lib) else "const A = F; A.isRolePost = F.isRolePost;"}
+import {{ readFileSync }} from 'node:fs';
+const d = JSON.parse(readFileSync(0, 'utf8'));
+console.log(JSON.stringify(d.map((t) => [F.isRolePost(t), A.isRolePost(t)])));
+"""
+r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(samples), capture_output=True, text=True)
+if r.returncode:
+    problems.append("role check: " + r.stderr.strip()[:300])
+else:
+    for t, (form, admin) in zip(samples, json.loads(r.stdout)):
+        if not (PF.is_role(t) == form == admin):
+            problems.append(f"role or post decided differently for {t!r}: website {PF.is_role(t)}, form {form}, admin {admin}")
+    for slug, p in build.FPROF.items():
+        posts, _, _ = PF.split_experience(p.get("exp"), p.get("college_roles"), p.get("other"))
+        for post, org, years in posts:
+            if PF.is_role(post):
+                problems.append(f"{slug}: a role left in Experience: {post}")
+
+# The built pages: every publication and talk line as a visitor sees it, whatever data the build used
+# (the Python files or the database snapshot), on the teachers' pages, the department pages and the Publications page.
+import glob, html as _html  # noqa: E402
+SITE = os.path.join(HERE, "..", "site")
+seen_lines = 0
+def _plain(li):
+    li = re.sub(r"<i>\s*(.*?)\s*</i>", lambda m: "*" + re.sub(r"<[^>]+>", "", m.group(1)).strip() + "*", li, flags=re.S)
+    return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", li))).strip()
+def _check_line(where, text, italic):
+    global seen_lines
+    seen_lines += 1
+    if not re.search(r"(\.|[?!]\*?)$", text) or BAD.search(text.replace("*", "")) or re.search(r"\band co-authors\b|[“”]", text) \
+            or text.count("*") != (2 if italic else text.count("*")):
+        problems.append(f"{where}: {text}")
+if os.path.isdir(SITE):
+    for path in sorted(glob.glob(os.path.join(SITE, "faculty", "*.html")) + glob.glob(os.path.join(SITE, "departments", "*.html"))):
+        page = open(path, encoding="utf-8").read()
+        where = os.path.relpath(path, SITE)
+        for ul in re.findall(r'<ul class="pub"[^>]*>(.*?)</ul>', page, re.S):
+            for li in re.findall(r"<li>(.*?)</li>", ul, re.S):
+                _check_line(where, _plain(li), True)
+        m = re.search(r'<h3 class="act-h">Talks, Seminars and Programmes</h3>\s*<ul class="ticks">(.*?)</ul>', page, re.S | re.I)
+        for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S) if m else []:
+            _check_line(where, _plain(li), False)
+    pp = os.path.join(SITE, "publications.html")
+    if os.path.exists(pp):
+        for row in re.findall(r"<tr data-school.*?</tr>", open(pp, encoding="utf-8").read(), re.S):
+            cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+            seen_lines += 1
+            if not re.match(r"\s*<i>", cells[1]) or "<i>" in cells[4] or re.search(r"\band co-authors\b", _plain(cells[2])):
+                problems.append(f"publications.html: {_plain(cells[1])} | {_plain(cells[4])}")
+    parity += f"; {seen_lines} lines on the built pages checked"
+
 if problems:
     print("Publications and talks: problems found")
     for x in problems[:40]:

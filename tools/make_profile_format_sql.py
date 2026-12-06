@@ -32,6 +32,7 @@ def lit(x):
 
 def main(out):
     rows = []
+    exps = []
     for slug in sorted(build.FPROF):
         p = build.FPROF[slug]
         pubs_old = p.get("pubs", [])
@@ -48,6 +49,14 @@ def main(out):
                 pubs.append(n)
         talks2, other = PF.split_other(other_old)
         talks = [PF.normalize_talk(t) for t in talks_old] + talks2
+        # Experience keeps posts only: roles to College roles, other work to Other activities (the Head of the
+        # Department is not stored: the website takes it from the Head tick)
+        exp_old = [dict(zip(("post", "org", "years"), (list(x) + ["", "", ""])[:3])) for x in p.get("exp", [])]
+        roles_old = list(p.get("college_roles") or [])
+        posts, roles, other = PF.split_experience(p.get("exp"), roles_old, other)
+        exp_new = [dict(zip(("post", "org", "years"), x)) for x in posts]
+        if exp_new != exp_old or roles != roles_old:
+            exps.append((slug, exp_old, roles_old, exp_new, roles))
         if not (pubs_old or other_old or talks_old):
             continue
         rows.append((slug, len(pubs_old), len(talks_old), len(other_old), pubs, talks, other))
@@ -86,6 +95,24 @@ update people p
   from _done d join _fmt f on f.slug = d.slug
  where p.id = d.id;
 
+-- Experience keeps posts only (Assistant Professor, Associate Professor, Postdoctoral Fellow, ...). Roles held in
+-- the college (IQAC Coordinator, Bursar, Vice-Principal, a mentor) move to College roles and other work to Other
+-- activities; "& Head" leaves the post (the website shows the Head of the Department from the Head tick).
+-- Only for a teacher whose Experience and College roles are still exactly as they were on 6 December 2026.
+create temp table _exp (slug text primary key, exp_old jsonb, roles_old jsonb, exp jsonb, roles jsonb) on commit drop;
+insert into _exp values
+""" + ",\n".join(f"('{s}',\n  {lit(eo)},\n  {lit(ro)},\n  {lit(en)},\n  {lit(rn)})" for s, eo, ro, en, rn in exps) + """;
+create temp table _exp_done on commit drop as
+select p.id, x.slug from people p join _exp x on x.slug = p.slug
+ where p.kind = 'faculty' and p.profile->'exp' = x.exp_old
+   and coalesce(p.profile->'college_roles', '[]'::jsonb) = x.roles_old;
+update people p
+   set profile = (coalesce(p.profile, '{}'::jsonb) - 'exp' - 'college_roles')
+       || jsonb_build_object('exp', x.exp)
+       || case when jsonb_array_length(x.roles) > 0 then jsonb_build_object('college_roles', x.roles) else '{}'::jsonb end
+  from _exp_done d join _exp x on x.slug = d.slug
+ where p.id = d.id;
+
 -- What happened: the number put in the new format now, those already in it, and anyone left as they were
 select (select count(*) from _done) as "teachers put in the new format",
        (select count(*) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
@@ -95,10 +122,14 @@ select (select count(*) from _done) as "teachers put in the new format",
        coalesce((select string_agg(f.slug, ', ' order by f.slug) from _fmt f join people p on p.slug = f.slug and p.kind = 'faculty'
                   where f.slug not in (select slug from _done)
                     and not (coalesce(p.profile->'pubs', '[]'::jsonb) = f.pubs and coalesce(p.profile->'talks', '[]'::jsonb) = f.talks
-                             and coalesce(p.profile->'other', '[]'::jsonb) = f.other)), 'none') as "left as they were (changed since)";
+                             and coalesce(p.profile->'other', '[]'::jsonb) = f.other)), 'none') as "left as they were (changed since)",
+       (select count(*) from _exp_done) as "Experience lists with roles taken out",
+       coalesce((select string_agg(x.slug, ', ' order by x.slug) from _exp x join people p on p.slug = x.slug and p.kind = 'faculty'
+                  where x.slug not in (select slug from _exp_done) and p.profile->'exp' is distinct from x.exp), 'none') as "Experience left as it was (changed since)";
 commit;
 """)
-    print(f"{out}: {len(rows)} teachers, {sum(len(r[4]) for r in rows)} publications, {sum(len(r[5]) for r in rows)} talks, {sum(len(r[6]) for r in rows)} other lines")
+    print(f"{out}: {len(exps)} Experience lists with roles taken out;", end=" ")
+    print(f"{len(rows)} teachers, {sum(len(r[4]) for r in rows)} publications, {sum(len(r[5]) for r in rows)} talks, {sum(len(r[6]) for r in rows)} other lines")
 
 
 if __name__ == "__main__":

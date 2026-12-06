@@ -39,6 +39,31 @@ def pub_parts(p):
     return _s(p.get("authors")), _s(p.get("title")), _s(p.get("venue")), _s(p.get("volume")), _s(p.get("year"))
 
 
+# The kind of a publication, for the Publications page's Type column, from the tidied entry alone (so the
+# website's own data and the database give the same answer): a DOI with an ISBN (Springer 10.1007/978-…,
+# Elsevier 10.1016/b978-…), editors in the venue or the authors, or a venue that ends with a book publisher.
+_CONFERENCE = ("conference", "proceedings", "symposium", "workshop", "congress", "seminar", "icm", "isit", "itw")
+_BOOK_WORDS = ("book", "chapter", "edited", "isbn", "handbook")
+_PUBLISHERS = {"Springer", "Elsevier", "Wiley", "CRC Press", "Routledge", "IGI Global", "Taylor & Francis", "Taylor and Francis",
+               "Bentham Science", "Apple Academic Press", "De Gruyter"}
+_PUBLISHER_WORD = re.compile(r"\b(Press|Publishers|Publishing|Publications|Publication|Books|Prakashan)$")
+def pub_kind(p):
+    """'Journal', 'Conference', 'Book or chapter', or '' when the entry names no journal, conference or book."""
+    a, t, v, vol, y = pub_parts(p)
+    if not v:
+        return ""
+    vl = v.lower()
+    if any(k in vl for k in _CONFERENCE):
+        return "Conference"
+    parts = [x.strip() for x in v.split(",")]
+    if len(parts) == 1 and v in _PUBLISHERS and re.search(r"\barticle\b", t, re.I):
+        return "Journal"                                  # "Research article in an Elsevier journal": the journal is not named yet
+    if re.search(r"/b?978-", _s(p.get("doi"))) or "(eds." in v or a.endswith("(eds.)") \
+            or any(x in _PUBLISHERS or _PUBLISHER_WORD.search(x) for x in parts) or any(k in vl for k in _BOOK_WORDS):
+        return "Book or chapter"
+    return "Journal"
+
+
 def pub_html(p, doi=None):
     a, t, v, vol, y = pub_parts(p)
     title = _e(t)
@@ -78,6 +103,8 @@ def talk_text(t):
 # Journal names written in short (PubMed style) and venues that carried the volume, issue or pages.
 # Each becomes (journal, volume); the issue and the pages are not part of the format.
 VENUE_FIX = {
+    "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (ISBN 978-1-105-89284-4)": ("Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (eds. Krishnakumar M. V., Xavier Kurian P., Bany Joy)", ""),
+    "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth": ("Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (eds. Krishnakumar M. V., Xavier Kurian P., Bany Joy)", ""),
     "Arch Physiol Biochem. 121 (1): 1-12": ("Archives of Physiology and Biochemistry", "121"),
     "Biochem Biophys Rep. 10:46–51": ("Biochemistry and Biophysics Reports", "10"),
     "Biochem Cell Biol. 91(5): 350-356": ("Biochemistry and Cell Biology", "91"),
@@ -154,7 +181,7 @@ VENUE_FIX = {
     "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (ISBN 978-1-105-89284-4)":
         ("edited by Krishnakumar M. V., Xavier Kurian P. and Bany Joy", ""),
     "Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (edited book)":
-        ("Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth", ""),
+        ("Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (eds. Krishnakumar M. V., Xavier Kurian P., Bany Joy)", ""),
     "The Fragile Web: Climate Change, Biodiversity, Ecosystem Health and Sustainability (ISBN 978-1-105-48642-5)":
         ("edited by Brilliant R. and Vincy M. V.", ""),
     "Man, Nature and Sustainability (Scholars' Press), pp. 174–183": ("Man, Nature and Sustainability, Scholars' Press", ""),
@@ -280,6 +307,9 @@ def tidy_venue(v, doi=None):
             return book, "", found
     v = re.sub(r"\s*\(ISBN[^)]*\)", "", v)
     v = re.sub(r"\s*\(UGC-CARE\)$", "", v)
+    if v in VENUE_FIX:                                                # the same venue, once its ISBN is taken off
+        name, vol = VENUE_FIX[v]
+        return name, vol, found
     m = re.match(r"^chapter in (.+?) \(([^()]+)\)$", v)                 # chapter in Handbook of Biomass (Springer)
     if m:
         return f"{m.group(1)}, {m.group(2)}", "", found
@@ -313,6 +343,10 @@ def normalize_pub(x, doi=None):
     out = {"authors": tidy_authors(a), "title": tidy_title(t), "venue": venue, "volume": vol or vol2, "year": _s(y)}
     if doi or found:
         out["doi"] = _s(doi or found)
+    # An edited book never links to one of its chapters: a chapter can carry the book's own title, so a
+    # look-up by title could otherwise hand the editors' entry a chapter's DOI.
+    if out["authors"].endswith("(eds.)") and re.search(r"(_\d+|\.ch\d+)$", out.get("doi", "")):
+        del out["doi"]
     return out
 
 
@@ -552,3 +586,53 @@ def split_other(lines):
         elif s:
             other.append(tidy_line(s))
     return talks, other
+
+
+# ---------------------------------------------------------------- Experience: posts only
+# Experience lists posts (Postdoctoral Fellow, Assistant Professor, Assistant Professor on Contract, Associate Professor,
+# Guest Lecturer, Principal, ...). A role held inside an institution (Head of the Department, IQAC Coordinator, Bursar,
+# Vice-Principal, a mentor or coordinator) goes to College roles; work that is neither goes to Other activities.
+# The Head of the Department is taken from the teacher's Head tick, never from the Experience text.
+ROLE_POSTS = {"iqac coordinator", "bursar", "vice principal", "vice-principal", "student mentor, ugc stride project"}
+OTHER_POSTS = {"research work", "academic counsellor in economics"}
+POST_RENAME = {"UGC JRF/SRF": "Junior and Senior Research Fellow (UGC)"}
+_ROLE_WORDS = re.compile(r"\b(coordinator|co-ordinator|convener|convenor|bursar|vice[- ]principal|nodal officer|mentor|warden|"
+                         r"programme officer|program officer|iqac)\b", re.I)
+_HEAD = re.compile(r"\s*(&|and)\s*Head\b|^Head\s*(&|and)\s*", re.I)
+
+
+def _key(t):
+    return re.sub(r"[^a-z0-9]", "", _s(t).lower().replace("vice-principal", "viceprincipal"))
+
+
+def is_role(post):
+    """A role inside an institution rather than a post: for the teacher's form and the admin panel."""
+    p = _s(post)
+    return p.lower() in ROLE_POSTS or bool(_ROLE_WORDS.search(p) or _HEAD.search(p)) or p.lower() in ("head", "head of the department")
+
+
+def split_experience(exp, roles=None, other=None):
+    """(posts, roles, other): Experience rows (post, organisation, years) with roles and other work taken out,
+    the roles added to College roles and the rest to Other activities (each once)."""
+    posts, roles, other = [], list(roles or []), list(other or [])
+    have_roles, have_other = {_key(r) for r in roles}, {_key(o) for o in other}
+    for row in exp or []:
+        post, org, years = (list(row) + ["", "", ""])[:3]
+        post, org, years = _s(post), _s(org), _s(years)
+        post = POST_RENAME.get(post, post)
+        if post.lower() in OTHER_POSTS:
+            line = tidy_line(", ".join(x for x in (post, org, years) if x))
+            if _key(line) not in have_other:
+                other.append(line); have_other.add(_key(line))
+            continue
+        if post.lower() in ROLE_POSTS or (_ROLE_WORDS.search(post) and not _HEAD.search(post)):
+            line = post + (f" ({years})" if years and not years.endswith("–") and years.lower() != "present" else "")
+            if _key(post) not in have_roles and _key(line) not in have_roles:
+                roles.append(line); have_roles.add(_key(line))
+            continue
+        post = _HEAD.sub(lambda m: "" if m.group(0).lstrip().lower().startswith("head") else "", post).strip()
+        if org.startswith("Department of ") and ", " in org:            # "Department of Economics, Newman College, Thodupuzha"
+            dept, org = org.split(", ", 1)
+            post = f"{post}, {dept}"
+        posts.append((post, org, years))
+    return posts, roles, other

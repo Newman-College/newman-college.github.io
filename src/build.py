@@ -1482,7 +1482,7 @@ def experience(f, d, p):
     if not any("Newman College" in org for rl, org, y in exp):
         m = _POST.search(f["desig"])
         if m:
-            post = m.group(1) + (" and Head" if f.get("head") else "")
+            post = m.group(1)                              # the headship is a college role, not a post
             exp.insert(0, (f'{post}, {d["title"]}', "Newman College, Thodupuzha", "Present"))
     def key(x):
         rl, org, y = x
@@ -1500,7 +1500,14 @@ def build_faculty_profile(f, dslug):
     d = DEPARTMENTS[dslug]
     si, sname, sslugs = school_of(dslug)
     ssl = SCHOOLS_FULL[si][0]
-    p = FPROF.get(slug, {})
+    p = dict(FPROF.get(slug, {}))
+    # Experience keeps posts only: roles go to College roles (the Head of the Department from the Head tick) and
+    # other work to Other activities (profile_format.split_experience).
+    _posts, _roles, _other = PF.split_experience(p.get("exp"), p.get("college_roles"), p.get("other"))
+    _sec = re.search(r"&\s*Head,\s*([A-Za-z][A-Za-z &]+?)\s*(?:·|$)", f["desig"])   # "Assistant Professor & Head, Statistics"
+    if (f.get("head") or _sec) and not any(re.match(r"head\b", r, re.I) for r in _roles):
+        _roles.insert(0, f'Head, Department of {_sec.group(1)}' if _sec else f'Head, {d["title"]}')
+    p.update(exp=_posts, college_roles=_roles, other=_other)
     desig = f["desig"].replace(" · ", "; ")
     about = f'{f["name"]} is a member of the {d["title"]} at Newman College, Thodupuzha ({desig}).'
     if slug in ABOUT_OVERRIDE:
@@ -1581,7 +1588,7 @@ def build_faculty_profile(f, dslug):
     pnote = ("The phone number shown is the official contact number of this office. Personal e-mail addresses are not shown." if phone
              else "Personal phone numbers and personal e-mail addresses are not shown.")
     body = head + f'<div class="wrap prof"><div>{main}<p class="note">{pnote}</p></div>{side}</div>'
-    st = " ".join([f["name"], f["desig"], f["qual"], d["name"]] + p.get("interests", []) + [t for a, t, v, y in p.get("pubs", [])])
+    st = " ".join([f["name"], f["desig"], f["qual"], d["name"]] + p.get("interests", []) + [x[1] for x in p.get("pubs", [])])
     layout(f"faculty/{slug}.html", f["name"], body, "academics", desc=about[:155], search_text=st, kind="person", sub=f'{f["desig"]}, {d["name"]}')
 
 
@@ -1808,7 +1815,8 @@ def dept_page(slug):
     ph = table(["#", "Name"] + (["Guide"] if _pg else []) + (["Thesis title"] if _pt else []) + ["Year"], [(i + 1, e(n)) + ((scholar_guide({"guide": g}) if g else "—",) if _pg else ()) + ((e(t) or "—",) if _pt else ()) + (y or "—",) for i, (n, t, y, g) in enumerate(_pr)]) if rs["phds"] else todo("PhDs produced — name, guide, thesis title and year of award.")
     pj = table(["#", "Project", "Investigator", "Agency", "Amount (₹)"], [(i + 1, e(t), e(p), e(a), m) for i, (t, p, a, m) in enumerate(rs["projects"])], num_cols=(4,)) if rs["projects"] else todo("Funded research projects — title, investigator, agency, amount and period.")
     if d["publications"]:
-        pl = "".join(f'<li>{f"<span class=y>{y}</span>" if y else ""}{e(a) + ", " if a else ""}“{e(t)}”{", <i>" + e(v) + "</i>" if v else ""}</li>' for a, t, v, y in d["publications"])
+        # Authors, Title (italics), Journal or conference, Vol. 12, 2024.  (profile_format.py; latest first)
+        pl = "".join(f'<li>{PF.pub_html(p, p.get("doi"))}</li>' for p in d["publications"])
         pb = f'<ul class="pub">{pl}</ul><p class="note" style="margin-top:12px">{len(d["publications"])} publications by the department\'s teachers, from their profiles and the college\'s posts. <a href="{{R}}publications.html?dept={slug}">Sort and search them on the Publications page</a>.</p>'
     else:
         pb = (f'<p>{e(d["pub_note"])}</p>' if d.get("pub_note") else "") + todo("Faculty publications — journal articles, books and chapters, with DOI links and indexing (Scopus/WoS/UGC-CARE).")

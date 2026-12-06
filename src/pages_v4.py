@@ -10,6 +10,7 @@ from build import *
 from data_pages import *
 import content_notices
 import db_content
+import profile_format as PF
 import scholarships_2627 as SCH
 import sys
 from committees_view import members as tf_members, mem_rows as tf_rows, canon as tf_canon, split_note
@@ -261,36 +262,40 @@ def build_facilities():
     layout("facilities.html", "Facilities", body, "campus", search_text=st)
 
 # ---------------------------------------------------------------- publications
-def pub_type(v):
-    vl = (v or "").lower()
-    if any(k in vl for k in ("conference", "proceedings", "symposium", "workshop", "congress", "seminar", "icm", "isit", "itw")): return "Conference"
-    if any(k in vl for k in ("book", "chapter", "press", "publisher", "isbn", "edited", "springer nature singapore")): return "Book or chapter"
-    return "Journal"
-
+_PUBS_CACHE = []
 def collect_pubs():
+    """Every publication on the site, once, each in the one format (profile_format.py): the teachers' profiles,
+    the department lists and the college's posts. The department pages and the Publications page both use it."""
+    if _PUBS_CACHE: return _PUBS_CACHE
     seen = {}; out = []
-    def add(title, authors, venue, year, s, via):
-        key = re.sub(r"[^a-z0-9]", "", title.lower())[:70]
+    def add(x, s, via, slug=None):
+        t = x[1]
+        doi = (B.PUB_DOI.get((slug, B._tkey(t))) if slug else None) or B.DOI_BY_TITLE.get(B._tkey(t))
+        pub = PF.normalize_pub(tuple(x), doi)
+        if not pub: return                       # listed twice under another title
+        key = re.sub(r"[^a-z0-9]", "", pub["title"].lower())[:70]
         if not key or key in seen: return
         seen[key] = 1
         si, sname, _ = school_of(s)
-        yr = re.search(r"(19|20)\d\d", str(year or ""))
-        out.append({"title": title, "authors": authors, "venue": venue, "year": yr.group(0) if yr else "", "dept": s, "school": SCHOOLS_FULL[si][0], "via": via, "type": pub_type(venue)})
+        yr = re.search(r"(19|20)\d\d", str(pub["year"] or ""))
+        pub["year"] = yr.group(0) if yr else ""
+        out.append({**pub, "dept": s, "school": SCHOOLS_FULL[si][0], "via": via, "type": PF.pub_kind(pub)})
     for s in ORDER:
         for f in DEPARTMENTS[s]["faculty"]:
             sl = fac_slug(f["name"])
-            for a, t, v, y in FPROF.get(sl, {}).get("pubs", []):
-                add(t, a, v, y, s, (f["name"], sl))
-        for a, t, v, y in (DEPARTMENTS[s].get("publications") or []):
-            add(t, a, v, y, s, None)
+            for x in FPROF.get(sl, {}).get("pubs", []):   # a database entry also carries the volume as a fifth value
+                add(x, s, (f["name"], sl), sl)
+        for x in (DEPARTMENTS[s].get("publications") or []):
+            add(x, s, None)
     for a, t, v, y, s, code, names, dd in INSTA_PUBS:
         if t in B.SUPERSEDED: continue          # replaced by the same work's OpenAlex record
-        add(t, a, v, y, s, None)
-    for (a, t, v, y), s, doi in db_content.dept_publications():   # entered in the admin without a teacher
+        add((a, t, v, y), s, None)
+    for x, s, doi in db_content.dept_publications():   # entered in the admin without a teacher
         if s in DEPARTMENTS:
-            add(t, a, v, y, s, None)
-            if doi: B.DOI_BY_TITLE[B._tkey(t)] = doi
-    return sorted(out, key=lambda p: (p["year"] or "0000"), reverse=True)
+            if doi: B.DOI_BY_TITLE[B._tkey(x[1])] = doi
+            add(x, s, None)
+    _PUBS_CACHE.extend(sorted(out, key=lambda p: (p["year"] or "0000"), reverse=True))
+    return _PUBS_CACHE
 
 def build_publications():
     pubs = collect_pubs()
@@ -298,9 +303,11 @@ def build_publications():
     for p in pubs:
         auth = e(p["authors"]) if p["authors"] else f'{e(p["via"][0])} <span class="meta">(co-authors not listed)</span>' if p["via"] else "—"
         via = f'<span class="via">From the profile of <a href="{{R}}faculty/{p["via"][1]}.html">{e(p["via"][0])}</a></span>' if p["via"] else ""
-        rows += (f'<tr data-school="{p["school"]}" data-dept="{p["dept"]}" data-type="{p["type"]}"><td class="sn"></td><td class="t">{(f'<a href="https://doi.org/{e(B.DOI_BY_TITLE[re.sub(r"[^a-z0-9]", "", p["title"].lower())[:60]])}" target="_blank" rel="noopener">{e(p["title"])}</a>' if re.sub(r"[^a-z0-9]", "", p["title"].lower())[:60] in B.DOI_BY_TITLE else e(p["title"]))}</td>'
-                 f'<td>{auth}{via}</td><td><a href="{{R}}departments/{p["dept"]}.html">{e(DEPARTMENTS[p["dept"]]["name"])}</a></td><td><i>{e(p["venue"]) or "—"}</i></td>'
-                 f'<td>{p["type"]}</td><td>{p["year"] or "—"}</td></tr>')
+        title = f'<a href="https://doi.org/{e(p["doi"])}" target="_blank" rel="noopener">{e(p["title"])}</a>' if p.get("doi") else e(p["title"])
+        venue = e(p["venue"]) + (f', Vol. {e(p["volume"])}' if p.get("volume") else "")
+        rows += (f'<tr data-school="{p["school"]}" data-dept="{p["dept"]}" data-type="{p["type"]}"><td class="sn"></td><td class="t"><i>{title}</i></td>'
+                 f'<td>{auth}{via}</td><td><a href="{{R}}departments/{p["dept"]}.html">{e(DEPARTMENTS[p["dept"]]["name"])}</a></td><td>{venue or "—"}</td>'
+                 f'<td>{p["type"] or "—"}</td><td>{p["year"] or "—"}</td></tr>')
     cnt = {}
     for p in pubs: cnt[p["school"]] = cnt.get(p["school"], 0) + 1
     tabs = f'<button type="button" data-ftab="" class="on">All schools<small>{len(pubs)}</small></button>' + "".join(
@@ -1159,7 +1166,7 @@ def main():
     db_content.apply(B, sys.modules[__name__])   # teachers, profiles, staff and items from the admin panel, if a snapshot exists
     _allpubs = collect_pubs()
     for s in ORDER:
-        DEPARTMENTS[s]["publications"] = [(p["authors"] or (p["via"][0] if p["via"] else ""), p["title"], p["venue"], p["year"]) for p in _allpubs if p["dept"] == s]
+        DEPARTMENTS[s]["publications"] = [dict(p, authors=p["authors"] or (p["via"][0] if p["via"] else "")) for p in _allpubs if p["dept"] == s]
     B.build_home(); B.build_about(); build_admin(); G.build_governance_pages(); build_academics(); B.build_departments_index()
     for s in ORDER: B.dept_page(s)
     for i in range(len(SCHOOLS_FULL)): B.build_school(i)

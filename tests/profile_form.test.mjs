@@ -186,3 +186,15 @@ test('problems are found and say where', () => {
   f.exp = [];
   assert.ok(F.problems(f).some((x) => x.section === 'exp' && !x.field), 'experience is required');
 });
+
+test('Experience holds posts only: roles in the college are refused with a clear message', () => {
+  for (const r of ['IQAC Coordinator', 'Bursar', 'Vice-Principal', 'Assistant Professor & Head', 'Head & Assistant Professor', 'Coordinator, Arts Club'])
+    assert.equal(F.isRolePost(r), true, r);
+  for (const p of ['Principal', 'Assistant Professor', 'Assistant Professor on Contract', 'Associate Professor', 'Postdoctoral Fellow', 'Guest Lecturer'])
+    assert.equal(F.isRolePost(p), false, p);
+  assert.ok(!F.POSTS.includes('Vice-Principal'));
+  const f = F.formFromProfile({}, {});
+  f.exp = [{ post: 'IQAC Coordinator', org: 'Newman College, Thodupuzha', from: '2024', to: '' }];
+  const msg = F.problems(f).find((x) => x.section === 'exp' && x.field === 'post');
+  assert.ok(msg && msg.message.includes('is a role in the college'), JSON.stringify(msg));
+});
