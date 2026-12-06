@@ -29,6 +29,31 @@ const TEST_RE = { net: /\bNET\b/, jrf: /\bJRF\b/, set: /\b(K-?)?SET\b|\bSLET\b/ 
 // A rank, a medal or a fellowship written with a degree, e.g. "MSc, Chemistry (fourth rank)": shown under Awards.
 export const DISTINCTION_RE = /\b(rank|ranks|rank holder|medal|medallist|topper|top scorer|gold|silver|prize|award|scholarship|fellowship|JRF|SRF)\b/i;
 const ONGOING_RE = /^(ongoing|pursuing|in progress)$/i;
+const SUBMITTED_RE = /^thesis submitted$/i;
+// Class or grade of a degree, shown with it: "MA, English (First Class)".
+export const GRADES = ['First Class with Distinction', 'Distinction', 'First Class', 'Second Class', 'Third Class', 'Pass'];
+const GRADE_RE = /^((first|second|third)\s+class(\s+with\s+distinction)?|distinction|pass|O|A\+|A|B\+|B|C\+?)(\s+grade)?$/i;
+const canonicalGrade = (t) => GRADES.find((g) => g.toLowerCase() === String(t ?? '').trim().toLowerCase().replace(/\s+/g, ' ')) ?? String(t ?? '').trim();
+export const PHD_STATUS = [['awarded', 'Awarded'], ['ongoing', 'Ongoing'], ['submitted', 'Thesis submitted']];
+const PHD_NOTE = { ongoing: 'ongoing', submitted: 'thesis submitted' };
+const phdOpen = (r) => String(r?.level ?? '') === 'phd' && ['ongoing', 'submitted'].includes(String(r?.phd_status ?? ''));
+const phdOngoing = (r) => String(r?.level ?? '') === 'phd' && String(r?.phd_status ?? '') === 'ongoing';
+const phdSubmitted = (r) => String(r?.level ?? '') === 'phd' && String(r?.phd_status ?? '') === 'submitted';
+
+// Latest first, the same rule as the website build (latest_first in build.py): lines still going on come first,
+// newest start first; then by the last year, newest first; lines with no year stay in their order at the end.
+function yearsKey(text) {
+  const t = String(text ?? '');
+  const ys = (t.match(/(?:19|20)\d\d/g) ?? []).map(Number);
+  if (!ys.length) return [2, 0, 0];
+  if (/(?:19|20)\d\d\s*[–—-]\s*(?:$|\)|;|,|present|ongoing|till|to date)/i.test(t) || /\((ongoing|thesis submitted)\)/i.test(t)) return [0, -ys[0], 0];
+  return [1, -Math.max(...ys), -ys[0]];
+}
+export function latestFirst(items, textOf = (x) => x) {
+  const keyed = (items ?? []).map((x, i) => [yearsKey(textOf(x)), i, x]);
+  keyed.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2] || a[1] - b[1]);
+  return keyed.map((k) => k[2]);
+}
 export const POSTS = ['Principal', 'Vice-Principal', 'Professor', 'Associate Professor', 'Assistant Professor', 'Assistant Professor on Contract',
   'Guest Lecturer', 'Lecturer', 'Visiting Faculty', 'Postdoctoral Fellow', 'Research Associate', 'Senior Research Fellow', 'Junior Research Fellow',
   'Project Fellow', 'Scientist', 'Higher Secondary School Teacher', 'High School Teacher', 'Teacher'];
@@ -83,10 +108,14 @@ export function smartCase(text) {
 export function parseDegree(text) {
   let t = str(text);
   let ongoing = false;
+  let submitted = false;
+  let grade = '';
   const marks = [];
   t = t.replace(/\s*\(([^()]*)\)/g, (m, inner) => {
     const v = inner.trim();
     if (ONGOING_RE.test(v)) { ongoing = true; return ''; }
+    if (SUBMITTED_RE.test(v)) { submitted = true; return ''; }
+    if (!grade && GRADE_RE.test(v)) { grade = canonicalGrade(v); return ''; }
     if (DISTINCTION_RE.test(v)) { marks.push(v); return ''; }
     return m;
   }).trim();
@@ -97,7 +126,7 @@ export function parseDegree(text) {
   }
   subject = subject.replace(/^in\s+/i, '');
   const distinction = marks.map((x, i) => (i ? x : x.charAt(0).toUpperCase() + x.slice(1))).join('; ');
-  return { degree: deg, subject, distinction, ongoing };
+  return { degree: deg, subject, distinction, ongoing, submitted, grade };
 }
 
 // "Mahatma Gandhi University, Kottayam" -> university; "St. Thomas College, Pala" -> college;
@@ -143,22 +172,26 @@ const YEAR = { kind: 'year', width: 'year' };
 // rows: a list of entries, each with these fields. lines: a list of single lines.
 export const SECTIONS = [
   { key: 'edu', title: 'Education and qualifications', kind: 'rows', add: 'Add a qualification', required: true,
-    help: 'Every degree, the latest first. Your postgraduate degree (PG) is required; add UG, MPhil, PhD, BEd and others too.',
+    help: 'Every degree, in any order: the website lists them latest first. Your postgraduate degree (PG) is required; add UG, MPhil, PhD, BEd and others too. For a PhD not yet awarded, choose Ongoing or Thesis submitted as its status.',
     fields: [
       { key: 'level', label: 'Level', kind: 'select', options: [['', 'Choose the level'], ...FORM_EDU_LEVELS], required: true, redraw: true },
       { key: 'degree', label: 'Degree', kind: 'choice', optionsBy: DEGREES, dependsOn: 'level', required: true, canon: (t, r) => canonicalDegree(t, r.level) },
+      { key: 'phd_status', label: 'Status', kind: 'select', options: PHD_STATUS, show: (r) => r.level === 'phd', redraw: true },
       { key: 'subject', label: 'Subject', example: 'Chemistry', tidy: true, required: true },
-      { key: 'institution', label: 'College, institution or department', example: 'St. Thomas College, Pala', tidy: true },
+      { key: 'institution', label: 'College, institution or department', example: 'St. Thomas College, Pala', tidy: true,
+        labelFor: (r) => (r.level === 'phd' ? 'Research centre' : null), exampleFor: (r) => (r.level === 'phd' ? 'Research Centre in Chemistry, Newman College' : null),
+        requiredFor: (r) => phdOpen(r) },
       { key: 'university', label: 'University or board', example: 'Mahatma Gandhi University', tidy: true, required: true },
-      { key: 'ongoing', label: 'Not yet awarded (ongoing)', kind: 'check', show: (r) => r.level === 'phd', redraw: true },
       { key: 'from', label: 'From (year)', ...YEAR, required: true },
-      { key: 'to', label: 'To (year)', ...YEAR, required: true, help: 'The year you passed.', show: (r) => !(r.level === 'phd' && r.ongoing === 'yes') },
+      { key: 'to', label: 'To (year)', ...YEAR, required: true, help: 'The year you passed.', show: (r) => !phdOngoing(r),
+        labelFor: (r) => (phdSubmitted(r) ? 'Thesis submitted in (year)' : null), helpFor: (r) => (phdSubmitted(r) ? '' : null) },
+      { key: 'grade', label: 'Class or grade (optional)', kind: 'choice', options: GRADES, blank: 'Not given', show: (r) => r.level !== 'phd' },
       { key: 'distinction', label: 'Rank or medal, if any', example: 'First rank', wide: true, help: 'It is listed under Awards and recognition.' }],
     tests: TESTS },
   { key: 'college_roles', title: 'Institutional roles and responsibilities', kind: 'lines', add: 'Add a role', example: 'Convener, NIRF',
     help: 'Your roles and responsibilities in the college this year: committees, cells, clubs, class teacher and others.' },
   { key: 'exp', title: 'Experience', kind: 'rows', add: 'Add a post', required: true,
-    help: 'Every post you have held, the latest first, including your present post at Newman College and any postdoctoral fellowship.',
+    help: 'Every post you have held, including your present post at Newman College and any postdoctoral fellowship. The website lists them latest first.',
     fields: [
       { key: 'post', label: 'Post', kind: 'choice', options: POSTS, required: true, canon: (t) => canonicalPost(t) },
       { key: 'department', label: 'Department', example: 'Department of Chemistry', tidy: true },
@@ -270,10 +303,10 @@ export function formFromProfile(profile = {}, person = {}) {
       const y = splitYears(r.years, 'to');
       let level = str(r.level);
       if (!level || level === 'other' || level === 'net') level = levelOfDegree(d.degree) || (level === 'net' ? '' : level);
-      const ongoing = d.ongoing && level === 'phd';
+      const status = level === 'phd' ? (d.submitted ? 'submitted' : d.ongoing ? 'ongoing' : 'awarded') : '';
       const place = splitInstitution(r.institution);
-      return { level, degree: canonicalDegree(d.degree, level), subject: d.subject, institution: place.institution, university: place.university,
-        ongoing: ongoing ? 'yes' : '', from: y.from || (ongoing ? y.to : ''), to: ongoing ? '' : y.to, distinction: d.distinction };
+      return { level, degree: canonicalDegree(d.degree, level), phd_status: status, subject: d.subject, institution: place.institution, university: place.university,
+        from: y.from || (status === 'ongoing' ? y.to : ''), to: status === 'ongoing' ? '' : y.to, grade: d.grade, distinction: d.distinction };
     }),
     tests: Object.fromEntries(TESTS.map(([k]) => [k, rows('edu').some((r) => TEST_RE[k].test(str(r.degree)) && (isTestLine(r) || k === 'jrf')) ? 'yes' : ''])),
     exp: [...rows('exp').map((r) => {
@@ -312,23 +345,24 @@ export function profileFromForm(f) {
   const cr = (f.college_roles ?? []).map(str).filter(Boolean);
   if (cr.length) p.college_roles = cr;
   const eduRows = (f.edu ?? []).filter((r) => filled(r, ['degree', 'subject', 'institution', 'university', 'from', 'to', 'distinction']));
-  const edu = eduRows.map((r) => {
-    const ongoing = str(r.level) === 'phd' && r.ongoing === 'yes';
+  const edu = latestFirst(eduRows.map((r) => {
+    const open = phdOpen(r);
+    const grade = str(r.level) !== 'phd' && str(r.grade) ? ` (${canonicalGrade(r.grade)})` : '';
     return {
       level: str(r.level) || 'other',
-      degree: [canonicalDegree(r.degree, r.level), smartCase(r.subject)].filter(Boolean).join(', ') + (ongoing ? ' (ongoing)' : ''),
+      degree: [canonicalDegree(r.degree, r.level), smartCase(r.subject)].filter(Boolean).join(', ') + grade + (open ? ` (${PHD_NOTE[r.phd_status]})` : ''),
       institution: [smartCase(r.institution), smartCase(r.university)].filter(Boolean).join(', '),
-      years: ongoing ? joinYears(r.from, '', true) : joinYears(r.from, r.to, true),
+      years: phdOngoing(r) ? joinYears(r.from, '', true) : joinYears(r.from, r.to, true),
     };
-  });
+  }), (r) => `${r.years} ${r.degree}`);
   const passed = TESTS.filter(([k]) => f.tests?.[k] === 'yes').map(([k]) => TEST_NAMES[k]);
   if (passed.length) edu.push({ level: 'net', degree: andList(passed), institution: '', years: '' });
   if (edu.length) p.edu = edu;
-  const exp = (f.exp ?? []).filter((r) => filled(r, ['post', 'department', 'org', 'from', 'to'])).map((r) => ({
+  const exp = latestFirst((f.exp ?? []).filter((r) => filled(r, ['post', 'department', 'org', 'from', 'to'])).map((r) => ({
     post: [canonicalPost(r.post), smartCase(r.department)].filter(Boolean).join(', '),
     org: smartCase(r.org),
     years: joinYears(r.from, r.to, true),
-  }));
+  })), (r) => r.years);
   if (exp.length) p.exp = exp;
   const interests = (f.interests ?? []).map(str).filter(Boolean);
   if (interests.length) p.interests = interests;
@@ -412,14 +446,15 @@ export function problems(f) {
           let need = fd.required;
           if (s.key === 'edu' && fd.key === 'subject') need = NEEDS_SUBJECT.includes(str(r.level));
           if (s.key === 'edu' && fd.key === 'university') need = str(r.level) !== 'postdoc';
-          if (s.key === 'edu' && fd.key === 'institution') need = str(r.level) === 'postdoc';
-          if (need && !v) out.push({ section: s.key, row: i, field: fd.key, message: fd.kind === 'select' || fd.kind === 'choice' ? `Choose the ${fd.label.toLowerCase()}.` : `${fd.label} is needed.` });
+          if (fd.requiredFor) need = fd.requiredFor(r);
+          const label = fd.labelFor?.(r) ?? fd.label;
+          if (need && !v) out.push({ section: s.key, row: i, field: fd.key, message: fd.kind === 'select' || fd.kind === 'choice' ? `Choose the ${label.toLowerCase()}.` : `${label} is needed.` });
           if (fd.kind === 'year' && v && !isYear(v)) out.push({ section: s.key, row: i, field: fd.key, message: 'Write the year with four digits, for example 2019.' });
         }
         if (s.key === 'pubs' && str(r.doi) && !/^(https?:\/\/(dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/i.test(str(r.doi))) {
           out.push({ section: s.key, row: i, field: 'doi', message: 'A DOI starts with 10., for example 10.1016/j.molstruc.2021.131740.' });
         }
-        if (['edu', 'exp', 'projects', 'roles'].includes(s.key) && isYear(r.from) && isYear(r.to) && Number(r.from) > Number(r.to) && !(r.level === 'phd' && r.ongoing === 'yes')) {
+        if (['edu', 'exp', 'projects', 'roles'].includes(s.key) && isYear(r.from) && isYear(r.to) && Number(r.from) > Number(r.to) && !phdOngoing(r)) {
           out.push({ section: s.key, row: i, field: 'to', message: 'The end year comes before the start year.' });
         }
       });

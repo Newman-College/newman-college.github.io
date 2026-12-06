@@ -73,7 +73,10 @@ function currentPhotoUrl(data) {
 const OTHER = '__other';
 
 // One answer box. row is the row (or object) the answer belongs to: a degree list depends on the level in it.
-function fieldControl(fd, value, onInput, row = {}) {
+function fieldControl(fd0, value, onInput, row = {}) {
+  // a label, example or need that depends on the row: "Research centre" for a PhD
+  const fd = { ...fd0, label: fd0.labelFor?.(row) ?? fd0.label, example: fd0.exampleFor?.(row) ?? fd0.example, help: fd0.helpFor?.(row) ?? fd0.help,
+    required: fd0.requiredFor ? fd0.requiredFor(row) : fd0.required };
   const id = uid('f');
   let input;
   let extra = null;
@@ -97,7 +100,7 @@ function fieldControl(fd, value, onInput, row = {}) {
       if (fd.dependsOn && !row[fd.dependsOn]) input.disabled = true;
     } else {
       input = el('select', { id },
-        el('option', { value: '' }, `Choose the ${fd.label.toLowerCase()}`),
+        el('option', { value: '' }, fd.blank ?? `Choose the ${fd.label.toLowerCase()}`),
         options.map((o) => el('option', { value: o }, o)),
         el('option', { value: OTHER }, 'Other (type it)'));
       input.value = !v ? '' : options.includes(v) ? v : OTHER;
@@ -156,7 +159,7 @@ function levelChanged(s, row, before) {
   const old = degree.optionsBy[before] ?? [];
   if (now.length === 1) row.degree = now[0];
   else if (row.degree && old.includes(row.degree) && !now.includes(row.degree)) row.degree = '';
-  if (row.level !== 'phd') row.ongoing = '';
+  row.phd_status = row.level === 'phd' ? (row.phd_status || 'awarded') : '';
 }
 
 function rowsSection(s, form, touch) {
@@ -361,7 +364,7 @@ async function start() {
     for (const d of sections) {
       const k = d.dataset.section;
       const v = form[k];
-      const n = Array.isArray(v) ? v.filter((x) => (typeof x === 'string' ? x.trim() : Object.values(x).some((y) => String(y ?? '').trim() && !/^(ug|pg|mphil|phd|postdoc|net|bed|diploma|other|invited|paper|resource|organised|attended|training|yes)$/.test(String(y))))).length : null;
+      const n = Array.isArray(v) ? v.filter((x) => (typeof x === 'string' ? x.trim() : Object.values(x).some((y) => String(y ?? '').trim() && !/^(ug|pg|mphil|phd|postdoc|net|bed|diploma|other|invited|paper|resource|organised|attended|training|yes|awarded)$/.test(String(y))))).length : null;
       d.querySelector('.pu-count').textContent = n ? String(n) : '';
     }
   };

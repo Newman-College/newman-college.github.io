@@ -1451,6 +1451,24 @@ def edu_distinctions(edu, awards):
     return out, list(awards or []) + extra
 
 
+def _years_key(text):
+    """Sort key for 'latest first': lines still going on ("2019–", "(ongoing)", "(thesis submitted)") come first,
+    newest start first; then by the last year, newest first; lines with no year keep their order at the end."""
+    t = str(text or "")
+    ys = [int(y) for y in re.findall(r"(?:19|20)\d\d", t)]
+    if not ys:
+        return (2, 0, 0)
+    if re.search(r"(?:19|20)\d\d\s*[–—-]\s*(?:$|\)|;|,|present|ongoing|till|to date)", t, re.I) or re.search(r"\((ongoing|thesis submitted)\)", t, re.I):
+        return (0, -ys[0], 0)
+    return (1, -max(ys), -ys[0])
+
+
+def latest_first(items, text_of=lambda x: x):
+    """Every dated list on a profile is shown latest first (education, experience, publications, projects,
+    awards, roles, activities). The sort is stable, so lines of the same year keep the order they were given."""
+    return sorted(items or [], key=lambda x: _years_key(text_of(x)))
+
+
 def experience(f, d, p):
     """Education and experience lists for a profile. Postdoctoral fellowships are posts, so they move from Education to
     Experience; and the teacher's present post at Newman College is added when the profile does not give it."""
@@ -1465,14 +1483,10 @@ def experience(f, d, p):
         if m:
             post = m.group(1) + (" and Head" if f.get("head") else "")
             exp.insert(0, (f'{post}, {d["title"]}', "Newman College, Thodupuzha", "Present"))
-    def start(y):
-        m = re.search(r"(19|20)\d\d", y or "")
-        return int(m.group(0)) if m else None
     def key(x):
         rl, org, y = x
         current = "Newman College" in org and (not y or y.endswith("–") or y.lower() == "present")
-        st = start(y)
-        return (0 if current else 1, -st if st else 0)
+        return (0 if current else 1,) + _years_key(y)
     if re.search(r"\bPDF\b", f.get("qual") or "") and not any("ostdoc" in r for r, o, y in exp):
         exp.append(("Postdoctoral Fellow", "", ""))           # in the qualifications only: shown here, as experience
     return edu, sorted(exp, key=key)
@@ -1502,6 +1516,9 @@ def build_faculty_profile(f, dslug):
         edu = f'<p>{e(", ".join(t.strip() for t in f["qual"].split(",") if t.strip() and not _PDF.match(t.strip())))}</p>'
     edu_l, exp_l = experience(f, d, p)
     edu_l, award_l = edu_distinctions(edu_l, p.get("awards"))
+    # latest first, always
+    edu_l = latest_first(edu_l, lambda x: f"{x[2] or ''} {x[0]}")
+    award_l = latest_first(award_l)
     if p.get("edu"):
         edu = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>' for dg, inst, y in edu_l) + "</ul>"
     exp = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(rl)}</b><span class="meta">{e(org)}</span></div></li>' for rl, org, y in exp_l) + "</ul>"
@@ -1512,7 +1529,7 @@ def build_faculty_profile(f, dslug):
             doi = PUB_DOI.get((slug, _tkey(t)))
             title = f'<a href="https://doi.org/{e(doi)}" target="_blank" rel="noopener">{e(t)}</a>' if doi else e(t)
             return f'<li>{f"<span class=y>{e(y)}</span>" if y else ""}{e(a) + ", " if a else ""}“{title}”{", <i>" + e(v) + "</i>" if v else ""}</li>'
-        items = [_pli(*x) for x in p["pubs"]]
+        items = [_pli(*x) for x in latest_first(p["pubs"], lambda x: x[3])]
         SHOW = 10
         pl = "".join(items[:SHOW])
         more = f'<details class="more-pubs"><summary>View more ({len(items) - SHOW})</summary><ul class="pub" style="counter-reset:p {SHOW}">{"".join(items[SHOW:])}</ul></details>' if len(items) > SHOW else ""
@@ -1520,11 +1537,11 @@ def build_faculty_profile(f, dslug):
         note = f'<p class="note" style="margin-top:10px">Showing {len(p["pubs"])} of {tot} publications.</p>' if tot and tot > len(p["pubs"]) else ""
         pubs = f'<p class="meta" style="margin:-4px 0 12px">Latest first.</p><ul class="pub">{pl}</ul>{more}{note}'
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
-    proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in p["projects"]]) if p.get("projects") else ""
+    proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in latest_first(p["projects"], lambda x: x[3])]) if p.get("projects") else ""
     guid = f"<p>{e(p['guidance'])}</p>" if p.get("guidance") else ""
     awards = ticks(award_l) if award_l else ""
-    roles = ticks(p["roles"]) if p.get("roles") else ""
-    other = ticks(p["other"]) if p.get("other") else ""
+    roles = ticks(latest_first(p["roles"])) if p.get("roles") else ""
+    other = ticks(latest_first(p["other"])) if p.get("other") else ""
     links = idlinks(p.get("links", {}))
     hero_links = "".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in links)
     if f.get("email"): hero_links = f'<a href="mailto:{e(f["email"])}">E-mail</a>' + hero_links

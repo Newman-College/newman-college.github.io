@@ -1,4 +1,4 @@
-// Tests for the teacher's profile form: run with  node --test tests/
+// Tests for the teacher's profile form: run with  node --test tests/profile_form.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -62,13 +62,13 @@ test('every profile on the website goes through the form without losing anything
     const edu0 = (p0.edu ?? []).filter((r) => !testLine(r.degree) && !postdoc(r.degree));
     const edu1 = (p1.edu ?? []).filter((r) => r.level !== 'net');
     assert.equal(edu1.length, edu0.length, `${slug}: education rows`);
-    edu0.forEach((r, i) => {
-      assert.equal(edu1[i].institution.replace(/[(),]/g, ''), r.institution.replace(/[(),]/g, '').replace(/\s+/g, ' '), `${slug}: institution ${i}`);
-      assert.equal(edu1[i].years, r.years, `${slug}: years ${i}`);
-    });
+    const sig = (r) => `${r.years}|${r.institution.replace(/[(),]/g, '').replace(/\s+/g, ' ')}`;
+    assert.deepEqual(edu1.map(sig).sort(), edu0.map(sig).sort(), `${slug}: places and years kept`);
+    assert.deepEqual(edu1, F.latestFirst(edu1, (r) => `${r.years} ${r.degree}`), `${slug}: education latest first`);
     if ((p0.edu ?? []).some((r) => testLine(r.degree))) assert.ok(p1.edu.some((r) => r.level === 'net'), `${slug}: NET or SET kept`);
     assert.equal((p1.exp ?? []).length, (p0.exp ?? []).length + (p0.edu ?? []).filter((r) => postdoc(r.degree)).length, `${slug}: experience rows`);
     for (const a of p0.awards ?? []) assert.ok(p1.awards.includes(a), `${slug}: award kept`);
+    if (p1.exp) assert.deepEqual(p1.exp, F.latestFirst(p1.exp, (r) => r.years), `${slug}: experience latest first`);
     for (const k of ['about', 'interests', 'pubs', 'pubs_total', 'projects', 'roles', 'college_roles', 'other', 'links']) {
       assert.deepEqual(p1[k], p0[k], `${slug}: ${k}`);
     }
@@ -91,17 +91,39 @@ test('NET, JRF and SET become one line; an ongoing PhD keeps its start year', ()
     { level: 'other', degree: 'Kerala SET', institution: '', years: '' }] });
   assert.equal(f.edu.length, 0);
   assert.deepEqual(f.tests, { net: 'yes', jrf: 'yes', set: 'yes' });
-  f.edu = [{ level: 'phd', degree: 'PhD', subject: 'chemistry', institution: '', university: 'mahatma gandhi university', ongoing: 'yes', from: '2022', to: '' },
+  f.edu = [{ level: 'phd', degree: 'PhD', subject: 'chemistry', institution: 'research centre in chemistry, newman college', university: 'mahatma gandhi university', phd_status: 'ongoing', from: '2022', to: '' },
     { level: 'pg', degree: 'MSc', subject: 'Chemistry', institution: 'Newman College', university: 'Mahatma Gandhi University', from: '2018', to: '2020' }];
   f.exp = [{ post: 'Guest Lecturer', department: '', org: 'Newman College, Thodupuzha', from: '2023', to: '' }];
   assert.deepEqual(F.problems(f), []);
   const p = F.profileFromForm(f);
-  assert.deepEqual(p.edu[0], { level: 'phd', degree: 'PhD, Chemistry (ongoing)', institution: 'Mahatma Gandhi University', years: '2022–' });
+  assert.deepEqual(p.edu[0], { level: 'phd', degree: 'PhD, Chemistry (ongoing)', institution: 'Research Centre in Chemistry, Newman College, Mahatma Gandhi University', years: '2022–' });
   assert.deepEqual(p.edu[2], { level: 'net', degree: 'NET, JRF and SET', institution: '', years: '' });
   const back = F.formFromProfile(p);
-  assert.equal(back.edu[0].ongoing, 'yes');
+  assert.equal(back.edu[0].phd_status, 'ongoing');
+  assert.equal(back.edu[0].institution, 'Research Centre in Chemistry, Newman College');
   assert.equal(back.edu[0].from, '2022');
   assert.equal(back.edu[0].to, '');
+});
+
+test('a PhD with its thesis submitted needs its research centre; grades stay with the degree; latest first', () => {
+  const f = F.formFromProfile({ edu: [
+    { level: 'other', degree: 'BA English (First Class)', institution: 'Newman College, Thodupuzha', years: '2003–2006' },
+    { level: 'other', degree: 'MA, English (first class with distinction)', institution: 'Stella Maris College, Chennai, University of Madras', years: '2007–2009' }] });
+  assert.equal(f.edu[0].grade, 'First Class');
+  assert.equal(f.edu[1].grade, 'First Class with Distinction');
+  f.edu.push({ level: 'phd', degree: 'PhD', phd_status: 'submitted', subject: 'English', institution: '', university: 'Christ University', from: '2019', to: '2024' });
+  f.tests = { net: 'yes', jrf: 'no', set: 'no' };
+  f.exp = [{ post: 'Guest Lecturer', org: 'Newman College', from: '2010', to: '2012' }, { post: 'Assistant Professor', org: 'Newman College', from: '2015', to: '' }];
+  f.edu[0].university = 'Mahatma Gandhi University';
+  const why = F.problems(f).map((x) => `${x.section}.${x.field}.${x.message}`);
+  assert.deepEqual(why, ['edu.institution.Research centre is needed.']);
+  f.edu[2].institution = 'Department of English, Christ University';
+  assert.deepEqual(F.problems(f), []);
+  const p = F.profileFromForm(f);
+  assert.deepEqual(p.edu.map((r) => `${r.degree} | ${r.years}`), ['PhD, English (thesis submitted) | 2019–2024', 'MA, English (First Class with Distinction) | 2007–2009',
+    'BA, English (First Class) | 2003–2006', 'NET | ']);
+  assert.deepEqual(p.exp.map((r) => r.post), ['Assistant Professor', 'Guest Lecturer']);
+  assert.equal(F.formFromProfile(p).edu[0].phd_status, 'submitted');
 });
 
 test('degrees, posts and capitals come out one way', () => {
