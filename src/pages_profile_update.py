@@ -26,7 +26,7 @@ def build(OUT, src):
 <script type="module" src="assets/profile-update.js"></script>
 </head>
 <body class="pu-body">
-<header class="pu-top"><div class="wrap"><img src="assets/photos/newman-banner-460.webp" alt="Newman College (Autonomous), Thodupuzha" width="460" height="164"><div><b>Faculty profile</b><span>Update your page on the college website</span></div></div></header>
+<header class="pu-top"><div class="wrap"><p class="pu-college">Newman College, Thodupuzha</p><div><b>Faculty profile</b><span>Update your page on the college website</span></div></div></header>
 <main id="main" class="pu-main">
 <div id="pu-app" data-api="{e(SUPABASE_URL)}" data-key="{e(SUPABASE_PUBLISHABLE_KEY)}" data-bucket="{e(SUPABASE_BUCKET)}"><p class="pu-card">Opening your profile…</p></div>
 <noscript><p class="pu-card">This form needs JavaScript. Please open the link in Chrome, Safari or another up-to-date browser.</p></noscript>

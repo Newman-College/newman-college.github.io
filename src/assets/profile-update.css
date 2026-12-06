@@ -1,7 +1,7 @@
 .pu-body{background:var(--mist-2)}
 .pu-top{background:#fff;border-bottom:1px solid var(--line);padding:10px 0}
 .pu-top .wrap{display:flex;align-items:center;gap:12px}
-.pu-top img{width:auto;height:52px;border-radius:6px}
+.pu-college{margin:0;padding-right:14px;border-right:1px solid var(--line);font:600 1.15rem/1.2 var(--serif);color:var(--night)}
 .pu-top b{display:block;color:var(--night);font:700 1rem/1.2 var(--sans)}
 .pu-top span{font-size:.88rem;color:var(--muted)}
 .pu-main{max-width:760px;padding:18px 16px 140px}
