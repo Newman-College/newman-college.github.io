@@ -1,7 +1,7 @@
 .pu-body{background:var(--mist-2)}
 .pu-top{background:#fff;border-bottom:1px solid var(--line);padding:10px 0}
 .pu-top .wrap{display:flex;align-items:center;gap:12px}
-.pu-top img{width:auto;height:44px}
+.pu-top img{width:auto;height:52px;border-radius:6px}
 .pu-top b{display:block;color:var(--night);font:700 1rem/1.2 var(--sans)}
 .pu-top span{font-size:.88rem;color:var(--muted)}
 .pu-main{max-width:760px;padding:18px 16px 140px}
@@ -85,3 +85,6 @@
 .pu-guide figcaption{font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.4}
 .pu-guide .pf-hair span{font-size:.66rem;top:-19px}
 @media(max-width:560px){.pu-photo-current{flex-direction:column}.pu-guide,.pu-guide-frame{width:200px}.pu-guide-frame{height:250px}}
+.pu-photo-choice{margin:14px 0 6px}
+.pu-photo-choice .pu-yesno-in{flex-wrap:wrap;gap:6px 22px}
+.pu-photo-new{margin-top:8px}

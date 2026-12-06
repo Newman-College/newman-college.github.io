@@ -589,50 +589,85 @@ def split_other(lines):
 
 
 # ---------------------------------------------------------------- Experience: posts only
-# Experience lists posts (Postdoctoral Fellow, Assistant Professor, Assistant Professor on Contract, Associate Professor,
-# Guest Lecturer, Principal, ...). A role held inside an institution (Head of the Department, IQAC Coordinator, Bursar,
-# Vice-Principal, a mentor or coordinator) goes to College roles; work that is neither goes to Other activities.
-# The Head of the Department is taken from the teacher's Head tick, never from the Experience text.
-ROLE_POSTS = {"iqac coordinator", "bursar", "vice principal", "vice-principal", "student mentor, ugc stride project"}
+# Experience lists posts: Principal, Vice-Principal, Bursar, Head of the Department, Postdoctoral Fellow, Assistant
+# Professor, Assistant Professor on Contract, Associate Professor, Guest Lecturer, ... A role held inside an institution
+# (IQAC Coordinator, a convener, coordinator or mentor) goes to College roles; work that is neither goes to Other activities.
+# Head of the Department: department and college, with years. Vice-Principal, Bursar, Principal: the institution only.
+# "Assistant Professor & Head, Department of Hindi, 2018–" becomes two posts with the same years.
+COLLEGE = "Newman College, Thodupuzha"
+OFFICE_POSTS = {"principal": "Principal", "vice principal": "Vice-Principal", "vice-principal": "Vice-Principal", "bursar": "Bursar"}
+ROLE_POSTS = {"iqac coordinator", "student mentor, ugc stride project"}
 OTHER_POSTS = {"research work", "academic counsellor in economics"}
 POST_RENAME = {"UGC JRF/SRF": "Junior and Senior Research Fellow (UGC)"}
-_ROLE_WORDS = re.compile(r"\b(coordinator|co-ordinator|convener|convenor|bursar|vice[- ]principal|nodal officer|mentor|warden|"
+_ROLE_WORDS = re.compile(r"\b(coordinator|co-ordinator|convener|convenor|nodal officer|mentor|warden|"
                          r"programme officer|program officer|iqac)\b", re.I)
 _HEAD = re.compile(r"\s*(&|and)\s*Head\b|^Head\s*(&|and)\s*", re.I)
 
 
 def _key(t):
-    return re.sub(r"[^a-z0-9]", "", _s(t).lower().replace("vice-principal", "viceprincipal"))
+    return re.sub(r"[^a-z0-9]", "", _s(t).lower())
+
+
+def is_head_post(post):
+    """Head of the Department as a post of its own: "Head, Department of Hindi" or "Head of the Department"."""
+    return bool(re.match(r"^head(\s+of\s+the\s+department)?(\s*,|$)", _s(post), re.I))
+
+
+def is_office_post(post):
+    return _s(post).lower() in OFFICE_POSTS or is_head_post(post)
+
+
+def office_rank(post):
+    p = _s(post).lower()
+    return {"principal": 0, "vice-principal": 1, "bursar": 2}.get(p, 3 if is_head_post(post) else 9)
 
 
 def is_role(post):
-    """A role inside an institution rather than a post: for the teacher's form and the admin panel."""
+    """A role inside an institution rather than a post, or two posts written as one ("Assistant Professor & Head"):
+    for the teacher's form and the admin panel (profile-form-core.js and lib.js isRolePost say the same)."""
     p = _s(post)
-    return p.lower() in ROLE_POSTS or bool(_ROLE_WORDS.search(p) or _HEAD.search(p)) or p.lower() in ("head", "head of the department")
+    return p.lower() in ROLE_POSTS or bool(_ROLE_WORDS.search(p) or _HEAD.search(p))
 
 
 def split_experience(exp, roles=None, other=None):
-    """(posts, roles, other): Experience rows (post, organisation, years) with roles and other work taken out,
-    the roles added to College roles and the rest to Other activities (each once)."""
+    """(posts, roles, other): Experience rows (post, organisation, years) with the posts written as one taken apart,
+    roles moved to College roles and other work to Other activities; Vice-Principal and Bursar listed under College
+    roles become posts (and leave College roles)."""
     posts, roles, other = [], list(roles or []), list(other or [])
     have_roles, have_other = {_key(r) for r in roles}, {_key(o) for o in other}
     for row in exp or []:
         post, org, years = (list(row) + ["", "", ""])[:3]
         post, org, years = _s(post), _s(org), _s(years)
         post = POST_RENAME.get(post, post)
+        post = OFFICE_POSTS.get(post.lower(), post)
         if post.lower() in OTHER_POSTS:
             line = tidy_line(", ".join(x for x in (post, org, years) if x))
             if _key(line) not in have_other:
                 other.append(line); have_other.add(_key(line))
             continue
-        if post.lower() in ROLE_POSTS or (_ROLE_WORDS.search(post) and not _HEAD.search(post)):
+        if is_role(post) and not _HEAD.search(post):
             line = post + (f" ({years})" if years and not years.endswith("–") and years.lower() != "present" else "")
             if _key(post) not in have_roles and _key(line) not in have_roles:
                 roles.append(line); have_roles.add(_key(line))
             continue
-        post = _HEAD.sub(lambda m: "" if m.group(0).lstrip().lower().startswith("head") else "", post).strip()
+        head = bool(_HEAD.search(post))
+        post = _HEAD.sub("", post).strip(" ,")
+        dept = ""
         if org.startswith("Department of ") and ", " in org:            # "Department of Economics, Newman College, Thodupuzha"
             dept, org = org.split(", ", 1)
             post = f"{post}, {dept}"
+        m = re.search(r",\s*((?:Department of )?[A-Z][^,]*)$", post)
+        if head:
+            d = m.group(1) if m else ""
+            d = d if not d or d.startswith("Department of ") else f"Department of {d}"
+            posts.append((f"Head, {d}" if d else "Head of the Department", org, years))
         posts.append((post, org, years))
+    # Vice-Principal, Bursar or Principal listed only under College roles: a post; and never in both places
+    for r in list(roles):
+        k = re.sub(r"\s*\(.*\)$", "", _s(r)).lower()
+        if k in OFFICE_POSTS or is_head_post(r):
+            roles.remove(r)
+            name = OFFICE_POSTS.get(k, _s(r))
+            if not any(_key(p) == _key(name) for p, o, y in posts):
+                posts.insert(0, (name, COLLEGE, ""))
     return posts, roles, other

@@ -54,24 +54,33 @@ export function latestFirst(items, textOf = (x) => x) {
   keyed.sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2] || a[1] - b[1]);
   return keyed.map((k) => k[2]);
 }
-export const POSTS = ['Principal', 'Professor', 'Associate Professor', 'Assistant Professor', 'Assistant Professor on Contract',
-  'Guest Lecturer', 'Lecturer', 'Visiting Faculty', 'Postdoctoral Fellow', 'Research Associate', 'Senior Research Fellow', 'Junior Research Fellow',
-  'Project Fellow', 'Scientist', 'Higher Secondary School Teacher', 'High School Teacher', 'Teacher'];
-// A role held inside an institution (Head of the Department, IQAC Coordinator, Bursar, Vice-Principal, a convener,
-// coordinator or mentor) is not a post: it goes under Institutional roles. The same rule as the website's
-// profile_format.is_role.
-const ROLE_POSTS = ['iqac coordinator', 'bursar', 'vice principal', 'vice-principal', 'head', 'head of the department'];
-const ROLE_WORDS = /\b(coordinator|co-ordinator|convener|convenor|bursar|vice[- ]principal|nodal officer|mentor|warden|programme officer|program officer|iqac)\b/i;
+export const POSTS = ['Principal', 'Vice-Principal', 'Bursar', 'Head of the Department', 'Professor', 'Associate Professor', 'Assistant Professor',
+  'Assistant Professor on Contract', 'Guest Lecturer', 'Lecturer', 'Visiting Faculty', 'Postdoctoral Fellow', 'Research Associate',
+  'Senior Research Fellow', 'Junior Research Fellow', 'Project Fellow', 'Scientist', 'Higher Secondary School Teacher', 'High School Teacher', 'Teacher'];
+// Posts of the college office: the institution only, no department.
+export const NO_DEPARTMENT = ['Principal', 'Vice-Principal', 'Bursar'];
+export const HEAD_POST = 'Head of the Department';
+// A role held inside an institution (IQAC Coordinator, a convener, coordinator or mentor) is not a post: it goes under
+// Institutional roles. Two posts written as one ("Assistant Professor & Head") are two rows. The same rule as the
+// website's profile_format.is_role and the admin panel's isRolePost.
+const ROLE_POSTS = ['iqac coordinator', 'student mentor, ugc stride project'];
+const ROLE_WORDS = /\b(coordinator|co-ordinator|convener|convenor|nodal officer|mentor|warden|programme officer|program officer|iqac)\b/i;
+const TWO_POSTS = /(&|\band)\s*head\b|^head\s*(&|and\b)/i;
 export function isRolePost(text) {
   const t = String(text ?? '').trim();
-  return ROLE_POSTS.includes(t.toLowerCase()) || ROLE_WORDS.test(t) || /(&|\band)\s*head\b|^head\s*(&|and\b)/i.test(t);
+  return ROLE_POSTS.includes(t.toLowerCase()) || ROLE_WORDS.test(t) || TWO_POSTS.test(t);
 }
+export function isTwoPosts(text) { return TWO_POSTS.test(String(text ?? '').trim()); }
+const POST_SAME = { head: HEAD_POST, 'head of department': HEAD_POST, hod: HEAD_POST, 'vice principal': 'Vice-Principal' };
 // "assistant professor" -> "Assistant Professor"; a post not in the list comes back with its capitals put right.
 export function canonicalPost(text) {
   const t = String(text ?? '').trim();
-  const hit = POSTS.find((x) => x.toLowerCase() === t.toLowerCase().replace(/\s+/g, ' '));
+  const k = t.toLowerCase().replace(/\s+/g, ' ');
+  const hit = POSTS.find((x) => x.toLowerCase() === k) ?? POST_SAME[k];
   return hit ?? smartCase(t);
 }
+export const needsDepartment = (r) => canonicalPost(r.post) === HEAD_POST;
+export const showsDepartment = (r) => !NO_DEPARTMENT.includes(canonicalPost(r.post));
 
 const squash = (t) => String(t ?? '').replace(/[.\s]/g, '').toUpperCase();
 // "M.Sc." or "msc" -> "MSc"; a degree not in the lists comes back as written.
@@ -204,10 +213,11 @@ export const SECTIONS = [
   { key: 'college_roles', title: 'Institutional roles and responsibilities', kind: 'lines', add: 'Add a role', example: 'Convener, NIRF',
     help: 'Your roles and responsibilities in the college this year: committees, cells, clubs, class teacher and others.' },
   { key: 'exp', title: 'Experience', kind: 'rows', add: 'Add a post', required: true,
-    help: 'Every post you have held, including your present post at Newman College and any postdoctoral fellowship. Roles in the college (Head of the Department, IQAC Coordinator, Bursar, Vice-Principal, a convener or coordinator) go under Institutional roles, not here. The website lists the posts latest first.',
+    help: 'Every post you have held, each on its own: your present post at Newman College, Head of the Department, Vice-Principal or Bursar if you hold or held them (with their years), and any postdoctoral fellowship. Roles such as IQAC Coordinator or a convener or coordinator go under Institutional roles. The website lists the posts latest first.',
     fields: [
-      { key: 'post', label: 'Post', kind: 'choice', options: POSTS, required: true, canon: (t) => canonicalPost(t) },
-      { key: 'department', label: 'Department', example: 'Department of Chemistry', tidy: true },
+      { key: 'post', label: 'Post', kind: 'choice', options: POSTS, required: true, canon: (t) => canonicalPost(t),
+        redraw: (before, after) => showsDepartment({ post: before }) !== showsDepartment({ post: after }) || needsDepartment({ post: before }) !== needsDepartment({ post: after }) },
+      { key: 'department', label: 'Department', example: 'Department of Chemistry', tidy: true, show: showsDepartment, requiredFor: needsDepartment },
       { key: 'org', label: 'Institution', example: 'Newman College, Thodupuzha', tidy: true, required: true },
       { key: 'from', label: 'From (year)', ...YEAR, required: true },
       { key: 'to', label: 'To (year)', ...YEAR, help: 'Leave empty if you still hold this post.' }] },
@@ -373,7 +383,8 @@ export function profileFromForm(f) {
   if (passed.length) edu.push({ level: 'net', degree: andList(passed), institution: '', years: '' });
   if (edu.length) p.edu = edu;
   const exp = latestFirst((f.exp ?? []).filter((r) => filled(r, ['post', 'department', 'org', 'from', 'to'])).map((r) => ({
-    post: [canonicalPost(r.post), smartCase(r.department)].filter(Boolean).join(', '),
+    post: canonicalPost(r.post) === HEAD_POST && str(r.department) ? `Head, ${smartCase(r.department)}`      // Head, Department of Hindi
+      : [canonicalPost(r.post), showsDepartment(r) ? smartCase(r.department) : ''].filter(Boolean).join(', '),
     org: smartCase(r.org),
     years: joinYears(r.from, r.to, true),
   })), (r) => r.years);
@@ -467,7 +478,9 @@ export function problems(f) {
         }
 
         if (s.key === 'exp' && isRolePost(r.post)) {
-          out.push({ section: s.key, row: i, field: 'post', message: `“${str(r.post)}” is a role in the college, not a post. Add it under Institutional roles; Experience is for posts such as Assistant Professor.` });
+          out.push({ section: s.key, row: i, field: 'post', message: isTwoPosts(r.post)
+            ? `“${str(r.post)}” is two posts. Add each as a post of its own: for example Assistant Professor, and Head of the Department with its years.`
+            : `“${str(r.post)}” is a role in the college, not a post. Add it under Institutional roles; Experience is for posts such as Assistant Professor or Head of the Department.` });
         }
         if (['edu', 'exp', 'projects', 'roles'].includes(s.key) && isYear(r.from) && isYear(r.to) && Number(r.from) > Number(r.to) && !phdOngoing(r)) {
           out.push({ section: s.key, row: i, field: 'to', message: 'The end year comes before the start year.' });

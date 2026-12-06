@@ -702,7 +702,7 @@ def header(r, active):
 </div></nav>
 <header class="header"><div class="wrap">
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
-    <img class="logo-banner" src="{r}assets/photos/newman-banner-decor-460.webp" srcset="{r}assets/photos/newman-banner-decor-460.webp 460w, {r}assets/photos/newman-banner-decor-690.webp 690w" sizes="(max-width: 760px) 200px, 250px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="104" fetchpriority="high">
+    <img class="logo-banner" src="{r}assets/photos/newman-banner-460.webp" srcset="{r}assets/photos/newman-banner-460.webp 460w, {r}assets/photos/newman-banner-690.webp 690w, {r}assets/photos/newman-banner-1024.webp 1024w" sizes="(max-width: 640px) 135px, (max-width: 1240px) 158px, 180px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="164" fetchpriority="high">
   </a>
   {nav_html(r, active)}
   <button class="search-pill" type="button" data-search aria-label="Search the site">{ICON["search"]}<span>Search Newman</span><kbd>/</kbd></button>
@@ -1479,15 +1479,15 @@ def experience(f, d, p):
             exp.append((re.sub(r"^Postdoctoral fellowship", "Postdoctoral Fellow", dg), inst, y))
         else:
             edu.append((dg, inst, y))
-    if not any("Newman College" in org for rl, org, y in exp):
+    if not any("Newman College" in org and not PF.is_office_post(rl) for rl, org, y in exp):   # the teaching post, besides any office
         m = _POST.search(f["desig"])
         if m:
-            post = m.group(1)                              # the headship is a college role, not a post
+            post = m.group(1)                              # the headship is a post of its own (build_faculty_profile)
             exp.insert(0, (f'{post}, {d["title"]}', "Newman College, Thodupuzha", "Present"))
     def key(x):
         rl, org, y = x
         current = "Newman College" in org and (not y or y.endswith("–") or y.lower() == "present")
-        return (0 if current else 1,) + _years_key(y)
+        return (0 if current else 1, PF.office_rank(rl) if current else 9) + _years_key(y)   # offices held now first: Principal, Vice-Principal, Bursar, Head
     if re.search(r"\bPDF\b", f.get("qual") or "") and not any("ostdoc" in r for r, o, y in exp):
         exp.append(("Postdoctoral Fellow", "", ""))           # in the qualifications only: shown here, as experience
     return edu, sorted(exp, key=key)
@@ -1504,9 +1504,15 @@ def build_faculty_profile(f, dslug):
     # Experience keeps posts only: roles go to College roles (the Head of the Department from the Head tick) and
     # other work to Other activities (profile_format.split_experience).
     _posts, _roles, _other = PF.split_experience(p.get("exp"), p.get("college_roles"), p.get("other"))
-    _sec = re.search(r"&\s*Head,\s*([A-Za-z][A-Za-z &]+?)\s*(?:·|$)", f["desig"])   # "Assistant Professor & Head, Statistics"
-    if (f.get("head") or _sec) and not any(re.match(r"head\b", r, re.I) for r in _roles):
-        _roles.insert(0, f'Head, Department of {_sec.group(1)}' if _sec else f'Head, {d["title"]}')
+    # Head of the Department is a post: from the Experience lines, else from the Head tick or a designation such as
+    # "Assistant Professor & Head, Statistics" (shown as the present post)
+    _sec = re.search(r"&\s*Head,\s*([A-Za-z][A-Za-z &]+?)\s*(?:·|$)", f["desig"])
+    _dept = f'Department of {_sec.group(1)}' if _sec else d["title"]
+    _posts = [(f"Head, {_dept}" if rl == "Head of the Department" else rl, org, y) for rl, org, y in _posts]
+    if (f.get("head") or _sec) and not any(PF.is_head_post(rl) for rl, org, y in _posts):
+        _posts.insert(0, (f"Head, {_dept}", "Newman College, Thodupuzha", "Present"))
+    # an office post at the college without years is held now
+    _posts = [(rl, org, "Present" if not y and PF.is_office_post(rl) and "Newman College" in org else y) for rl, org, y in _posts]
     p.update(exp=_posts, college_roles=_roles, other=_other)
     desig = f["desig"].replace(" · ", "; ")
     about = f'{f["name"]} is a member of the {d["title"]} at Newman College, Thodupuzha ({desig}).'

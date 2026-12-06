@@ -187,14 +187,27 @@ test('problems are found and say where', () => {
   assert.ok(F.problems(f).some((x) => x.section === 'exp' && !x.field), 'experience is required');
 });
 
-test('Experience holds posts only: roles in the college are refused with a clear message', () => {
-  for (const r of ['IQAC Coordinator', 'Bursar', 'Vice-Principal', 'Assistant Professor & Head', 'Head & Assistant Professor', 'Coordinator, Arts Club'])
+test('Experience holds posts: Head, Vice-Principal and Bursar are posts; roles and two posts in one are refused', () => {
+  for (const r of ['IQAC Coordinator', 'Assistant Professor & Head', 'Head & Assistant Professor', 'Coordinator, Arts Club', 'Convener, NIRF'])
     assert.equal(F.isRolePost(r), true, r);
-  for (const p of ['Principal', 'Assistant Professor', 'Assistant Professor on Contract', 'Associate Professor', 'Postdoctoral Fellow', 'Guest Lecturer'])
+  for (const p of ['Principal', 'Vice-Principal', 'Bursar', 'Head of the Department', 'Assistant Professor', 'Assistant Professor on Contract', 'Associate Professor', 'Postdoctoral Fellow'])
     assert.equal(F.isRolePost(p), false, p);
-  assert.ok(!F.POSTS.includes('Vice-Principal'));
+  assert.equal(F.canonicalPost('head'), 'Head of the Department');
+  assert.equal(F.canonicalPost('vice principal'), 'Vice-Principal');
   const f = F.formFromProfile({}, {});
-  f.exp = [{ post: 'IQAC Coordinator', org: 'Newman College, Thodupuzha', from: '2024', to: '' }];
-  const msg = F.problems(f).find((x) => x.section === 'exp' && x.field === 'post');
-  assert.ok(msg && msg.message.includes('is a role in the college'), JSON.stringify(msg));
+  f.exp = [{ post: 'IQAC Coordinator', org: 'Newman College, Thodupuzha', from: '2024', to: '' },
+    { post: 'Assistant Professor & Head', org: 'Newman College, Thodupuzha', from: '2018', to: '' },
+    { post: 'Head of the Department', department: '', org: 'Newman College, Thodupuzha', from: '2018', to: '' }];
+  const ps = F.problems(f).filter((x) => x.section === 'exp');
+  assert.ok(ps.some((x) => x.row === 0 && x.message.includes('is a role in the college')));
+  assert.ok(ps.some((x) => x.row === 1 && x.message.includes('is two posts')));
+  assert.ok(ps.some((x) => x.row === 2 && x.field === 'department'), 'a Head needs the department');
+  // stored and read back: Head with its department; Vice-Principal with the institution only
+  f.exp = [{ post: 'Head of the Department', department: 'Department of Hindi', org: 'Newman College, Thodupuzha', from: '2018', to: '' },
+    { post: 'Vice-Principal', department: 'Department of Hindi', org: 'Newman College, Thodupuzha', from: '2024', to: '' },
+    { post: 'Assistant Professor', department: 'Department of Hindi', org: 'Newman College, Thodupuzha', from: '2013', to: '' }];
+  const p = F.profileFromForm(f);
+  assert.deepEqual(p.exp.map((r) => r.post), ['Vice-Principal', 'Head, Department of Hindi', 'Assistant Professor, Department of Hindi']);
+  const back = F.formFromProfile(p, {}).exp;
+  assert.deepEqual(back.map((r) => [r.post, r.department]), [['Vice-Principal', ''], ['Head of the Department', 'Department of Hindi'], ['Assistant Professor', 'Department of Hindi']]);
 });
