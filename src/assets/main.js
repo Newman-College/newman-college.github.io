@@ -513,11 +513,11 @@
 })();
 
 /* Teacher profiles: long lists show the first items with a "View more" button
-   (current college roles: 5; publications and every other list: 10). Without JavaScript every item shows. */
+   (institutional roles: 5; publications and every other list: 10). Without JavaScript every item shows. */
 (function () {
   if (!document.querySelector('.prof-head')) return;
   document.querySelectorAll('section[id] > ul, section[id] > ol').forEach(function (list) {
-    var sec = list.closest('section[id]'), lim = sec.id === 'college-roles' ? 5 : 10;
+    var sec = list.closest('section[id]'), lim = sec.id === 'institutional-roles' ? 5 : 10;
     var items = Array.prototype.filter.call(list.children, function (c) { return c.tagName === 'LI'; });
     if (items.length <= lim) return;
     items.slice(lim).forEach(function (li) { li.classList.add('more-hidden'); });

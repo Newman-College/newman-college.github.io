@@ -1403,6 +1403,54 @@ ABOUT_OVERRIDE = {
 
 _POST = re.compile(r"(Associate Professor|Assistant Professor on Contract|Assistant Professor|Professor)")
 
+# A rank, a medal or a fellowship written with a degree, e.g. "MSc, Chemistry (fourth rank)", is shown under
+# Awards and recognition, not in the Education list (the teachers' profile form does the same: profile-form-core.js).
+_DISTINCTION = re.compile(r"\b(rank|ranks|rank holder|medal|medallist|topper|top scorer|gold|silver|prize|award|scholarship|fellowship|JRF|SRF)\b", re.I)
+_TESTLINE = re.compile(r"\bNET\b|\b(K-?)?SET\b|\bSLET\b|\bJRF\b")
+_KEYSTOP = {"and", "the", "with", "university", "from", "for"}
+
+
+def _says(award, dist, degree):
+    a = award.lower()
+    words = [w for w in re.split(r"[^\w]+", dist.lower()) if len(w) > 2 and w not in _KEYSTOP]
+    alt = {"jrf": ("jrf", "junior"), "srf": ("srf", "senior")}      # a fellowship is not tied to one degree
+    sq = lambda t: re.sub(r"[.\s]", "", t).upper()
+    return (bool(words) and all(any(x in a for x in alt.get(w, (w,))) for w in words)
+            and (any(w in alt for w in words) or sq(degree) in sq(award)))
+
+
+def edu_distinctions(edu, awards):
+    """The Education list without the ranks and medals written in it, and the awards list with them added
+    (each once: a rank already listed under awards is not repeated)."""
+    out, extra = [], []
+    have = list(awards or [])
+    for dg, inst, y in edu or []:
+        marks = []
+        if not (_TESTLINE.search(dg) and not re.match(r"(?i)(ph\.?\s?d|m\.?\s?phil|[bm]\.?\s?[a-z])", dg)):
+            def take(m):
+                if _DISTINCTION.search(m.group(1)):
+                    marks.append(m.group(1).strip()); return ""
+                return m.group(0)
+            dg = re.sub(r"\s*\(([^()]*)\)", take, dg).strip()
+        out.append((dg, inst, y))
+        if not marks:
+            continue
+        deg = dg.replace(" (ongoing)", "")
+        name = deg.replace(", ", " ", 1)
+        first = deg.split(",")[0].strip()
+        parts = inst.split(", ")
+        k = next((i for i, x in enumerate(parts) if re.search(r"\bUniversity\b|\bBoard\b", x) and not x.startswith("University College")), None)
+        pm = re.search(r"\(([^()]*\bUniversity\b[^()]*)\)\s*$", inst)
+        place = pm.group(1) if pm else (", ".join(parts[k:]) if k is not None else inst)
+        yrs = re.findall(r"(?:19|20)\d\d", y or "")
+        dist = "; ".join(marks)
+        if any(_says(a, dist, first) for a in have):
+            continue
+        line = f"{dist[0].upper()}{dist[1:]}, {name}" + (f", {place}" if place else "") + (f" ({yrs[-1]})" if yrs else "")
+        extra.append(line); have.append(line)
+    return out, list(awards or []) + extra
+
+
 def experience(f, d, p):
     """Education and experience lists for a profile. Postdoctoral fellowships are posts, so they move from Education to
     Experience; and the teacher's present post at Newman College is added when the profile does not give it."""
@@ -1453,6 +1501,7 @@ def build_faculty_profile(f, dslug):
     elif f["qual"]:
         edu = f'<p>{e(", ".join(t.strip() for t in f["qual"].split(",") if t.strip() and not _PDF.match(t.strip())))}</p>'
     edu_l, exp_l = experience(f, d, p)
+    edu_l, award_l = edu_distinctions(edu_l, p.get("awards"))
     if p.get("edu"):
         edu = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>' for dg, inst, y in edu_l) + "</ul>"
     exp = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(rl)}</b><span class="meta">{e(org)}</span></div></li>' for rl, org, y in exp_l) + "</ul>"
@@ -1473,7 +1522,7 @@ def build_faculty_profile(f, dslug):
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
     proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in p["projects"]]) if p.get("projects") else ""
     guid = f"<p>{e(p['guidance'])}</p>" if p.get("guidance") else ""
-    awards = ticks(p["awards"]) if p.get("awards") else ""
+    awards = ticks(award_l) if award_l else ""
     roles = ticks(p["roles"]) if p.get("roles") else ""
     other = ticks(p["other"]) if p.get("other") else ""
     links = idlinks(p.get("links", {}))
@@ -1493,7 +1542,14 @@ def build_faculty_profile(f, dslug):
     colleagues = "".join(f'<li><a href="{{R}}faculty/{fac_slug(g["name"])}.html">{e(g["name"])}</a></li>' for g in d["faculty"] if g["name"] != f["name"] and fac_slug(g["name"]))
     side = f'''<aside class="side"><div class="box"><h2 class="bh">At a glance</h2><ul class="facts">{fh}</ul></div>{ids_box}
 {f'<div class="box"><h2 class="bh">Colleagues in {e(d["name"])}</h2><ul class="ticks" style="font-size:.9rem">{colleagues}</ul></div>' if colleagues else ""}</aside>'''
-    main = sec("about", "About", f"<p>{e(about)}</p>") + (sec("college-roles", "College roles, 2026–27", croles) if croles else "") + sec("education", "Education", edu) + sec("experience", "Experience", exp) + sec("interests", "Research interests", intr) + sec("publications", "Publications", pubs) + sec("projects", "Projects and grants", proj) + sec("supervision", "Research supervision", guid) + sec("awards", "Awards and honours", awards) + sec("roles", "Academic roles and memberships", roles) + sec("activities", "Talks, training and other activities", other)
+    # The same order on every profile (and in the teachers' profile form): education, then the roles held in the
+    # college, experience and publications, then the rest.
+    main = (sec("about", "About", f"<p>{e(about)}</p>") + sec("education", "Education", edu)
+            + sec("institutional-roles", "Institutional roles and responsibilities", croles) + sec("experience", "Experience", exp)
+            + sec("publications", "Publications", pubs) + sec("interests", "Research interests", intr)
+            + sec("projects", "Projects and grants", proj) + sec("supervision", "Research supervision", guid)
+            + sec("awards", "Awards and recognition", awards) + sec("roles", "Academic roles and memberships", roles)
+            + sec("activities", "Talks, training and other activities", other))
     pnote = ("The phone number shown is the official contact number of this office. Personal e-mail addresses are not shown." if phone
              else "Personal phone numbers and personal e-mail addresses are not shown.")
     body = head + f'<div class="wrap prof"><div>{main}<p class="note">{pnote}</p></div>{side}</div>'

@@ -6,7 +6,7 @@ for dp, dn, fns in os.walk(root):
         path=os.path.join(dp,fn); s=open(path,encoding="utf-8").read()
         prod = os.environ.get("NEWMAN_STAGING", "") == ""
         if "{R}" in s: bad.append((path, "{R} left in page"))
-        if prod and fn != "404.html" and "noindex" in s: bad.append((path, "noindex in production"))
+        if prod and fn not in ("404.html", "profile-update.html") and "noindex" in s: bad.append((path, "noindex in production"))
         if not prod and "noindex" not in s: bad.append((path, "missing noindex in staging"))
         for h in re.findall(r'<a [^>]*href="(https?://(?:www\.)?newmancollege\.ac\.in[^"]*)"', s):
             if not re.search(r"\.(pdf|docx?|jpe?g|png)$", h, re.I): off[h]+=1
@@ -35,6 +35,7 @@ for dp, dn, fns in os.walk(root):
     for fn in fns:
         if not fn.endswith(".html"): continue
         s=open(os.path.join(dp,fn),encoding="utf-8").read()
+        if fn == "profile-update.html": continue   # the teachers' private form: built by its script, never indexed
         if s.count("<h1")!=1: issues["h1 count != 1: "+os.path.join(dp,fn)]+=1
         if '<meta name="description"' not in s: issues["no description"]+=1
         if fn!="404.html" and '<link rel="canonical"' not in s: issues["no canonical"]+=1

@@ -1172,6 +1172,7 @@ def main():
     build_library(); build_alumni(); build_retired(); build_succession(); build_rank_holders(); build_achievements(); build_clubs(); build_news(); build_news_pages(); build_csv_notices(); build_insta_news(); build_insta_more(); build_notices()
     L.build_contact(); B.build_notes(); L.build_privacy(); L.build_terms(); L.build_accessibility(); L.build_sitemap_page(); L.build_404()
     db_content.build_pages(B, sys.modules[__name__])
+    import pages_profile_update; pages_profile_update.build(OUT, os.path.dirname(os.path.abspath(__file__)))   # teachers' profile form (personal links)
     B.build_search_index()
     L.build_server_files()
     open(os.path.join(OUT, ".nojekyll"), "w").close()

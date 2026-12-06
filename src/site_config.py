@@ -34,3 +34,10 @@ ENQUIRY_CATEGORIES = ["Admissions", "Examinations", "Academic programmes", "Rese
 INTERNAL_PAGES = {"notes.html"}
 # When a policy detail has not been decided by the college, the page shows this placeholder
 PLACEHOLDER = "To be added"
+
+# The college database (Supabase). The publishable key is designed to be public: on its own it can only
+# call what the database allows a visitor, which for the profile form is opening and saving one's own
+# profile with a personal link.
+SUPABASE_URL = "https://nrwhjgchjqepxkigjajm.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fLyrFSK0YoFm3jXkUbrPFQ_K2B3koBi"
+SUPABASE_BUCKET = "site-files"

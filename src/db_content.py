@@ -376,6 +376,11 @@ def apply(B, P):
                 if p.get("pubs_total"): p["pubs_total"] += 1
             if doi:
                 B.PUB_DOI[(slug, B._tkey(rec[1]))] = doi; B.DOI_BY_TITLE[B._tkey(rec[1])] = doi
+        # newest first, so a publication added in the admin panel sits at the top of its year and above older ones
+        def _yr(r):
+            m = re.search(r"(19|20)\d\d", str(r[3] or ""))
+            return int(m.group(0)) if m else 0
+        p["pubs"] = sorted(p["pubs"], key=_yr, reverse=True)
     for it in items("achievement"):
         for slug in tags(it, "person"):
             p = B.FPROF.setdefault(slug, {})
