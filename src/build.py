@@ -702,7 +702,7 @@ def header(r, active):
 </div></nav>
 <header class="header"><div class="wrap">
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
-    <img class="logo-banner" src="{r}assets/photos/newman-banner-460.webp" srcset="{r}assets/photos/newman-banner-460.webp 460w, {r}assets/photos/newman-banner-690.webp 690w, {r}assets/photos/newman-banner-1024.webp 1024w" sizes="(max-width: 640px) 135px, (max-width: 1240px) 158px, 180px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="164" fetchpriority="high">
+    <img class="logo-banner" src="{r}assets/photos/newman-banner-460.webp" srcset="{r}assets/photos/newman-banner-460.webp 460w, {r}assets/photos/newman-banner-690.webp 690w, {r}assets/photos/newman-banner-1024.webp 1024w" sizes="(max-width: 640px) 168px, (max-width: 1120px) 186px, 204px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="153" fetchpriority="high">
   </a>
   {nav_html(r, active)}
   <button class="search-pill" type="button" data-search aria-label="Search the site">{ICON["search"]}<span>Search Newman</span><kbd>/</kbd></button>
