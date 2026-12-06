@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#dfe2e7"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bf8763"/><stop offset=".5" stop-color="#cf9873"/><stop offset="1" stop-color="#ba815d"/></linearGradient>
+    <linearGradient id="saree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f5f6b"/><stop offset="1" stop-color="#174b55"/></linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#bg)"/>
+  <!-- hair behind the shoulders -->
+  <path d="M124 190 Q112 96 176 70 Q206 58 236 68 Q292 90 278 196 Q284 290 270 400 L130 400 Q116 290 124 190 Z" fill="#1d1816"/>
+  <!-- neck -->
+  <path d="M172 262 L172 334 Q200 350 228 334 L228 262 Z" fill="#b67d59"/>
+  <!-- blouse and saree -->
+  <path d="M28 500 Q30 396 104 368 Q146 352 164 330 Q200 372 236 330 Q254 352 296 368 Q370 396 372 500 Z" fill="url(#saree)"/>
+  <path d="M164 330 Q200 372 236 330 Q232 352 200 380 Q168 352 164 330 Z" fill="#b67d59"/>
+  <!-- pallu over the left shoulder -->
+  <path d="M236 330 Q262 346 300 366 Q352 388 366 430 L372 500 L246 500 Q236 430 222 380 Z" fill="#7a2b43"/>
+  <path d="M236 330 Q262 346 300 366 Q352 388 366 430 L372 500 L360 500 L354 436 Q340 398 292 378 Q258 362 232 344 Z" fill="#c9a24a"/>
+  <path d="M222 380 Q236 430 246 500 L258 500 Q248 430 234 372 Z" fill="#c9a24a"/>
+  <!-- small chain -->
+  <path d="M176 336 Q200 362 224 336" fill="none" stroke="#d8b86a" stroke-width="3"/>
+  <!-- face -->
+  <ellipse cx="200" cy="192" rx="62" ry="88" fill="url(#skin)"/>
+  <path d="M150 232 Q200 296 250 232 Q248 266 200 280 Q152 266 150 232 Z" fill="#000" opacity=".06"/>
+  <!-- hair in front: centre parting -->
+  <path d="M138 214 Q128 128 168 92 Q190 76 200 80 Q192 110 166 128 Q146 150 142 214 Z" fill="#1d1816"/>
+  <path d="M262 214 Q272 128 232 92 Q210 76 200 80 Q208 110 234 128 Q254 150 258 214 Z" fill="#1d1816"/>
+  <path d="M168 80 Q200 58 232 80 Q216 72 200 74 Q184 72 168 80 Z" fill="#1d1816"/>
+  <!-- small earrings -->
+  <circle cx="139" cy="226" r="4" fill="#d8b86a"/><circle cx="261" cy="226" r="4" fill="#d8b86a"/>
+</svg>

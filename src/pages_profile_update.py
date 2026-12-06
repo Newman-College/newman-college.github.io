@@ -5,7 +5,8 @@ import os, shutil
 from html import escape as e
 from site_config import SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_BUCKET
 
-FILES = ("profile-update.js", "profile-form-core.js", "photo-frame.js", "profile-update.css")
+FILES = ("profile-update.js", "profile-form-core.js", "photo-frame.js", "profile-update.css",
+         "photo-example-woman.svg", "photo-example-man.svg")      # drawn examples, not real people
 
 
 def build(OUT, src):

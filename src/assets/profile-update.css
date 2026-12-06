@@ -79,3 +79,8 @@
 .pu-tests-title{font:700 .98rem var(--sans);color:var(--night);margin:0}
 .pu-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:560px){.pu-grid.three{grid-template-columns:minmax(0,1fr)}}
+.pu-examples{margin:4px 0 10px}
+.pu-examples-row{display:flex;gap:10px;align-items:center}
+.pu-examples figure{margin:0;flex:none}
+.pu-examples img{display:block;width:88px;height:110px;border-radius:10px;border:1px solid var(--line)}
+.pu-examples .pu-help{margin:0;max-width:260px}
