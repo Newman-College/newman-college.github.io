@@ -284,7 +284,9 @@ def fprof_from_profile(pr):
     if "projects" in pr: p["projects"] = _tuples(pr["projects"], ("title", "agency", "amount", "period"))
     for k in ("awards", "roles", "college_roles", "other"):
         if k in pr: p[k] = _strings(pr[k])
-    if "guidance" in pr: p["guidance"] = str(pr.get("guidance") or "")
+    if "guidance" in pr:                        # bullet points from {guide, centre, scholars, …}, or an older paragraph
+        g = pr.get("guidance")
+        p["guidance"] = g if isinstance(g, dict) else str(g or "")
     if "links" in pr:
         L = pr["links"] if isinstance(pr["links"], dict) else {}
         p["links"] = {k: str(v).strip() for k, v in L.items()

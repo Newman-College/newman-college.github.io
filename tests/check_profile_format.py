@@ -33,6 +33,23 @@ for slug, p in build.FPROF.items():
         if BAD.search(plain) or not plain.endswith((".", "?", "!")):
             problems.append(f"{slug}: {line}")
 
+# Extra cases for the kinds of programme and research supervision: every kind, with and without its word in the name,
+# a kind typed under Other, and supervision as points (each teacher's, an older paragraph, notes said once or each)
+import guidance_2612  # noqa: E402
+kind_cases = [dict(event=ev, kind=k, type="attended", year="2024") for k, _, _ in PF.TALK_KINDS
+              for ev in ("STAM 20, MA College, Kothamangalam", f"National {k} on Algebra, Kochi")] + \
+             [dict(event="ICMAA 2024", kind="Hackathon", type="paper", year="2024"), dict(event="ICMAA 2024", kind="IEEE meet", type="", year="2023"),
+              dict(event="International Hackathon, Kochi", kind="Hackathon", type="", year="2023")]
+talks_all = talks + kind_cases
+guid_cases = list(guidance_2612.GUIDANCE.values()) + list(guidance_2612.LIVE_TEXT.values()) + [
+    {"guide": True, "scholars": [{"name": "A", "mode": "part-time", "year": "2023"}, {"name": "B", "year": "2024", "status": "ongoing"}, {"name": "C", "status": "submitted", "year": "2025"}]},
+    {"guide": True, "scholars": [{"name": "A", "status": "awarded"}, {"name": "B", "status": "awarded"}], "other": ["guided 4 MPhil scholars", ""]},
+    {"other": ["Member, Research Committee"]}, {}, "", "Approved research guide. Scholars: Sr. Emy Tomy, M. A. Joseph and Prof. X Y."]
+for g in guid_cases:
+    for item in PF.guidance_items(g):
+        if not item.endswith((".", "?", "!")) or re.search(r"\.\.|,\.|\s{2}", item):
+            problems.append(f"research supervision point: {item}")
+
 # The admin panel's preview: the same line for every entry
 lib = os.path.join(HERE, "..", "..", "newman-admin", "admin", "app", "lib.js")
 if os.path.exists(lib):
@@ -41,17 +58,25 @@ import * as L from {json.dumps(lib)};
 import {{ readFileSync }} from 'node:fs';
 const d = JSON.parse(readFileSync(0, 'utf8'));
 const t = (parts) => parts.map((x) => (x.italic ? '*' + x.text + '*' : x.text)).join('');
-console.log(JSON.stringify({{ pubs: d.pubs.map((p) => t(L.formatPub(p))), talks: d.talks.map((x) => t(L.formatTalk(x))) }}));
+console.log(JSON.stringify({{ pubs: d.pubs.map((p) => t(L.formatPub(p))), talks: d.talks.map((x) => t(L.formatTalk(x))),
+  guid: d.guid.map((g) => L.guidanceItems(g)), tests: d.edu.map((x) => L.isTestRow({{ degree: x }})) }}));
 """
-    r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps({"pubs": pubs, "talks": talks}),
+    edu_rows = sorted({str(x[0]) for p in build.FPROF.values() for x in p.get("edu", [])})
+    r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps({"pubs": pubs, "talks": talks_all, "guid": guid_cases, "edu": edu_rows}),
                        capture_output=True, text=True)
     if r.returncode:
         problems.append("admin preview: " + r.stderr.strip()[:300])
     else:
         got = json.loads(r.stdout)
-        for a, b in zip([PF.pub_text(x) for x in pubs] + [PF.talk_text(x) for x in talks], got["pubs"] + got["talks"]):
+        for a, b in zip([PF.pub_text(x) for x in pubs] + [PF.talk_text(x) for x in talks_all], got["pubs"] + got["talks"]):
             if a != b:
                 problems.append(f"admin preview differs:\n  website: {a}\n  admin:   {b}")
+        for g, b in zip(guid_cases, got["guid"]):
+            if PF.guidance_items(g) != b:
+                problems.append(f"admin preview differs on research supervision:\n  website: {PF.guidance_items(g)}\n  admin:   {b}")
+        for d, b in zip(edu_rows, got["tests"]):
+            if PF.is_test_row(d) != b:
+                problems.append(f"Qualifying examination or degree decided differently for {d!r}")
     parity = "and the admin preview gives the same lines"
 else:
     parity = "(admin panel not next to this folder: its preview not compared)"
@@ -65,13 +90,20 @@ import * as F from {json.dumps(core)};
 {"import * as A from " + json.dumps(lib) + ";" if os.path.exists(lib) else "const A = F;"}
 import {{ readFileSync }} from 'node:fs';
 const d = JSON.parse(readFileSync(0, 'utf8'));
-console.log(JSON.stringify(d.map((t) => [F.isRolePost(t), A.isRolePost(t)])));
+console.log(JSON.stringify({{ roles: d.map((t) => [F.isRolePost(t), A.isRolePost(t)]), kinds: [F.TALK_KINDS, A.TALK_KINDS ?? F.TALK_KINDS],
+  status: [F.SCHOLAR_STATUS, A.SCHOLAR_STATUS ?? F.SCHOLAR_STATUS] }}));
 """
 r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(samples), capture_output=True, text=True)
 if r.returncode:
     problems.append("role check: " + r.stderr.strip()[:300])
 else:
-    for t, (form, admin) in zip(samples, json.loads(r.stdout)):
+    out = json.loads(r.stdout)
+    want = [[k, label] for k, label, _ in PF.TALK_KINDS]
+    if out["kinds"][0] != want or out["kinds"][1] != want:
+        problems.append("the kinds of programme differ between the website, the teachers' form and the admin panel")
+    if out["status"][0] != out["status"][1] or [k for k, _ in out["status"][0]] != [k for k, _ in PF.SCHOLAR_STATUS]:
+        problems.append("the stages of a PhD differ between the website, the teachers' form and the admin panel")
+    for t, (form, admin) in zip(samples, out["roles"]):
         if not (PF.is_role(t) == form == admin):
             problems.append(f"role or post decided differently for {t!r}: website {PF.is_role(t)}, form {form}, admin {admin}")
     for slug, p in build.FPROF.items():

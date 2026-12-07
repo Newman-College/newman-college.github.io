@@ -39,10 +39,12 @@ test('a profile comes back unchanged after going through the form', () => {
   assert.equal(form.edu[0].subject, 'Chemistry');
   assert.equal(form.edu[1].to, '2009');
   assert.equal(form.exp[0].department, 'Department of Chemistry');
-  assert.deepEqual(F.profileFromForm(form), p);
+  // the same, except: an older supervision paragraph becomes points, and a talk gains its kind of programme
+  assert.deepEqual(F.profileFromForm(form), { ...p, guidance: { other: ['Research guide, MG University.'] },
+    talks: [{ ...p.talks[0], kind: 'seminar' }] });
   // what the teacher must still give before sending: the PG start year and university, and the three yes-or-no questions
   assert.deepEqual(F.problems(form).map((x) => `${x.section}.${x.field}`).sort(),
-    ['edu.from', 'edu.jrf', 'edu.net', 'edu.set', 'edu.university'].sort());
+    ['edu.from', 'quals.jrf', 'quals.net', 'quals.set', 'edu.university'].sort());
   form.edu[1].from = '2007'; form.edu[1].university = 'Mahatma Gandhi University';
   form.tests = { net: 'yes', jrf: 'no', set: 'no' };
   assert.deepEqual(F.problems(form), []);
@@ -100,7 +102,16 @@ test('NET, JRF and SET become one line; an ongoing PhD keeps its start year', ()
   assert.deepEqual(F.problems(f), []);
   const p = F.profileFromForm(f);
   assert.deepEqual(p.edu[0], { level: 'phd', degree: 'PhD, Chemistry (ongoing)', institution: 'Research Centre in Chemistry, Newman College, Mahatma Gandhi University', years: '2022–' });
-  assert.deepEqual(p.edu[2], { level: 'net', degree: 'NET, JRF and SET', institution: '', years: '' });
+  // the lines as written stay while the answers stay yes
+  assert.deepEqual(p.edu.slice(2), [{ level: 'net', degree: 'CSIR-NET (JRF), rank 218', institution: '', years: '2010' },
+    { level: 'net', degree: 'Kerala SET', institution: '', years: '' }]);
+  // answered no: that line goes; answered yes with no line of its own: one plain line
+  f.tests = { net: 'yes', jrf: 'no', set: 'yes' };
+  assert.deepEqual(F.profileFromForm(f).edu.slice(2), [{ level: 'net', degree: 'Kerala SET', institution: '', years: '' },
+    { level: 'net', degree: 'NET', institution: '', years: '' }]);
+  f.test_lines = [];
+  f.tests = { net: 'yes', jrf: 'yes', set: 'yes' };
+  assert.deepEqual(F.profileFromForm(f).edu[2], { level: 'net', degree: 'NET, JRF and SET', institution: '', years: '' });
   const back = F.formFromProfile(p);
   assert.equal(back.edu[0].phd_status, 'ongoing');
   assert.equal(back.edu[0].institution, 'Research Centre in Chemistry, Newman College');
@@ -151,7 +162,9 @@ test('separate fields come together the way the website shows them', () => {
   f.roles = [{ role: 'Reviewer', org: 'Journal of Physics', from: '2019', to: '' }];
   f.talks = [{ event: 'International Conference on Material Science, Kochi', title: 'Thin films', type: 'Paper presented', year: '2020' },
     { event: 'Refresher Course, University of Kerala', title: '', type: 'Resource person and jury member', year: '2019' }];
-  f.guidance = { guide: 'yes', university: 'Mahatma Gandhi University', centre: 'Research Centre in Physics', since: '2019', awarded: '2', scholars: '3', other: '' };
+  f.guidance = { guide: 'yes', subject: 'physics', university: 'Mahatma Gandhi University, Kottayam', centre: 'Department of Physics, Newman College, Thodupuzha', since: '2019',
+    scholars: [{ name: 'anu joseph', status: 'ongoing', mode: 'part-time', year: '2022' }, { name: 'Binu Thomas', status: 'awarded', mode: '', year: '2025' }, { name: '', status: 'ongoing', mode: '', year: '' }],
+    other: ['14 MSc projects supervised', ''] };
   f.pubs = [{ authors: 'A. Joseph', title: 'T', venue: 'Journal of Physics', volume: 'Vol. 5', year: '2021', doi: 'https://doi.org/10.1000/abc' }];
   const p = F.profileFromForm(f);
   assert.deepEqual(p.edu[0], { level: 'pg', degree: 'MSc, Physics', institution: 'Newman College, Mahatma Gandhi University', years: '2006–2008' });
@@ -163,7 +176,13 @@ test('separate fields come together the way the website shows them', () => {
   assert.deepEqual(p.talks, [{ event: 'International Conference on Material Science, Kochi', title: 'Thin films', type: 'paper', year: '2020' },
     { event: 'Refresher Course, University of Kerala', title: '', type: 'Resource person and jury member', year: '2019' }]);
   assert.equal(F.formFromProfile(p).talks[0].type, 'Paper presented');
-  assert.equal(p.guidance, 'Research guide, Mahatma Gandhi University, since 2019. Research centre: Research Centre in Physics. PhDs awarded: 2. Research scholars at present: 3.');
+  assert.deepEqual(p.guidance, { guide: true, subject: 'Physics', university: 'Mahatma Gandhi University, Kottayam', centre: 'Department of Physics, Newman College, Thodupuzha', since: '2019',
+    scholars: [{ name: 'Anu Joseph', status: 'ongoing', mode: 'part-time', year: '2022' }, { name: 'Binu Thomas', status: 'awarded', year: '2025' }], other: ['14 MSc projects supervised'] });
+  // and back: the same rows
+  assert.deepEqual(F.formFromProfile(p).guidance.scholars.map((r) => r.name), ['Anu Joseph', 'Binu Thomas']);
+  // talks: the kind of programme as its key, guessed from the name when a profile has none
+  assert.equal(F.formFromProfile(p).talks[0].kind, 'Conference');
+  assert.equal(F.formFromProfile(p).talks[1].kind, 'Refresher Course');
   // publications: the volume on its own, without "Vol."; a DOI saved before stays with the entry
   assert.deepEqual(p.pubs[0], { authors: 'A. Joseph', title: 'T', venue: 'Journal of Physics', volume: '5', year: '2021', doi: '10.1000/abc' });
 });
@@ -177,8 +196,11 @@ test('problems are found and say where', () => {
   f.talks = [{ title: 'A talk' }];
   const msgs = F.problems(f).map((x) => `${x.section}.${x.field}`);
   assert.deepEqual(msgs.sort(), ['edu.degree', 'edu.university', 'edu.from', 'edu.level', 'edu.university', 'edu.from', 'edu.to',
-    'edu.net', 'edu.jrf', 'edu.set', 'exp.org', 'exp.to', 'links.orcid', 'pubs.authors', 'pubs.venue', 'pubs.year',
-    'talks.event', 'talks.type', 'talks.year'].sort());
+    'quals.net', 'quals.jrf', 'quals.set', 'exp.org', 'exp.to', 'links.orcid', 'pubs.authors', 'pubs.venue', 'pubs.year',
+    'talks.event', 'talks.kind', 'talks.type', 'talks.year'].sort());
+  // a research guide gives the university and the centre; a scholar needs a name
+  f.guidance = { guide: 'yes', subject: '', university: '', centre: '', since: '19', scholars: [{ name: '', status: 'ongoing', year: '2024' }], other: [] };
+  assert.deepEqual(F.problems(f).filter((x) => x.section === 'guidance').map((x) => x.field).sort(), ['centre', 'name', 'since', 'university']);
   f.edu = [{ level: 'pg' }];
   assert.ok(F.problems(f).some((x) => x.section === 'edu' && !x.field), 'a PG degree is required');
   f.edu = [{ level: 'ug', degree: 'BSc', subject: 'Physics', university: 'Mahatma Gandhi University', from: '2003', to: '2006' }];
@@ -210,4 +232,16 @@ test('Experience holds posts: Head, Vice-Principal and Bursar are posts; roles a
   assert.deepEqual(p.exp.map((r) => r.post), ['Vice-Principal', 'Head, Department of Hindi', 'Assistant Professor, Department of Hindi']);
   const back = F.formFromProfile(p, {}).exp;
   assert.deepEqual(back.map((r) => [r.post, r.department]), [['Vice-Principal', ''], ['Head of the Department', 'Department of Hindi'], ['Assistant Professor', 'Department of Hindi']]);
+});
+
+test('a draft saved before 7 December 2026 comes up to date without losing anything', () => {
+  const profile = { edu: [{ level: 'net', degree: 'UGC-NET, Malayalam', institution: '', years: '2012' }],
+    talks: [{ event: 'UGC-HRDC Refresher Course, University of Kerala', title: '', type: 'attended', year: '2019' }] };
+  const old = { guidance: { guide: 'yes', university: 'MGU', centre: 'X', since: '2019', awarded: '2', scholars: '3', other: 'Guided 10 MSc projects.' },
+    talks: [{ event: 'National Webinar on Y', title: '', type: 'Participation', year: '2021' }], tests: { net: 'yes', jrf: 'no', set: 'no' } };
+  const f = F.upgradeForm({ ...F.formFromProfile({}, {}), ...old }, profile, {});
+  assert.deepEqual(f.guidance, { guide: 'yes', subject: '', university: 'MGU', centre: 'X', since: '2019', scholars: [],
+    other: ['Guided 10 MSc projects.', 'PhDs awarded: 2.', 'Research scholars at present: 3.'] });
+  assert.equal(f.talks[0].kind, 'Webinar');
+  assert.deepEqual(F.profileFromForm(f).edu, [{ level: 'net', degree: 'UGC-NET, Malayalam', institution: '', years: '2012' }]);
 });

@@ -240,6 +240,10 @@ if _ph:   # the department's own list (December 2026) replaces the guides and sc
 for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University)."),
                 ("dr-indu-sebastian", "Approved research guide.")):
     if _sl in FPROF and not FPROF[_sl].get("guidance"): FPROF[_sl]["guidance"] = _g
+# Research supervision as structured entries (bullet points), as the admin database holds it after 016
+from guidance_2612 import GUIDANCE as _GUID
+for _sl, _g in _GUID.items():
+    if _sl in FPROF: FPROF[_sl]["guidance"] = _g
 
 # Photos supplied by the user (replace the website thumbnails)
 LOCAL_PHOTOS = {"Dr. Fr. Eldho K. Thomas": "{R}assets/photos/fr-dr-eldho-k-thomas.jpg",
@@ -1538,8 +1542,13 @@ def build_faculty_profile(f, dslug):
     # latest first, always
     edu_l = latest_first(edu_l, lambda x: f"{x[2] or ''} {x[0]}")
     award_l = latest_first(award_l)
+    # NET, SET, JRF and the like are not degrees: a section of their own, Qualifying examinations
+    quals_l = [x for x in edu_l if PF.is_test_row(x[0])]
+    edu_l = [x for x in edu_l if not PF.is_test_row(x[0])]
+    _li = lambda dg, inst, y: f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>'
     if p.get("edu"):
-        edu = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>' for dg, inst, y in edu_l) + "</ul>"
+        edu = ('<ul class="edu">' + "".join(_li(dg, inst, y) for dg, inst, y in edu_l) + "</ul>") if edu_l else ""
+    quals = ('<ul class="edu">' + "".join(_li(dg, inst, y) for dg, inst, y in quals_l) + "</ul>") if quals_l else ""
     exp = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(rl)}</b><span class="meta">{e(org)}</span></div></li>' for rl, org, y in exp_l) + "</ul>"
     intr = ('<div class="chips">' + "".join(f"<span>{e(x)}</span>" for x in p["interests"]) + "</div>") if p.get("interests") else ""
     pubs = ""
@@ -1558,7 +1567,8 @@ def build_faculty_profile(f, dslug):
         pubs = f'<p class="meta" style="margin:-4px 0 12px">Latest first.</p><ul class="pub">{pl}</ul>{more}{note}'
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
     proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in latest_first(p["projects"], lambda x: x[3])]) if p.get("projects") else ""
-    guid = f"<p>{e(p['guidance'])}</p>" if p.get("guidance") else ""
+    _gi = PF.guidance_items(p.get("guidance"))                    # bullet points (profile_format.guidance_items)
+    guid = ticks(_gi) if _gi else ""
     awards = ticks(award_l) if award_l else ""
     roles = ticks(latest_first(p["roles"])) if p.get("roles") else ""
     # Talks and seminars: Event, Title of the talk (italics), Invited talk, 2024.  Then any other activities.
@@ -1591,6 +1601,7 @@ def build_faculty_profile(f, dslug):
     # The same order on every profile (and in the teachers' profile form): education, then the roles held in the
     # college, experience and publications, then the rest.
     main = (sec("about", "About", f"<p>{e(about)}</p>") + sec("education", "Education", edu)
+            + sec("qualifying-examinations", "Qualifying examinations", quals)
             + sec("institutional-roles", "Institutional roles and responsibilities", croles) + sec("experience", "Experience", exp)
             + sec("publications", "Publications", pubs) + sec("interests", "Research interests", intr)
             + sec("projects", "Projects and grants", proj) + sec("supervision", "Research supervision", guid)

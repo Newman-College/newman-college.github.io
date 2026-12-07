@@ -85,8 +85,64 @@ def talk_label(kind):
     return TALK_LABELS.get(k, k)
 
 
+# The kind of programme (the teachers' form and the admin panel list the same, in the same order). Shown after the
+# event in brackets only when the event's name does not already say it: "STAM 20, MA College (conference), …".
+TALK_KINDS = [  # (key, label in the form, words in the line)
+    ("conference", "Conference", "conference"),
+    ("seminar", "Seminar", "seminar"),
+    ("webinar", "Webinar", "webinar"),
+    ("symposium", "Symposium", "symposium"),
+    ("workshop", "Workshop", "workshop"),
+    ("fdp", "Faculty Development Programme (FDP)", "faculty development programme"),
+    ("fip", "Faculty Induction Programme (FIP)", "faculty induction programme"),
+    ("refresher", "Refresher Course", "refresher course"),
+    ("orientation", "Orientation Programme", "orientation programme"),
+    ("stc", "Short-Term Course", "short-term course"),
+    ("training", "Training programme", "training programme"),
+    ("summer", "Summer school", "summer school"),
+    ("winter", "Winter school", "winter school"),
+    ("certificate", "Certificate course", "certificate course"),
+    ("online", "Online course (SWAYAM, NPTEL, MOOC)", "online course"),
+    ("panel", "Panel discussion", "panel discussion"),
+    ("talk", "Invited lecture or talk", ""),
+]
+KIND_WORDS = {
+    "conference": r"conference|congress|summit", "seminar": r"seminar", "webinar": r"webinar|web seminar",
+    "symposium": r"symposium", "workshop": r"workshop", "fdp": r"faculty development|\bFDP\b", "fip": r"induction|\bFIP\b",
+    "refresher": r"refresher", "orientation": r"orientation", "stc": r"short[- ]term|\bSTC\b", "training": r"training",
+    "summer": r"summer school", "winter": r"winter school", "certificate": r"certificate course",
+    "online": r"\bMOOC\b|SWAYAM|NPTEL|online course|coursera", "panel": r"panel", "talk": r"",
+}
+_GUESS = ["online", "refresher", "fip", "orientation", "fdp", "stc", "webinar", "symposium", "seminar", "conference",
+          "workshop", "summer", "winter", "certificate", "training", "panel"]
+
+
+def guess_kind(event):
+    """The kind of programme from the event's name, or ''."""
+    for k in _GUESS:
+        if re.search(KIND_WORDS[k], _s(event), re.I):
+            return k
+    return ""
+
+
+def kind_note(event, kind):
+    """What to add in brackets after the event: '' when the name already says the kind (or for a talk)."""
+    k, ev = _s(kind), _s(event)
+    if not k:
+        return ""
+    if k in KIND_WORDS:
+        if not KIND_WORDS[k] or re.search(KIND_WORDS[k], ev, re.I):
+            return ""
+        return next(w for key, label, w in TALK_KINDS if key == k)
+    if k.lower() in ev.lower():                            # a kind the teacher typed
+        return ""
+    return k if re.match(r"^[A-Z]{2,}\b", k) else k[0].lower() + k[1:]
+
+
 def talk_parts(t):
-    return _s(t.get("event")), _s(t.get("title")), talk_label(t.get("type")), _s(t.get("year") or t.get("date"))
+    ev = _s(t.get("event"))
+    note = kind_note(ev, t.get("kind"))
+    return (f"{ev} ({note})" if ev and note else ev), _s(t.get("title")), talk_label(t.get("type")), _s(t.get("year") or t.get("date"))
 
 
 def talk_html(t):
@@ -550,20 +606,23 @@ OLD_TALKS = {
 
 
 def normalize_talk(t):
-    """A talk as {event, title, type, year}."""
+    """A talk as {event, title, type, year} and its kind of programme when given."""
     t = t if isinstance(t, dict) else {}
     year = _s(t.get("year") or t.get("date"))
     key = (_s(t.get("type")), ", ".join(x for x in (_s(t.get("title")), _s(t.get("event"))) if x))
     if key in OLD_TALKS:
         out = dict(OLD_TALKS[key])
         out["year"] = year
-        return out
-    kind = _s(t.get("type"))
-    if kind == "training":
-        kind = "attended"
-    if kind == "other":
-        kind = ""
-    return {"event": _s(t.get("event")), "title": _s(t.get("title")), "type": kind, "year": year}
+    else:
+        part = _s(t.get("type"))
+        if part == "training":
+            part = "attended"
+        if part == "other":
+            part = ""
+        out = {"event": _s(t.get("event")), "title": _s(t.get("title")), "type": part, "year": year}
+    if _s(t.get("kind")):
+        out["kind"] = _s(t.get("kind"))
+    return out
 
 
 def tidy_line(s):
@@ -683,3 +742,77 @@ def tidy_years(y):
     if m:
         return f"{m.group(1)}–{m.group(2)}"
     return t
+
+
+# ---------------------------------------------------------------- qualifying examinations
+# NET, SET, SLET, GATE and JRF are not degrees: the website lists them under Qualifying examinations, not Education.
+TEST_ROW = re.compile(r"^(?:(?:UGC|CSIR|ICAR|ICMR|DBT|Kerala|K)[-/ ]*)*(?:NET|SET|SLET|GATE|JEST|JRF)\b")
+
+
+def is_test_row(degree, level=""):
+    return _s(level) == "net" or bool(TEST_ROW.match(_s(degree)))
+
+
+# ---------------------------------------------------------------- research supervision
+# Stored as {guide, subject, university, centre, since, scholars: [{name, mode, status, year}], other: [lines]};
+# an older profile may hold one paragraph instead. Shown as bullet points:
+#   Research guide in Chemistry, Mahatma Gandhi University, Kottayam, since 2019.
+#   Research centre: Department of Chemistry, Newman College, Thodupuzha.
+#   Current research scholars (2): A (part-time, since 2023) and B.
+#   Theses submitted (1): C.            PhDs awarded (1): D (2025).
+SCHOLAR_STATUS = [("ongoing", "Current research scholars"), ("submitted", "Theses submitted"), ("awarded", "PhDs awarded")]
+_ABBR = re.compile(r"(?:^|[\s(])(?:[A-Z]|Sr|Dr|Fr|Mr|Mrs|Ms|Prof|Rev|St|No|Vol|Smt|Sri|Shri|Mt)\.$")
+
+
+def sentences(text):
+    """A paragraph -> its sentences, each with a capital first and a full stop (initials and titles kept whole)."""
+    out = []
+    for part in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(])", re.sub(r"\s+", " ", _s(text))):
+        if out and _ABBR.search(out[-1]):
+            out[-1] += " " + part
+        elif part:
+            out.append(part)
+    return [tidy_line(x) for x in out]
+
+
+def _and(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _end(s):
+    return s if s.endswith((".", "?", "!")) else s + "."
+
+
+def _scholar(r, status):
+    notes = [x for x in (_s(r.get("mode")),) if x]
+    if _s(r.get("year")):
+        notes.append(("since " if status == "ongoing" else "") + _s(r.get("year")))
+    return _s(r.get("name")) + (f" ({', '.join(notes)})" if notes else "")
+
+
+def guidance_items(g):
+    """Research supervision as bullet points (the admin panel's guidanceItems says the same)."""
+    if not g:
+        return []
+    if isinstance(g, str):
+        return sentences(g)
+    items = []
+    if g.get("guide"):
+        items.append(_end("Research guide" + (f" in {_s(g.get('subject'))}" if _s(g.get("subject")) else "")
+                          + (f", {_s(g.get('university'))}" if _s(g.get("university")) else "")
+                          + (f", since {_s(g.get('since'))}" if _s(g.get("since")) else "")))
+    centre = _s(g.get("centre"))
+    if centre:                                       # "Research Centre, Newman College" is not labelled twice
+        items.append(_end(centre if re.match(r"research cent(re|er)\b", centre, re.I) else f"Research centre: {centre}"))
+    scholars = [r for r in (g.get("scholars") or []) if isinstance(r, dict) and _s(r.get("name"))]
+    for status, label in SCHOLAR_STATUS:
+        rows = [r for r in scholars if (_s(r.get("status")) or "ongoing") == status]
+        if not rows:
+            continue
+        notes = {_scholar(r, status)[len(_s(r.get("name"))):] for r in rows}
+        if len(rows) > 1 and len(notes) == 1 and next(iter(notes)):    # the same note for all: said once
+            items.append(_end(f"{label} ({len(rows)}, {next(iter(notes)).strip()[1:-1]}): " + _and([_s(r.get("name")) for r in rows])))
+        else:
+            items.append(_end(f"{label} ({len(rows)}): " + _and([_scholar(r, status) for r in rows])))
+    items += [tidy_line(x) for x in (g.get("other") or []) if _s(x)]
+    return items
