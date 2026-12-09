@@ -64,7 +64,7 @@ function message(title, text, kind = 'info') {
 function currentPhotoUrl(data) {
   if (data.photo_path && /^[A-Za-z0-9/_.-]+$/.test(data.photo_path)) return `${API}/storage/v1/object/public/${BUCKET}/${data.photo_path}`;
   const ref = String(data.photo_ref ?? '');
-  if (ref.startsWith('{R}assets/')) return ref.slice(3);
+  if (ref.startsWith('{R}assets/')) return (document.body.dataset.root ?? '') + ref.slice(3);   // the site's top: the page is in a folder of its own
   if (ref.startsWith('https://')) return ref;
   return '';
 }
