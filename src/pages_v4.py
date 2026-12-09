@@ -833,10 +833,14 @@ def _sinan_phone():
 def build_scholarships():
     s = SCHOLARSHIPS
     general = next(a for g, a in SCH.ENDOWMENT_AWARDS if g == "general")
+    # The order of the department tiles: they fill three columns top to bottom, so Commerce follows Mathematics in the
+    # first column, to the left of Zoology (asked for on 9 December 2026); any other department comes after these.
+    AWARD_ORDER = ["english", "mathematics", "commerce", "physics", "chemistry", "zoology", "botany-biotechnology", "economics", "history"]
     dept_cards = "".join(
         f'<div class="card award-dept"><h3><a href="{{R}}departments/{g}.html#awards">{e(DEPARTMENTS[g]["name"])}</a></h3>'
         + "".join(f'<div class="award"><b>{e(a)}</b><span>{e(f)}</span><span class="meta">Instituted by {e(by)}</span></div>' for a, f, by in aw) + "</div>"
-        for g, aw in SCH.ENDOWMENT_AWARDS if g != "general" and g in DEPARTMENTS)
+        for g, aw in sorted(((g, aw) for g, aw in SCH.ENDOWMENT_AWARDS if g != "general" and g in DEPARTMENTS),
+                            key=lambda x: AWARD_ORDER.index(x[0]) if x[0] in AWARD_ORDER else len(AWARD_ORDER)))
     other = B.table(["Endowment", "Instituted by", "Department"], [(f"<strong>{e(n)}</strong>", e(by), f'<a href="{{R}}departments/{d}.html#awards">{e(DEPARTMENTS[d]["name"])}</a>' if d in DEPARTMENTS else "College")
                                                                    for n, by, d in SCH.OTHER_ENDOWMENTS])
     def schemes(level):

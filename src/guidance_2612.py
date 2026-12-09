@@ -177,7 +177,8 @@ GUIDANCE = {
         "scholars": [
             {
                 "name": "Mohammed Sinan C. C.",
-                "status": "ongoing"
+                "status": "ongoing",
+                "year": "2026"
             }
         ]
     }

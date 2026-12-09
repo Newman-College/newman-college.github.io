@@ -567,7 +567,7 @@ NCC_BAND = {
 
 # Research scholars whose guide is known (user-stated or from guide profiles)
 SCHOLAR_ADD = [
-    ("mathematics", {"name": "Mohammed Sinan C. C.", "topic": "Locally repairable codes and batch codes, using ideas from groups and rings", "year": "", "guide": "Dr. Fr. Eldho K. Thomas", "disc": "Mathematics", "centre": "Newman College"}),
+    ("mathematics", {"name": "Mohammed Sinan C. C.", "topic": "Locally repairable codes and batch codes, using ideas from groups and rings", "year": "2026", "guide": "Dr. Fr. Eldho K. Thomas", "disc": "Mathematics", "centre": "Newman College"}),
 ]
 SCHOLAR_GUIDE = {}
 DISCIPLINE = {"english": "English", "economics": "Economics", "history": "History", "mathematics": "Mathematics", "physics": "Physics",

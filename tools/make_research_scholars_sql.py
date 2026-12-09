@@ -35,7 +35,8 @@ SQL = """-- 017: Research scholars, kept in the admin panel
 -- registration, the date of joining, and the year the thesis was submitted or the PhD awarded. The website shows them
 -- on the Research page (Research scholars, PhDs produced), in each department's Research tab and on each guide's page.
 -- A Sub-Admin may be given the 'research' permission to add, change and remove them.
--- Run after 016. Safe to run twice: the scholars below are added only if that department does not list them already.
+-- Run after 016. Safe to run again: the scholars below are added only if that department does not list them already,
+-- and a year of registration is filled in only where the list has none (so nothing typed in the admin is changed).
 
 -- ---------------------------------------------------------------------------
 -- 1. The permission a Sub-Admin can be given: 'research'
@@ -184,7 +185,10 @@ select v.name, v.department, v.subject, v.topic, v.guide, v.centre, v.mode, v.st
 {{ROWS}}
   ) as v(name, department, subject, topic, guide, centre, mode, status, year_registered, joined_on, year_completed, display_order)
  where exists (select 1 from public.tag_options o where o.tag_type = 'department' and o.tag = v.department)
-on conflict (department, (lower(btrim(name)))) do nothing;
+on conflict (department, (lower(btrim(name)))) do update
+  set year_registered = excluded.year_registered         -- a year of registration added since: filled in where the
+  where research_scholars.year_registered = ''          -- list has none yet (a year typed in the admin is kept)
+    and excluded.year_registered <> '';
 
 -- What is in the list now
 select status as "where the PhD stands", count(*) as scholars from public.research_scholars group by status order by status;
