@@ -1548,7 +1548,8 @@ def build_faculty_profile(f, dslug):
     _li = lambda dg, inst, y: f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(dg)}</b><span class="meta">{e(inst)}</span></div></li>'
     if p.get("edu"):
         edu = ('<ul class="edu">' + "".join(_li(dg, inst, y) for dg, inst, y in edu_l) + "</ul>") if edu_l else ""
-    quals = ('<ul class="edu">' + "".join(_li(dg, inst, y) for dg, inst, y in quals_l) + "</ul>") if quals_l else ""
+    _tests = PF.test_names([x[0] for x in quals_l])                 # only the names: NET, SET, JRF
+    quals = ticks(_tests) if _tests else ""
     exp = '<ul class="edu">' + "".join(f'<li><span class="yr">{e(y) or "&nbsp;"}</span><div><b>{e(rl)}</b><span class="meta">{e(org)}</span></div></li>' for rl, org, y in exp_l) + "</ul>"
     intr = ('<div class="chips">' + "".join(f"<span>{e(x)}</span>" for x in p["interests"]) + "</div>") if p.get("interests") else ""
     pubs = ""

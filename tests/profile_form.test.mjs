@@ -91,7 +91,7 @@ test('ranks and medals move to Awards and recognition, once', () => {
     'Tenth rank, BSc Chemistry, Mahatma Gandhi University, Kottayam (1990)']);
 });
 
-test('NET, JRF and SET become one line; an ongoing PhD keeps its start year', () => {
+test('NET, SET and JRF become one line of names; an ongoing PhD keeps its start year', () => {
   const f = F.formFromProfile({ edu: [{ level: 'other', degree: 'CSIR-NET (JRF), rank 218', institution: '', years: '2010' },
     { level: 'other', degree: 'Kerala SET', institution: '', years: '' }] });
   assert.equal(f.edu.length, 0);
@@ -102,16 +102,10 @@ test('NET, JRF and SET become one line; an ongoing PhD keeps its start year', ()
   assert.deepEqual(F.problems(f), []);
   const p = F.profileFromForm(f);
   assert.deepEqual(p.edu[0], { level: 'phd', degree: 'PhD, Chemistry (ongoing)', institution: 'Research Centre in Chemistry, Newman College, Mahatma Gandhi University', years: '2022–' });
-  // the lines as written stay while the answers stay yes
-  assert.deepEqual(p.edu.slice(2), [{ level: 'net', degree: 'CSIR-NET (JRF), rank 218', institution: '', years: '2010' },
-    { level: 'net', degree: 'Kerala SET', institution: '', years: '' }]);
-  // answered no: that line goes; answered yes with no line of its own: one plain line
+  // only the names, in one line, no details
+  assert.deepEqual(p.edu.slice(2), [{ level: 'net', degree: 'NET, SET and JRF', institution: '', years: '' }]);
   f.tests = { net: 'yes', jrf: 'no', set: 'yes' };
-  assert.deepEqual(F.profileFromForm(f).edu.slice(2), [{ level: 'net', degree: 'Kerala SET', institution: '', years: '' },
-    { level: 'net', degree: 'NET', institution: '', years: '' }]);
-  f.test_lines = [];
-  f.tests = { net: 'yes', jrf: 'yes', set: 'yes' };
-  assert.deepEqual(F.profileFromForm(f).edu[2], { level: 'net', degree: 'NET, JRF and SET', institution: '', years: '' });
+  assert.deepEqual(F.profileFromForm(f).edu.slice(2), [{ level: 'net', degree: 'NET and SET', institution: '', years: '' }]);
   const back = F.formFromProfile(p);
   assert.equal(back.edu[0].phd_status, 'ongoing');
   assert.equal(back.edu[0].institution, 'Research Centre in Chemistry, Newman College');
@@ -243,5 +237,5 @@ test('a draft saved before 7 December 2026 comes up to date without losing anyth
   assert.deepEqual(f.guidance, { guide: 'yes', subject: '', university: 'MGU', centre: 'X', since: '2019', scholars: [],
     other: ['Guided 10 MSc projects.', 'PhDs awarded: 2.', 'Research scholars at present: 3.'] });
   assert.equal(f.talks[0].kind, 'Webinar');
-  assert.deepEqual(F.profileFromForm(f).edu, [{ level: 'net', degree: 'UGC-NET, Malayalam', institution: '', years: '2012' }]);
+  assert.deepEqual(F.profileFromForm(f).edu, [{ level: 'net', degree: 'NET', institution: '', years: '' }]);
 });

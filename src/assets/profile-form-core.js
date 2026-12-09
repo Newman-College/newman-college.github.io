@@ -23,7 +23,7 @@ const NEEDS_SUBJECT = ['ug', 'pg', 'mphil', 'phd', 'bed'];
 // Postdoctoral fellowships are posts, so the form asks for them under Experience.
 export const FORM_EDU_LEVELS = EDU_LEVELS.filter(([k]) => k !== 'net' && k !== 'postdoc');
 const isPostdoc = (r) => String(r?.level ?? '') === 'postdoc' || /^post-?doc/i.test(String(r?.degree ?? '').trim());
-export const TESTS = [['net', 'NET (UGC or CSIR)'], ['jrf', 'JRF (Junior Research Fellowship)'], ['set', 'SET (State Eligibility Test)']];
+export const TESTS = [['net', 'NET (UGC or CSIR)'], ['set', 'SET (State Eligibility Test)'], ['jrf', 'JRF (Junior Research Fellowship)']];
 const TEST_NAMES = { net: 'NET', jrf: 'JRF', set: 'SET' };
 const TEST_RE = { net: /\bNET\b/, jrf: /\bJRF\b/, set: /\b(K-?)?SET\b|\bSLET\b/ };
 // A rank, a medal or a fellowship written with a degree, e.g. "MSc, Chemistry (fourth rank)": shown under Awards.
@@ -240,7 +240,7 @@ export const SECTIONS = [
       { key: 'distinction', label: 'Rank or medal, if any', example: 'First rank', wide: true, help: 'It is listed under Awards and recognition.' }],
   },
   { key: 'quals', title: 'Qualifying examinations', kind: 'tests', tests: TESTS, required: true,
-    help: 'NET, SET and JRF are not degrees, so the website lists them on their own, under Qualifying examinations. Yes or no is enough.' },
+    help: 'NET, SET and JRF are not degrees, so the website lists them on their own, under Qualifying examinations: only the names, no subject or year. Yes or no is enough.' },
   { key: 'college_roles', title: 'Institutional roles and responsibilities', kind: 'lines', add: 'Add a role', example: 'Convener, NIRF',
     help: 'Roles you hold inside Newman College this year: committees, cells and clubs, IQAC, NSS, NCC, class teacher, coordinator or convener. Roles for a university, another college or a professional body go under Academic roles and memberships, further down.' },
   { key: 'exp', title: 'Experience', kind: 'rows', add: 'Add a post', required: true,
@@ -280,9 +280,11 @@ export const SECTIONS = [
     scholars: { key: 'scholars', title: 'Research scholars', rowLabel: 'Scholar', add: 'Add a scholar',
       fields: [
         { key: 'name', label: 'Name of the scholar', example: 'Meenu Eldhose', required: true, wide: true, tidy: true },
-        { key: 'status', label: 'Where the PhD stands', kind: 'select', options: SCHOLAR_STATUS },
+        { key: 'status', label: 'Where the PhD stands', kind: 'select', options: SCHOLAR_STATUS, redraw: true },
         { key: 'mode', label: 'Full-time or part-time', kind: 'select', options: SCHOLAR_MODE },
-        { key: 'year', label: 'Year (registered, submitted or awarded)', ...YEAR }] },
+        // working now: the year started; thesis submitted or PhD awarded: that year
+        { key: 'year', label: 'Year started', ...YEAR,
+          labelFor: (r) => ({ submitted: 'Year the thesis was submitted', awarded: 'Year the PhD was awarded' }[str(r.status)] ?? null) }] },
     other: { key: 'other', title: 'Other supervision', add: 'Add a line', example: '14 MA dissertations supervised' } },
   { key: 'awards', title: 'Awards and recognition', kind: 'rows', add: 'Add an award',
     help: 'Awards, ranks, medals, fellowships and other recognition.',
@@ -362,11 +364,9 @@ function guidanceForm(g) {
   return { guide: '', subject: '', university: '', centre: '', since: '', scholars: [], other: sentences(g) };
 }
 
-// A draft saved before these sections changed (6 December 2026): supervision as counts and a paragraph, no kinds of
-// programme, no lines for the tests. Brought up to date, keeping everything the teacher had typed.
+// A draft saved before these sections changed (7 December 2026): supervision as counts and a paragraph, no kinds of
+// programme. Brought up to date, keeping everything the teacher had typed.
 export function upgradeForm(form, profile = {}, person = {}) {
-  const fresh = formFromProfile(profile, person);
-  if (!Array.isArray(form.test_lines) || !form.test_lines.length) form.test_lines = fresh.test_lines;
   const g = form.guidance && typeof form.guidance === 'object' ? form.guidance : {};
   if (!Array.isArray(g.scholars) || !Array.isArray(g.other)) {
     const other = [...(Array.isArray(g.other) ? g.other : sentences(g.other))];
@@ -398,8 +398,6 @@ export function formFromProfile(profile = {}, person = {}) {
         from: y.from || (status === 'ongoing' ? y.to : ''), to: status === 'ongoing' ? '' : y.to, grade: d.grade, distinction: d.distinction };
     }),
     tests: Object.fromEntries(TESTS.map(([k]) => [k, rows('edu').some((r) => TEST_RE[k].test(str(r.degree)) && (isTestLine(r) || k === 'jrf')) ? 'yes' : ''])),
-    // the lines as written ("UGC-NET, Malayalam", 2012): kept while the answer stays yes
-    test_lines: rows('edu').filter(isTestLine).map((r) => ({ degree: str(r.degree), institution: str(r.institution), years: str(r.years) })),
     exp: [...rows('exp').map((r) => {
       const [post, department] = firstComma(r.post);
       const y = splitYears(r.years, 'both');
@@ -446,13 +444,9 @@ export function profileFromForm(f) {
       years: phdOngoing(r) ? joinYears(r.from, '', true) : joinYears(r.from, r.to, true),
     };
   }), (r) => `${r.years} ${r.degree}`);
-  // Qualifying examinations: the lines as written for every test still answered yes, then any other yes in one line
-  const yes = TESTS.filter(([k]) => f.tests?.[k] === 'yes').map(([k]) => k);
-  const no = TESTS.filter(([k]) => f.tests?.[k] !== 'yes').map(([k]) => k);
-  const kept = (f.test_lines ?? []).filter((r) => yes.some((k) => TEST_RE[k].test(str(r.degree))) && !no.some((k) => TEST_RE[k].test(str(r.degree))));
-  const left = yes.filter((k) => !kept.some((r) => TEST_RE[k].test(str(r.degree))));
-  for (const r of kept) edu.push({ level: 'net', degree: str(r.degree), institution: str(r.institution), years: str(r.years) });
-  if (left.length) edu.push({ level: 'net', degree: andList(left.map((k) => TEST_NAMES[k])), institution: '', years: '' });
+  // Qualifying examinations: the names only, in one line ("NET, SET and JRF"), no details
+  const passed = TESTS.filter(([k]) => f.tests?.[k] === 'yes').map(([k]) => TEST_NAMES[k]);
+  if (passed.length) edu.push({ level: 'net', degree: andList(passed), institution: '', years: '' });
   if (edu.length) p.edu = edu;
   const exp = latestFirst((f.exp ?? []).filter((r) => filled(r, ['post', 'department', 'org', 'from', 'to'])).map((r) => ({
     post: canonicalPost(r.post) === HEAD_POST && str(r.department) ? `Head, ${smartCase(r.department)}`      // Head, Department of Hindi

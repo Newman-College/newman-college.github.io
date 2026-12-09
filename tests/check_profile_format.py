@@ -59,10 +59,12 @@ import {{ readFileSync }} from 'node:fs';
 const d = JSON.parse(readFileSync(0, 'utf8'));
 const t = (parts) => parts.map((x) => (x.italic ? '*' + x.text + '*' : x.text)).join('');
 console.log(JSON.stringify({{ pubs: d.pubs.map((p) => t(L.formatPub(p))), talks: d.talks.map((x) => t(L.formatTalk(x))),
-  guid: d.guid.map((g) => L.guidanceItems(g)), tests: d.edu.map((x) => L.isTestRow({{ degree: x }})) }}));
+  guid: d.guid.map((g) => L.guidanceItems(g)), tests: d.edu.map((x) => L.isTestRow({{ degree: x }})), names: d.quals.map((q) => L.testNames(q)) }}));
 """
     edu_rows = sorted({str(x[0]) for p in build.FPROF.values() for x in p.get("edu", [])})
-    r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps({"pubs": pubs, "talks": talks_all, "guid": guid_cases, "edu": edu_rows}),
+    quals = [[str(x[0]) for x in p.get("edu", []) if PF.is_test_row(str(x[0]))] for p in build.FPROF.values()]
+    quals = [q for q in quals if q] + [["CSIR-NET (JRF), rank 218", "Kerala SET"], ["SLET, Hindi"], ["GATE 2019"], ["NET and SET in Economics"]]
+    r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps({"pubs": pubs, "talks": talks_all, "guid": guid_cases, "edu": edu_rows, "quals": quals}),
                        capture_output=True, text=True)
     if r.returncode:
         problems.append("admin preview: " + r.stderr.strip()[:300])
@@ -74,6 +76,9 @@ console.log(JSON.stringify({{ pubs: d.pubs.map((p) => t(L.formatPub(p))), talks:
         for g, b in zip(guid_cases, got["guid"]):
             if PF.guidance_items(g) != b:
                 problems.append(f"admin preview differs on research supervision:\n  website: {PF.guidance_items(g)}\n  admin:   {b}")
+        for q, b in zip(quals, got["names"]):
+            if PF.test_names(q) != b:
+                problems.append(f"Qualifying examinations named differently for {q}: website {PF.test_names(q)}, admin {b}")
         for d, b in zip(edu_rows, got["tests"]):
             if PF.is_test_row(d) != b:
                 problems.append(f"Qualifying examination or degree decided differently for {d!r}")

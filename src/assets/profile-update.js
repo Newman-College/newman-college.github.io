@@ -242,7 +242,7 @@ function guidanceSection(s, form, touch) {
     if (g.guide === 'yes') {
       const built = rowsSection(s.scholars, g, touch);
       scholars.replaceChildren(el('p', { class: 'pu-tests-title' }, s.scholars.title),
-        el('p', { class: 'pu-help' }, 'One row for each PhD scholar under you. The website counts them: current scholars, theses submitted, PhDs awarded.'), ...built.body);
+        el('p', { class: 'pu-help' }, 'One row for each PhD scholar under you. The year: when a current scholar started; for the others, when the thesis was submitted or the PhD awarded. The website counts them: current scholars, theses submitted, PhDs awarded.'), ...built.body);
       scholars.hidden = false;
     } else scholars.hidden = true;
   }

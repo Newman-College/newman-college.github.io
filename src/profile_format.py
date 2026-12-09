@@ -753,6 +753,15 @@ def is_test_row(degree, level=""):
     return _s(level) == "net" or bool(TEST_ROW.match(_s(degree)))
 
 
+# Only the names are shown, no subject, year or body: NET, SET, JRF (then GATE, if any), each once.
+_TEST_NAMES = [("NET", r"\bNET\b"), ("SET", r"\b(?:K-?)?SET\b|\bSLET\b"), ("JRF", r"\bJRF\b"), ("GATE", r"\bGATE\b")]
+
+
+def test_names(degrees):
+    text = " | ".join(_s(d) for d in degrees)
+    return [name for name, rx in _TEST_NAMES if re.search(rx, text)]
+
+
 # ---------------------------------------------------------------- research supervision
 # Stored as {guide, subject, university, centre, since, scholars: [{name, mode, status, year}], other: [lines]};
 # an older profile may hold one paragraph instead. Shown as bullet points:
