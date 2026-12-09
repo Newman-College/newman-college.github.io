@@ -63,7 +63,14 @@
     if (!target) return false;
     panels.forEach(function (p) { p.classList.toggle('on', p === target); });
     $$('[data-tab]').forEach(function (a) { var on = a.dataset.tab === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    if (scroll) { var tb = $('.tabbar'), hd = document.querySelector('header'); var top = tb ? tb.getBoundingClientRect().top + window.pageYOffset - (hd ? hd.getBoundingClientRect().height : 70) - 8 : 0; window.scrollTo({ top: Math.max(0, top), behavior: smooth }); }
+    // Bring the chosen panel's start into view, just below the header and the tab bar. The tab bar sticks under the
+    // header, so its own position says nothing about the page: measure from the panel, which does not stick.
+    if (scroll && target) {
+      var tb = $('.tabbar'), hd = document.querySelector('header');
+      var above = (hd ? hd.getBoundingClientRect().height : 70) + (tb ? tb.getBoundingClientRect().height : 0) + 12;
+      var top = target.getBoundingClientRect().top + window.pageYOffset - above;
+      if (window.pageYOffset > top || target.getBoundingClientRect().top > window.innerHeight * 0.6) window.scrollTo({ top: Math.max(0, top), behavior: smooth });
+    }
     return true;
   }
   if (panels.length) {

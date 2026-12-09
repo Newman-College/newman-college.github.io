@@ -549,10 +549,22 @@ DEPARTMENTS["english"] = {
             ("Dr. Anju K. N.", "Assistant Professor, T. M. Jacob Memorial Govt. College, Manimalakkunnu"),
         ],
         "guides_note": "",
+        # From the department's "List of Research Guides and Scholars" (handwritten, December 2026): the year of
+        # registration, and the date each joined the research centre
         "scholars": [
-            ("Anju Binukumar", "Representing drug crisis: a study of post-millennial South Asian fiction", "2019"),
-            ("Hrudya Joly", "Topic to be added (guide: Dr. George Sebastian)", ""),
-            ("Karishma Suresh", "Topic to be added (guide: Dr. George Sebastian)", ""),
+            {"name": "Jerin Jose", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Bijimol Thomas"},
+            {"name": "Sneha Maria Mathew", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Bijimol Thomas"},
+            {"name": "Fathima Begum", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Bijimol Thomas"},
+            {"name": "Kiran Jose", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Bijimol Thomas"},
+            {"name": "Anu Joy Chemparathy", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Bijimol Thomas"},
+            {"name": "Karishma Suresh", "year": "2023", "joined": "2024-01-16", "guide": "Dr. George Sebastian"},
+            {"name": "Hridya Joly", "year": "2023", "joined": "2024-01-16", "guide": "Dr. George Sebastian"},
+            {"name": "Eldho Thankachan", "year": "2024", "joined": "2025-04-10", "guide": "Dr. George Sebastian"},
+            {"name": "Anupriya P. B.", "year": "2021", "joined": "2022-04-18", "guide": "Dr. Anju K. N."},
+            {"name": "Kiran Maria Jose", "year": "2022", "joined": "2023-03-01", "guide": "Dr. Anju K. N."},
+            {"name": "Merin Sabu", "year": "2023", "joined": "2024-01-16", "guide": "Dr. Anju K. N."},
+            {"name": "Revathy S.", "year": "2023", "joined": "2024-01-16", "guide": "Dr. Anju K. N."},
+            {"name": "Sona George", "year": "2025", "joined": "2026-01-09", "guide": "Dr. Anju K. N."},
         ],
         "phds": [
             ("Clint Peter Roy", "Imagined religions: constructing new atheism in select postmodern fiction (registered topic; guide: Dr. George Sebastian)", ""),

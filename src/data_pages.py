@@ -343,8 +343,9 @@ FEEDBACK_ATR = [("Consolidated 2018–2023", "/uploads/2023/11/1.4.1-ATR-consoli
     [(f"20{a}–20{b}", f"/uploads/2023/11/1.4.1-IQAC-ATR-{a}-{b}.pdf") for a, b in [("22", "23"), ("21", "22"), ("20", "21"), ("19", "20"), ("18", "19")]]
 FEEDBACK_DEPT_ATR = [("Consolidated 2018–2023", "/uploads/2023/11/1.4-Department-ATR-Consolidated.pdf")] + \
     [(f"20{a}–20{b}", f"/uploads/2023/11/1.4-Dept-ATR-{a}-{b}.pdf") for a, b in [("22", "23"), ("21", "22"), ("20", "21"), ("19", "20"), ("18", "19")]]
-NAAC_CERTS = [("2016 (third cycle)", "/uploads/2023/10/2016-NAAC-certificate-768x1005.jpg"), ("2007 (second cycle)", "/uploads/2023/10/2007-NAAC-certificate-768x1010.jpg"),
-              ("2000 (first cycle)", "/uploads/2023/10/2000-NAAC-certificate-768x1005.jpg")]
+# The certificates, cleaned like scans (even white paper, straightened, sharpened, twice the size): src/assets/photos/site
+NAAC_CERTS = [("2016 (third cycle): A, CGPA 3.32", "{R}assets/photos/site/naac-certificate-2016.jpg"), ("2007 (second cycle): A", "{R}assets/photos/site/naac-certificate-2007.jpg"),
+              ("2000 (first cycle): Three Star", "{R}assets/photos/site/naac-certificate-2000.jpg")]
 PEER_TEAM = [("Institutional grade sheet, fourth cycle (2024)", "/uploads/2024/05/Institutional_Grade_Sheet.pdf"),
              ("NAAC peer team visit (video)", "https://drive.google.com/file/d/1g2GxEdXHR-VZeBlErgC6hf5iIfTuDoy5/view")]
 IIQA = [("Undertaking (2023)", "/uploads/2023/09/Undertaking.pdf")]
@@ -568,7 +569,7 @@ NCC_BAND = {
 SCHOLAR_ADD = [
     ("mathematics", {"name": "Mohammed Sinan C. C.", "topic": "Locally repairable codes and batch codes, using ideas from groups and rings", "year": "", "guide": "Dr. Fr. Eldho K. Thomas", "disc": "Mathematics", "centre": "Newman College"}),
 ]
-SCHOLAR_GUIDE = {"Hrudya Joly": "Dr. George Sebastian", "Karishma Suresh": "Dr. George Sebastian"}
+SCHOLAR_GUIDE = {}
 DISCIPLINE = {"english": "English", "economics": "Economics", "history": "History", "mathematics": "Mathematics", "physics": "Physics",
               "chemistry": "Chemistry", "botany-biotechnology": "Botany and Biotechnology", "zoology": "Zoology", "commerce": "Commerce"}
 

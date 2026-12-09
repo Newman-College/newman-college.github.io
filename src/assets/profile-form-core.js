@@ -270,7 +270,7 @@ export const SECTIONS = [
       { key: 'from', label: 'From (year)', ...YEAR },
       { key: 'to', label: 'To (year)', ...YEAR }] },
   { key: 'guidance', title: 'Research supervision', kind: 'guidance',
-    help: 'If you are a recognised research guide, give the university and the research centre, and list your PhD scholars: those working now, those who have submitted the thesis and those awarded. The website shows it as points, with the number of scholars.',
+    help: 'If you are a recognised research guide, give the university and the research centre, and list your PhD scholars: those working now, those who have submitted the thesis and those awarded. The website shows it as points, with the number of scholars. Where the college\'s list of research scholars (the Research page) names you as guide, your page shows your scholars from that list: if it is wrong or incomplete, list them here and the office will correct it.',
     fields: [
       { key: 'guide', label: 'Are you a recognised research guide?', kind: 'select', options: [['', 'No'], ['yes', 'Yes']], redraw: true },
       { key: 'subject', label: 'Research guide in (subject)', example: 'Chemistry', tidy: true, show: (g) => g.guide === 'yes' },

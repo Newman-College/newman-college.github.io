@@ -173,11 +173,12 @@ def achievements(departments=(), clubs=()):
 
 
 def publications():
-    """(by_person, by_department): publications from the admin, as (authors, title, venue, year) with an optional DOI."""
+    """(by_person, by_department): publications from the admin, as (authors, title, venue, year) and the volume as a fifth
+    value when there is one (the teachers' form asks the same questions), with an optional DOI."""
     by_person, by_dept = {}, []
     for it in items("publication"):
         year = _x(it, "year") or item_date(it)[:4]
-        rec = (_x(it, "authors"), it["title"], _x(it, "venue"), year)
+        rec = (_x(it, "authors"), it["title"], _x(it, "venue"), year) + ((_x(it, "volume"),) if _x(it, "volume") else ())
         doi = _x(it, "doi")
         doi = doi if re.match(r"^10\.\d{4,9}/\S+$", doi) else ""
         people = tags(it, "person")
@@ -365,6 +366,7 @@ def apply(B, P):
 
     apply_texts(B)
     apply_bodies(B)
+    apply_scholars(B)
 
     # Items from the admin that belong on teachers' profiles
     by_person, by_dept = publications()
@@ -486,6 +488,36 @@ def apply_bodies(B):
 
 def dept_publications():
     return publications()[1]
+
+
+# ------------------------------------------------------------------ research scholars (017)
+def apply_scholars(B):
+    """The admin's Research scholars list, once the database has it, replaces the website's own lists: the scholars
+    (ongoing, thesis submitted) and the PhDs produced (awarded) of every department."""
+    rows = (SNAP or {}).get("scholars")
+    if not isinstance(rows, list):
+        return
+    for s in B.DEPARTMENTS:
+        r = B.DEPARTMENTS[s].get("research")
+        if r:
+            r["scholars"], r["phds"] = [], []
+    for x in rows:
+        s, name = x.get("department"), (x.get("name") or "").strip()
+        if s not in B.DEPARTMENTS or not name:
+            continue
+        r = B.DEPARTMENTS[s].get("research")
+        if r is None:
+            r = B.DEPARTMENTS[s]["research"] = {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
+        status = x.get("status") if x.get("status") in ("ongoing", "submitted", "awarded") else "ongoing"
+        if status == "awarded":
+            r["phds"].append((name, x.get("topic") or "", x.get("year_completed") or "", x.get("guide") or ""))
+            continue
+        d = {"name": name, "topic": x.get("topic") or "", "year": x.get("year_registered") or "", "guide": x.get("guide") or "",
+             "disc": x.get("subject") or B.DISCIPLINE.get(s, B.DEPARTMENTS[s]["name"]), "centre": x.get("centre") or "Newman College",
+             "mode": x.get("mode") or "", "state": status, "done": (x.get("year_completed") or "") if status == "submitted" else "",
+             "joined": x.get("joined_on") or ""}
+        d["status"] = B.scholar_status(d)
+        r["scholars"].append(d)
 
 
 # ------------------------------------------------------------------ pages made in the admin

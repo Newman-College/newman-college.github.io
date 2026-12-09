@@ -93,7 +93,7 @@ _PUBLISHER = {"elsevier": "10.1016/", "springer": "10.1007/", "wiley": "10.1002/
 def _words(t):
     return {w for w in re.findall(r"[a-z]{4,}", t.lower())}
 def _same_work(old, w):
-    a, t, v, y = old
+    a, t, v, y = tuple(old)[:4]
     if "(edited book)" in t: return False
     oy, wy = str(y)[:4], w["date"][:4]
     if oy.isdigit() and abs(int(oy) - int(wy)) > 1: return False
@@ -217,12 +217,31 @@ def _syllabus_html(slug):
 def phd_row(t):
     """(name, thesis title, year, guide) from a PhD entry of 3 or 4 fields."""
     n, ti, y = t[0], t[1], t[2]
+    ti = "" if ti == "Title to be added" else ti        # shown as "—", as when the list has no title
     g = t[3] if len(t) > 3 else ""
     m = re.search(r";?\s*guide: ([^;)]+)", ti)
     if m and not g:
         g = m.group(1).strip()
         ti = ti.replace(m.group(0), "").replace("()", "").strip()
     return n, ti, y, g
+
+def scholars_of(name):
+    """The scholars the college's list gives for a guide, as the profile's supervision rows (name, status, mode, year)."""
+    out = []
+    for s in DEPARTMENTS:
+        r = DEPARTMENTS[s].get("research") or {}
+        for x in r.get("scholars", []):
+            if x.get("guide") and _nk(x["guide"]) == _nk(name):
+                row = {"name": x["name"], "status": x.get("state") or "ongoing", "subject": x.get("disc") or ""}
+                if x.get("mode") and row["status"] == "ongoing": row["mode"] = x["mode"]
+                y = x.get("done") if row["status"] == "submitted" else x.get("year")
+                if y: row["year"] = y
+                out.append(row)
+        for t in r.get("phds", []):
+            n, ti, y, g = phd_row(t)
+            if g and _nk(g) == _nk(name):
+                out.append(dict({"name": n, "status": "awarded", "subject": DISCIPLINE.get(s, "")}, **({"year": y} if y else {})))
+    return out
 
 def scholar_guide(x):
     g = x.get("guide") or ""
@@ -236,6 +255,23 @@ if _ph:   # the department's own list (December 2026) replaces the guides and sc
     _ph["guides"] = list(_PR.GUIDES)
     _ph["scholars"] = [{"name": n, "topic": t, "year": y, "guide": g, "disc": "Physics", "centre": "Newman College"} for n, g, y, t in _PR.SCHOLARS]
     _ph["phds"] = list(_ph.get("phds") or []) + [a for a in _PR.AWARDED if not any(str(x[0]).lower() == a[0].lower() for x in _ph.get("phds") or [])]
+
+# Where each PhD stands, in one wording (the admin's Research scholars list says the same): Ongoing (with full-time or
+# part-time when known), or Thesis submitted (with its year). A PhD awarded is listed under PhDs produced instead.
+_STATE = {"": "ongoing", "ongoing": "ongoing", "under supervision": "ongoing", "thesis submitted": "submitted",
+          "thesis submitted; awaiting defence": "submitted", "submitted": "submitted"}
+def scholar_status(x):
+    if x.get("state") == "submitted":
+        return "Thesis submitted" + (f" in {x['done']}" if x.get("done") else "")
+    return "Ongoing" + (f", {x['mode']}" if x.get("mode") else "")
+for _s in DEPARTMENTS:
+    _r = DEPARTMENTS[_s].get("research")
+    if not _r: continue
+    for _x in _r.get("scholars", []):
+        for _k, _v in (("centre", "Newman College"), ("topic", ""), ("year", ""), ("guide", ""), ("mode", ""), ("done", ""), ("joined", "")):
+            _x.setdefault(_k, _v)
+        _x["state"] = _STATE.get(str(_x.get("state") or _x.get("status") or "").strip().lower(), "ongoing")
+        _x["status"] = scholar_status(_x)
 
 for _sl, _g in (("dr-anju-t-r", "Research guide in Plant Biotechnology at the Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University)."),
                 ("dr-indu-sebastian", "Approved research guide.")):
@@ -692,7 +728,7 @@ def ridges(front="#FAFBFE"):
 def header(r, active):
     a = lambda href, text: f'<a href="{r}{href}">{text}</a>'
     brand_cls = "brand" + ("" if LOGO_HAS_TEXT else " show-name")
-    x = lambda href, text: f'<a href="{href}" target="_blank" rel="noopener">{text} <span aria-hidden="true">↗</span></a>'
+    x = lambda href, text: f'<a href="{href}" target="_blank" rel="noopener">{text}</a>'   # no arrow: the three logins look alike
     logins = "".join(f"<li>{v}</li>" for v in [x(LINWAYS["web"], "Staff"), a("portals.html", "Students"), a("alumni.html#portal", "Alumni")])
     return f'''
 <a class="skip" href="#main">Skip to content</a>
@@ -706,7 +742,7 @@ def header(r, active):
 </div></nav>
 <header class="header"><div class="wrap">
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
-    <img class="logo-banner" src="{r}assets/photos/newman-banner-460.webp" srcset="{r}assets/photos/newman-banner-460.webp 460w, {r}assets/photos/newman-banner-690.webp 690w, {r}assets/photos/newman-banner-1024.webp 1024w" sizes="(max-width: 640px) 168px, (max-width: 1120px) 186px, 204px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="153" fetchpriority="high">
+    <img class="logo-banner" src="{r}assets/photos/newman-banner-decor-460.webp" srcset="{r}assets/photos/newman-banner-decor-460.webp 460w, {r}assets/photos/newman-banner-decor-690.webp 690w" sizes="(max-width: 640px) 177px, (max-width: 1120px) 186px, (max-width: 1240px) 212px, 256px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="104" fetchpriority="high">
   </a>
   {nav_html(r, active)}
   <button class="search-pill" type="button" data-search aria-label="Search the site">{ICON["search"]}<span>Search Newman</span><kbd>/</kbd></button>
@@ -1274,12 +1310,17 @@ COLLEGE_COUNCIL = [("Prof. Dr. Jenni K. Alex", "Principal"), ("Mr. Biju Peter", 
     ("Dr. Jaiby Cyriac", "Head, Botany"), ("Sr. Jayamol Thomas", "Office Superintendent")]
 
 def research_committee_html():
+    """The Director (and any other office) by name, then the members' names in columns: no card for each "Member"."""
     from committees_view import members, canon
-    out = []
+    link = lambda shown, slug: f'<a href="{{R}}faculty/{slug}.html">{e(shown)}</a>' if slug else e(shown)
+    offices, names = [], []
     for n, r in members("Research Promotion Committee"):
         shown, slug = canon(n); r = {"Members": "Member"}.get(r, r)
-        out.append(f'<a class="g" href="{{R}}faculty/{slug}.html"><b>{e(shown)}</b><span>{e(r)}</span></a>' if slug else f'<div class="g"><b>{e(shown)}</b><span>{e(r)}</span></div>')
-    return '<div class="mem">' + "".join(out) + "</div>"
+        (names if r == "Member" else offices).append((r, link(shown, slug)))
+    top = "".join(f'<p class="office"><span>{e(r)}</span> {x}</p>' for r, x in offices)
+    return (f'<div class="committee-offices">{top}</div>' if top else "") + \
+        f'<h3>Members</h3><ul class="name-cols">{"".join(f"<li>{x}</li>" for r, x in names)}</ul>'
+
 
 
 def gov_card(name, role, fac_name=None):
@@ -1568,6 +1609,13 @@ def build_faculty_profile(f, dslug):
         pubs = f'<p class="meta" style="margin:-4px 0 12px">Latest first.</p><ul class="pub">{pl}</ul>{more}{note}'
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
     proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in latest_first(p["projects"], lambda x: x[3])]) if p.get("projects") else ""
+    # Research scholars: the college's list (Research page, admin's Research scholars) when it names any for this
+    # teacher as guide; otherwise the scholars on the teacher's own profile
+    _mine = scholars_of(f["name"])
+    _subj = __import__("collections").Counter(y for y in (x.pop("subject", "") for x in _mine) if y).most_common(1)
+    if _mine and not isinstance(p.get("guidance"), str):   # the subject, when the profile does not give it: the scholars'
+        _g = p.get("guidance") or {}
+        p["guidance"] = dict(_g, guide=True, scholars=_mine, subject=_g.get("subject") or (_subj[0][0] if _subj else ""))
     _gi = PF.guidance_items(p.get("guidance"))                    # bullet points (profile_format.guidance_items)
     guid = ticks(_gi) if _gi else ""
     awards = ticks(award_l) if award_l else ""
@@ -1948,16 +1996,21 @@ def build_faculty():
     layout("faculty.html", "Faculty directory", body, "academics", search_text=st)
 
 def build_research():
-    centres = [
-        ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport", str(len(DEPARTMENTS["physics"]["research"]["guides"])),
-         f'{len(DEPARTMENTS["physics"]["research"]["phds"])} awarded; {len(DEPARTMENTS["physics"]["research"]["scholars"])} ongoing listed'),
-        ("English", "english", "14 July 2009", "To be added", "4", "3 awarded; 3 ongoing listed"),
-        ("Chemistry", "chemistry", "2018", "Biopolymers, electrochemistry for clean energy, polymeric nanocomposites, biomedical nanomaterials", str(len(DEPARTMENTS["chemistry"]["research"]["guides"])),
-         f'{len(DEPARTMENTS["chemistry"]["research"]["phds"])} awarded; {len(DEPARTMENTS["chemistry"]["research"]["scholars"])} ongoing listed'),
-        ("Commerce", "commerce", "2025", "To be added", "Not listed", "Not listed"),
-        ("Mathematics", "mathematics", "21 October 2025", "Graph theory and its applications; algebraic coding theory", "4", "1 ongoing listed"),
-        ("Economics", "economics", "March 2026", "Ecotourism, financial economics, applied econometrics, public policy", "2", "None listed yet"),
-    ]
+    def tally(s):   # guides, and the scholars and PhDs of a centre, counted from its lists
+        r = DEPARTMENTS[s].get("research") or {}
+        sc = r.get("scholars", [])
+        n = lambda k, one, many: (lambda c: f"{c} {one if c == 1 else many}" if c else "")(k)
+        parts = [n(len(r.get("phds", [])), "PhD awarded", "PhDs awarded"),
+                 n(sum(x.get("state") == "submitted" for x in sc), "thesis submitted", "theses submitted"),
+                 n(sum(x.get("state") != "submitted" for x in sc), "ongoing", "ongoing")]
+        return (str(len(r["guides"])) if r.get("guides") else "Not listed"), ("; ".join(p for p in parts if p) or "None listed yet")
+    centres = [(n, s, y, a) + tally(s) for n, s, y, a in (
+        ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport"),
+        ("English", "english", "14 July 2009", "To be added"),
+        ("Chemistry", "chemistry", "2018", "Biopolymers, electrochemistry for clean energy, polymeric nanocomposites, biomedical nanomaterials"),
+        ("Commerce", "commerce", "2025", "To be added"),
+        ("Mathematics", "mathematics", "21 October 2025", "Graph theory and its applications; algebraic coding theory"),
+        ("Economics", "economics", "March 2026", "Ecotourism, financial economics, applied econometrics, public policy"))]
     crow = [(f'<a href="{{R}}departments/{s}.html#research"><strong>{e(n)}</strong></a>', e(a), g, p) for n, s, y, a, g, p in centres]
     guides = ""
     for n, s, y in PHD:
@@ -1990,10 +2043,10 @@ def build_research():
 <section class="section" id="other-centres"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Beyond Newman</div><h2>Newman Teachers Guiding Research at Other Centres</h2></div><p>Teachers approved as research guides by Mahatma Gandhi University who supervise scholars at research centres in other colleges.</p></div>
 {table(["Guide", "Department", "Research centre", "Area"], [(f'<a href="{{R}}faculty/{SLUG_BY_NAME.get(next((f["name"] for f in DEPARTMENTS[s]["faculty"] if _nk(f["name"]) == _nk(n)), ""), "")}.html">{e(n)}</a>' if any(_nk(f["name"]) == _nk(n) for f in DEPARTMENTS[s]["faculty"]) else e(n), f'<a href="{{R}}departments/{s}.html#research">{e(DEPARTMENTS[s]["name"])}</a>', e(c), e(a)) for n, s, a, c, sch, cnt in EXTERNAL_GUIDES])}
 <p class="note" style="margin-top:10px">From teacher profiles and the websites of the research centres. Teachers in Zoology are also said to be approved guides; their names and centres are to be added.</p></div></section>
-<section class="section" id="scholars"><div class="wrap"><div class="eyebrow">Doctoral research</div><h2>Research scholars (ongoing)</h2>{table(["#", "Scholar", "Department", "Guide", "Research centre", "Registered", "Status"], scholars)}
-<p class="note" style="margin-top:10px">Compiled from the current "Ongoing" page and faculty profiles. Guide and mode are missing for most entries, and the Research Centres page separately mentions 11 PhD scholars in Physics, so this list needs updating.</p></div></section>
+<section class="section" id="scholars"><div class="wrap"><div class="eyebrow">Doctoral research</div><h2>Research scholars</h2>{table(["#", "Scholar", "Department", "Guide", "Research centre", "Registered", "Status"], scholars)}
+<p class="note" style="margin-top:10px">Registered: the year of registration. Status: Ongoing, or Thesis submitted with the year of submission. Scholars who have been awarded the PhD are listed under PhDs produced.</p></div></section>
 <section class="section soft" id="phds"><div class="wrap"><div class="eyebrow">Research alumni</div><h2>PhDs produced</h2>{table(["#", "Name", "Centre", "Guide", "Thesis", "Year"], phds)}
-<p class="note" style="margin-top:10px">The three English PhDs are listed on Dr. George Sebastian's profile; their thesis titles are shown as registered, and the award years are to be added. The Chemistry PhDs and scholars are as listed by the department on 30 November 2026.</p></div></section>
+<p class="note" style="margin-top:10px">Year: the year the PhD was awarded; “—” where it is still to be added.{" Titles marked “registered topic” are the topics given at registration." if any("(registered topic)" in r[4] for r in phds) else ""}</p></div></section>
 <section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects</h2>{table(["#", "Project", "Investigator", "Department", "Agency", "Amount (₹)"], projs, num_cols=(5,))}
 <p class="note" style="margin-top:10px">Thirteen projects as listed on the current Projects page; periods and status are not given there. Faculty profiles add further grants, such as the UGC STRIDE project (₹95 lakh, Dr. Jenni K. Alex) and a DST-SERB Start-up Research Grant (Dr. Subin Jose).</p></div></section>
 <section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{ticks(["Patent secured by Dr. Sr. Mariat George, Department of Botany & Biotechnology (February 2026).", "Indian Patent No. 370393, stable free-radical-assisted devulcanisation of rubber (Dr. Anu Mary Joseph, from her doctoral work)."] + [x for x in __import__("data_pages").IPR["achievements"] if "Souji" in x])}
@@ -2004,8 +2057,8 @@ def build_research():
 <section class="section soft" id="pubs"><div class="wrap"><div class="update"><b>Publications</b><span>Journal articles, conference papers and book chapters, arranged by school and sortable by year, author, department or journal.</span><a class="btn" href="{{R}}publications.html" style="margin-left:auto">Open publications</a></div></div></section>
 <section class="section" id="stride"><div class="wrap split"><div><div class="eyebrow">UGC STRIDE</div><h2>{e(STRIDE["title"])}</h2><p><strong>{e(STRIDE["component"])}.</strong> {e(STRIDE["amount"])}. {e(STRIDE["coord"])}.</p>{ticks(STRIDE["objectives"])}<p>{e(STRIDE["methods"])}</p><p class="meta">{e(STRIDE["mentors"])}</p></div>
 <div><h3>Timeline</h3><ul class="timeline">{"".join(f'<li><b>{e(a)}</b><br>{e(t)}</li>' for a, t in STRIDE["timeline"])}</ul></div></div></section>
-<section class="section soft" id="committee"><div class="wrap split"><div><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p>The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p></div>
-<div>{research_committee_html()}</div></div></section>
+<section class="section soft" id="committee"><div class="wrap"><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p style="max-width:760px">The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p>
+{research_committee_html()}</div></section>
 <section class="section" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy and code of ethics</h2><p>The policy would set out the research committee, plagiarism checks (Turnitin is available through the library), seed money and incentives for publications, the ethics committee and authorship rules.</p></div>
 <div>{todo("The research policy and code of ethics.")}</div></div></section>
 '''

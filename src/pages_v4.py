@@ -855,7 +855,7 @@ def build_scholarships():
 <div class="panel" id="awards"><p class="lead">{e(s["intro"])}</p><h2>Endowment awards</h2>
 <p>Benefactors, teachers and alumni have instituted these awards. Each awardee receives the interest on the endowment, under the guidelines of each award.</p>
 <h3>For the whole college</h3>{awards_table(general)}
-<h3 style="margin-top:28px">By department</h3><div class="grid g3 award-grid">{dept_cards}</div>
+<h3 style="margin-top:28px">By department</h3><div class="flow-cols award-grid">{dept_cards}</div>
 <p class="meta" style="margin-top:16px">Contact: {plink("Dr. Beena Deepthi Louis")}, Coordinator, Endowments and Awards.</p></div>
 <div class="panel" id="lectures"><h2>Endowment lectures, quizzes and other awards</h2>{other}</div>
 <div class="panel" id="government"><h2>Government scholarships</h2><p>About 20 scholarships from government agencies and boards, for:</p>{ticks(s["govt"])}
@@ -949,7 +949,7 @@ def build_gallery():
 
 # ---------------------------------------------------------------- IQAC
 def build_iqac():
-    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("First cycle", "2000", "—", "—"), ("Second cycle", "2007", "A", "—"), ("Third cycle", "2016", "A", "3.32"), ("Fourth cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
+    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("First cycle", "2000", "Three Star", "—"), ("Second cycle", "2007", "A", "—"), ("Third cycle", "2016", "A", "3.32"), ("Fourth cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
     yrs = sorted({y for y, u in IQAC_MINUTES} | {y for y, u in IQAC_ATR}, reverse=True)
     mn = dict(IQAC_MINUTES); at = dict(IQAC_ATR)
     mrows = "".join(f"<tr><td>{y}</td><td>{xa(mn[y], 'Minutes') if y in mn else '—'}</td><td>{xa(at[y], 'Action taken report') if y in at else '—'}</td></tr>" for y in yrs)
@@ -996,10 +996,9 @@ def build_campus():
 <section class="section soft" id="nss"><div class="wrap split"><div><div class="eyebrow">National Service Scheme</div><h2>NSS</h2><p>{e(NSS["intro"])}</p>{ticks(NSS["facts"])}{B.club_photo(*CLUB_PHOTOS["nss"][0])}<p style="margin-top:14px"><a href="{{R}}clubs/nss.html">NSS page: news and activities</a></p></div>
 <div><div class="eyebrow">Student research</div><h2>UGC STRIDE</h2><p>100 undergraduate research fellows took part in the college's UGC STRIDE project on sustainability in the Western Ghats.</p><a href="{{R}}research.html#stride">About the project</a></div></div></section>
 <section class="section" id="clubs"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Clubs and forums</div><h2>Clubs, forums and the student union</h2></div><a href="{{R}}cells.html">Cells and committees</a></div>{clubs}</div></section>
-<section class="section soft" id="placement"><div class="wrap split"><div><div class="eyebrow">Careers</div><h2>Placement cell</h2><p>{e(CELLS_FULL[-1][2])}</p><a class="btn ghost" href="{{R}}cells.html#placement">Placement cell</a></div>
-<div><h3>Recruiters</h3><div class="recruiters">{"".join(B.recruiter_tile(x) for x in RECRUITERS)}</div><h3 style="margin-top:20px">Recent placements</h3><ul class="ticks">{"".join(f"<li><b>{e(y)}</b>: " + ", ".join(f"{co} ({sum(len(pp) for yy, cc, t, pp, i, g in PLACEMENTS if yy == y and cc == co)})" for co in dict.fromkeys(co for yr, co, t, ppl, img, ig in PLACEMENTS if yr == y)) + "</li>" for y in dict.fromkeys(yr for yr, co, t, ppl, img, ig in PLACEMENTS))}</ul><a href="{{R}}cells.html#placement">Names and posters</a></div></div></section>
-<section class="section" id="facilities"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Campus</div><h2>Facilities</h2></div><a class="btn" href="{{R}}facilities.html">All facilities</a></div>
-<div class="grid g3">{"".join(f'<a class="card link" href="{{R}}facilities.html#{k}"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(", ".join(n for n, d, l in it[:4]))}</p></a>' for k, t, it in FAC_GROUPS)}</div></div></section>'''
+<section class="section soft" id="placement"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Careers</div><h2>Placement cell</h2><p>{e(CELLS_FULL[-1][2])}</p></div><a class="btn ghost" href="{{R}}cells.html#placement">Placement cell</a></div>
+<h3>Recruiters</h3><div class="recruiters wide">{"".join(B.recruiter_tile(x) for x in RECRUITERS)}</div>
+<h3 style="margin-top:28px">Recent placements</h3><ul class="ticks cols">{"".join(f"<li><b>{e(y)}</b>: " + ", ".join(f"{co} ({sum(len(pp) for yy, cc, t, pp, i, g in PLACEMENTS if yy == y and cc == co)})" for co in dict.fromkeys(co for yr, co, t, ppl, img, ig in PLACEMENTS if yr == y)) + "</li>" for y in dict.fromkeys(yr for yr, co, t, ppl, img, ig in PLACEMENTS))}</ul><p style="margin-top:12px"><a href="{{R}}cells.html#placement">Names and posters</a></p></div></section>'''
     layout("campus-life.html", "Campus life", body, "campus")
 
 def build_library():
