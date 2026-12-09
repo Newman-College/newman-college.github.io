@@ -139,8 +139,13 @@ def _check_line(where, text, italic):
             or text.count("*") != (2 if italic else text.count("*")):
         problems.append(f"{where}: {text}")
 if os.path.isdir(SITE):
-    for path in sorted(glob.glob(os.path.join(SITE, "faculty", "*.html")) + glob.glob(os.path.join(SITE, "departments", "*.html"))):
+    # the pages themselves (faculty/x/index.html; faculty/x.html when built without tools/clean_urls.py), not the
+    # small pages left at old addresses
+    for path in sorted(glob.glob(os.path.join(SITE, "faculty", "*.html")) + glob.glob(os.path.join(SITE, "departments", "*.html"))
+                       + glob.glob(os.path.join(SITE, "faculty", "*", "index.html")) + glob.glob(os.path.join(SITE, "departments", "*", "index.html"))):
         page = open(path, encoding="utf-8").read()
+        if 'name="newman-moved"' in page:
+            continue
         where = os.path.relpath(path, SITE)
         for ul in re.findall(r'<ul class="pub"[^>]*>(.*?)</ul>', page, re.S):
             for li in re.findall(r"<li>(.*?)</li>", ul, re.S):
@@ -148,7 +153,8 @@ if os.path.isdir(SITE):
         m = re.search(r'<h3 class="act-h">Talks, Seminars and Programmes</h3>\s*<ul class="ticks">(.*?)</ul>', page, re.S | re.I)
         for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S) if m else []:
             _check_line(where, _plain(li), False)
-    pp = os.path.join(SITE, "publications.html")
+    pp = os.path.join(SITE, "publications", "index.html")
+    pp = pp if os.path.exists(pp) else os.path.join(SITE, "publications.html")
     if os.path.exists(pp):
         for row in re.findall(r"<tr data-school.*?</tr>", open(pp, encoding="utf-8").read(), re.S):
             cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)

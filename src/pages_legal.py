@@ -253,6 +253,11 @@ AddDefaultCharset utf-8
   # Never serve private files, backups or source files
   RewriteRule (^|/)(private|\\.git)(/|$) - [F,L]
   RewriteRule \\.(bak|old|orig|sql|log|ini|sh|py|md)$ - [F,L,NC]
+  # Pages live in folders (about/ for about.html; tools/clean_urls.py): an old .html address goes to its folder,
+  # keeping the ?query (the browser keeps the #part)
+  RewriteCond %{{REQUEST_URI}} !(^/404\\.html|/index\\.html)$
+  RewriteCond %{{DOCUMENT_ROOT}}/$1/index.html -f
+  RewriteRule ^(.+)\\.html$ /$1/ [R=301,L]
   # Addresses from the old website
 {redirects}
   # Uploaded files (photos and PDFs kept from the old WordPress site) must never run as programs

@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 if [ "$1" = "staging" ]; then export NEWMAN_STAGING=1; fi
 python3 src/pages_v4.py
 python3 tools/polish_site.py site
+python3 tools/clean_urls.py site
 python3 tests/check_links.py
 python3 tests/check_privacy.py
 python3 tests/check_profile_format.py

@@ -4,7 +4,9 @@ import asyncio, sys, glob, os
 from playwright.async_api import async_playwright
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site"); BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8090/"
 AXE = open(os.environ.get("AXE_JS", "node_modules/axe-core/axe.min.js")).read()   # npm install axe-core
-pages = sorted(os.path.relpath(x, SITE) for x in glob.glob(SITE + "/**/*.html", recursive=True))
+import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from site_pages import pages as _pages
+pages = _pages(SITE)
 async def main():
     agg = {}
     async with async_playwright() as p:

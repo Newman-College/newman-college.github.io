@@ -347,14 +347,14 @@
   var pdlg = null;
   $$('[data-privacy-settings]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      if (!window.HTMLDialogElement) { location.href = root + 'privacy.html#settings'; return; }
+      if (!window.HTMLDialogElement) { location.href = root + 'privacy/#settings'; return; }
       if (!pdlg) {
         pdlg = document.createElement('dialog'); pdlg.className = 'pdlg'; pdlg.setAttribute('aria-labelledby', 'pdlg-h');
         document.body.appendChild(pdlg);
         pdlg.addEventListener('click', function (ev) { if (ev.target === pdlg) pdlg.close(); });
       }
       pdlg.innerHTML = '<h2 id="pdlg-h">Privacy settings</h2><p>This website sets no cookies and uses no tracking or advertising. Videos and maps from Instagram and Google are shown only when you choose to load them, because those services can set their own cookies.</p>' +
-        privacyControls() + '<p class="meta">Your choice is saved in this browser only. <a href="' + root + 'privacy.html">Privacy policy</a></p><form method="dialog"><button class="btn">Done</button></form>';
+        privacyControls() + '<p class="meta">Your choice is saved in this browser only. <a href="' + root + 'privacy/">Privacy policy</a></p><form method="dialog"><button class="btn">Done</button></form>';
       bindControls(pdlg);
       pdlg.showModal();
     });
@@ -444,7 +444,7 @@
   });
 
 
-  /* ---------- old addresses inside a page that was split (governance.html#college-council -> governance/college-council.html) ---------- */
+  /* ---------- old addresses inside a page that was split (governance/#college-council -> governance/college-council/) ---------- */
   var hm = $('[data-hash-map]');
   if (hm && location.hash) { try { var m = JSON.parse(hm.getAttribute('data-hash-map')), k = location.hash.slice(1); if (m[k]) location.replace(root + m[k]); } catch (e) {} }
   /* keep the current item of a sub-navigation strip in view on small screens */

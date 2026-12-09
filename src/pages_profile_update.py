@@ -25,7 +25,7 @@ def build(OUT, src):
 <link rel="stylesheet" href="assets/profile-update.css">
 <script type="module" src="assets/profile-update.js"></script>
 </head>
-<body class="pu-body">
+<body class="pu-body" data-root="">
 <header class="pu-top"><div class="wrap"><p class="pu-college">Newman College, Thodupuzha</p><div><b>Faculty profile</b><span>Update your page on the college website</span></div></div></header>
 <main id="main" class="pu-main">
 <div id="pu-app" data-api="{e(SUPABASE_URL)}" data-key="{e(SUPABASE_PUBLISHABLE_KEY)}" data-bucket="{e(SUPABASE_BUCKET)}"><p class="pu-card">Opening your profile…</p></div>

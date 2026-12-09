@@ -7,7 +7,9 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "file://" + os.path.abspath(SITE) +
 CHROME = os.environ.get("CHROME_PATH")
 WIDTHS = [(360, 740), (768, 1024), (1024, 768), (1366, 900), (1920, 1080)]
 async def main():
-    pages = sorted(os.path.relpath(f, SITE) for f in glob.glob(SITE + "/**/*.html", recursive=True))
+    import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from site_pages import pages as _pages
+    pages = _pages(SITE)
     async with async_playwright() as p:
         b = await p.chromium.launch(**({"executable_path": CHROME} if CHROME else {}))
         problems = []

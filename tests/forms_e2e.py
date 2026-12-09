@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: (csp if "Content Security Policy" in m.text else errs).append(m.text[:160]) if m.type in ("error", "warning") and "newmancollege.ac.in" not in m.text and "ERR_" not in m.text and "Failed to load resource" not in m.text else None)
     pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(B) else r.abort())
     # ---- contact page: no third-party frame before consent
-    pg.goto(B + "contact.html"); pg.wait_for_load_state("networkidle")
+    pg.goto(B + "contact/"); pg.wait_for_load_state("networkidle")
     ok("map not loaded before consent", pg.locator(".embed.map iframe").count() == 0)
     # ---- frontend validation
     pg.click("#enquiry button[type=submit]")
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     pg.goto(B + "index.html"); pg.wait_for_load_state("networkidle")
     ok("home reel not loaded without remembered consent", pg.locator(".reel iframe").count() == 0)
     pg.check(".reel [data-embed-remember]"); pg.click(".reel [data-embed-load]")
-    pg.goto(B + "contact.html"); pg.wait_for_load_state("domcontentloaded")
+    pg.goto(B + "contact/"); pg.wait_for_load_state("domcontentloaded")
     ok("remembered consent loads map automatically", pg.locator(".embed.map iframe").count() == 1)
     pg.click("[data-privacy-settings]")
     ok("privacy dialog opens", pg.locator("dialog.pdlg[open]").count() == 1)
@@ -76,10 +76,10 @@ with sync_playwright() as p:
         pg.click("dialog.pdlg input[value=ask]", no_wait_after=True)
     time.sleep(.5)
     ok("withdrawing consent removes embeds", pg.locator(".embed.map iframe").count() == 0 and pg.evaluate("localStorage.getItem('nc-external-content')") is None)
-    pg.goto(B + "privacy.html#settings")
+    pg.goto(B + "privacy/#settings")
     ok("privacy page settings panel", pg.locator("[data-privacy-panel] input[name=nc-ext]").count() == 2)
     # ---- lazy search
-    pg.goto(B + "departments.html"); pg.wait_for_load_state("networkidle")
+    pg.goto(B + "departments/"); pg.wait_for_load_state("networkidle")
     ok("search index not loaded on page load", pg.evaluate("!window.SEARCH_INDEX"))
     pg.keyboard.press("/"); pg.fill("#sq", "mathematics"); pg.wait_for_selector("#sres a", timeout=5000)
     ok("search works after lazy load", pg.locator("#sres a").count() > 0)

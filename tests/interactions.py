@@ -2,7 +2,9 @@ import os, glob, json
 from playwright.sync_api import sync_playwright
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 base = "file://" + os.path.abspath(SITE) + "/"
-pages = sorted(os.path.relpath(x, SITE) for x in glob.glob(SITE + "/**/*.html", recursive=True) if not x.endswith("404.html"))
+import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from site_pages import pages as _pages
+pages = [x for x in _pages(SITE) if not x.endswith("404.html")]
 res = {"pages": 0, "tabs": 0, "subtabs": 0, "ftabs": 0, "sorts": 0, "zoom": 0, "fail": [], "errors": []}
 with sync_playwright() as p:
     br = p.chromium.launch(**({"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}), args=["--no-sandbox"])

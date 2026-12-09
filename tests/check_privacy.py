@@ -24,8 +24,9 @@ OFFICIAL_CONTACT_PAGES = {"scholarships.html"}
 problems = []
 for f in sorted(glob.glob(SITE + "/**/*.html", recursive=True)):
     raw = open(f, encoding="utf-8").read()
-    page = os.path.relpath(f, SITE)
-    if page.startswith("faculty" + os.sep) or page in OFFICIAL_CONTACT_PAGES:
+    # the page's name as built (retired.html), also when it is served from its own folder (retired/index.html)
+    page = re.sub(r"/index\.html$", ".html", os.path.relpath(f, SITE).replace(os.sep, "/"))
+    if page.startswith("faculty/") or page in OFFICIAL_CONTACT_PAGES:
         official = {re.sub(r"\D", "", t) for t in OFFICIAL.findall(raw)}
         if len(official) > 1:
             problems.append(f"{page}: more than one official phone number")
