@@ -23,7 +23,7 @@ const NEEDS_SUBJECT = ['ug', 'pg', 'mphil', 'phd', 'bed'];
 // Postdoctoral fellowships are posts, so the form asks for them under Experience.
 export const FORM_EDU_LEVELS = EDU_LEVELS.filter(([k]) => k !== 'net' && k !== 'postdoc');
 const isPostdoc = (r) => String(r?.level ?? '') === 'postdoc' || /^post-?doc/i.test(String(r?.degree ?? '').trim());
-export const TESTS = [['net', 'NET (UGC or CSIR)'], ['jrf', 'JRF (Junior Research Fellowship)'], ['set', 'SET (State Eligibility Test)']];
+export const TESTS = [['net', 'NET (UGC or CSIR)'], ['set', 'SET (State Eligibility Test)'], ['jrf', 'JRF (Junior Research Fellowship)']];
 const TEST_NAMES = { net: 'NET', jrf: 'JRF', set: 'SET' };
 const TEST_RE = { net: /\bNET\b/, jrf: /\bJRF\b/, set: /\b(K-?)?SET\b|\bSLET\b/ };
 // A rank, a medal or a fellowship written with a degree, e.g. "MSc, Chemistry (fourth rank)": shown under Awards.
@@ -189,11 +189,40 @@ const TALK_LABEL = Object.fromEntries([...TALK_TYPES, ['training', 'Participatio
 const talkLabel = (k) => TALK_LABEL[str(k)] ?? str(k);
 const talkKey = (label) => (TALK_TYPES.find(([, l]) => l.toLowerCase() === str(label).toLowerCase()) ?? [str(label)])[0];
 
+// The kind of programme (src/profile_format.py TALK_KINDS and KIND_WORDS say the same): stored as the key, or as
+// typed under "Other". The website adds it after the event in brackets when the event's name does not say it.
+export const TALK_KINDS = [['conference', 'Conference'], ['seminar', 'Seminar'], ['webinar', 'Webinar'], ['symposium', 'Symposium'],
+  ['workshop', 'Workshop'], ['fdp', 'Faculty Development Programme (FDP)'], ['fip', 'Faculty Induction Programme (FIP)'],
+  ['refresher', 'Refresher Course'], ['orientation', 'Orientation Programme'], ['stc', 'Short-Term Course'], ['training', 'Training programme'],
+  ['summer', 'Summer school'], ['winter', 'Winter school'], ['certificate', 'Certificate course'], ['online', 'Online course (SWAYAM, NPTEL, MOOC)'],
+  ['panel', 'Panel discussion'], ['talk', 'Invited lecture or talk']];
+const KIND_WORDS = { conference: /conference|congress|summit/i, seminar: /seminar/i, webinar: /webinar|web seminar/i, symposium: /symposium/i,
+  workshop: /workshop/i, fdp: /faculty development|\bFDP\b/i, fip: /induction|\bFIP\b/i, refresher: /refresher/i, orientation: /orientation/i,
+  stc: /short[- ]term|\bSTC\b/i, training: /training/i, summer: /summer school/i, winter: /winter school/i, certificate: /certificate course/i,
+  online: /\bMOOC\b|SWAYAM|NPTEL|online course|coursera/i, panel: /panel/i };
+const GUESS = ['online', 'refresher', 'fip', 'orientation', 'fdp', 'stc', 'webinar', 'symposium', 'seminar', 'conference', 'workshop', 'summer', 'winter', 'certificate', 'training', 'panel'];
+export const guessKind = (event) => GUESS.find((k) => KIND_WORDS[k].test(str(event))) ?? '';
+const kindLabel = (k) => (TALK_KINDS.find(([key]) => key === str(k)) ?? [null, str(k)])[1];
+const kindKey = (label) => (TALK_KINDS.find(([, l]) => l.toLowerCase() === str(label).toLowerCase()) ?? [str(label)])[0];
+
+// Research supervision (src/profile_format.py guidance_items shows it as bullet points)
+export const SCHOLAR_STATUS = [['ongoing', 'Working on the thesis'], ['submitted', 'Thesis submitted'], ['awarded', 'PhD awarded']];
+export const SCHOLAR_MODE = [['', 'Not given'], ['full-time', 'Full-time'], ['part-time', 'Part-time']];
+// A paragraph -> its sentences (initials and titles such as "Sr." kept whole): an older supervision paragraph
+export function sentences(text) {
+  const out = [];
+  for (const part of str(text).replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z0-9(])/)) {
+    if (out.length && /(?:^|[\s(])(?:[A-Z]|Sr|Dr|Fr|Mr|Mrs|Ms|Prof|Rev|St|No|Vol|Smt|Sri|Shri|Mt)\.$/.test(out[out.length - 1])) out[out.length - 1] += ` ${part}`;
+    else if (part) out.push(part);
+  }
+  return out;
+}
+
 const YEAR = { kind: 'year', width: 'year' };
 
 // rows: a list of entries, each with these fields. lines: a list of single lines.
 export const SECTIONS = [
-  { key: 'edu', title: 'Education and qualifications', kind: 'rows', add: 'Add a qualification', required: true,
+  { key: 'edu', title: 'Education', kind: 'rows', add: 'Add a qualification', required: true,
     help: 'Every degree, in any order: the website lists them latest first. Your postgraduate degree (PG) is required; add UG, MPhil, PhD, BEd and others too. For a PhD not yet awarded, choose Ongoing or Thesis submitted as its status.',
     fields: [
       { key: 'level', label: 'Level', kind: 'select', options: [['', 'Choose the level'], ...FORM_EDU_LEVELS], required: true, redraw: true },
@@ -209,9 +238,11 @@ export const SECTIONS = [
         labelFor: (r) => (phdSubmitted(r) ? 'Thesis submitted in (year)' : null), helpFor: (r) => (phdSubmitted(r) ? '' : null) },
       { key: 'grade', label: 'Class or grade (optional)', kind: 'choice', options: GRADES, blank: 'Not given', show: (r) => r.level !== 'phd' },
       { key: 'distinction', label: 'Rank or medal, if any', example: 'First rank', wide: true, help: 'It is listed under Awards and recognition.' }],
-    tests: TESTS },
+  },
+  { key: 'quals', title: 'Qualifying examinations', kind: 'tests', tests: TESTS, required: true,
+    help: 'NET, SET and JRF are not degrees, so the website lists them on their own, under Qualifying examinations: only the names, no subject or year. Yes or no is enough.' },
   { key: 'college_roles', title: 'Institutional roles and responsibilities', kind: 'lines', add: 'Add a role', example: 'Convener, NIRF',
-    help: 'Your roles and responsibilities in the college this year: committees, cells, clubs, class teacher and others.' },
+    help: 'Roles you hold inside Newman College this year: committees, cells and clubs, IQAC, NSS, NCC, class teacher, coordinator or convener. Roles for a university, another college or a professional body go under Academic roles and memberships, further down.' },
   { key: 'exp', title: 'Experience', kind: 'rows', add: 'Add a post', required: true,
     help: 'Every post you have held, each on its own: your present post at Newman College, Head of the Department, Vice-Principal or Bursar if you hold or held them (with their years), and any postdoctoral fellowship. Roles such as IQAC Coordinator or a convener or coordinator go under Institutional roles. The website lists the posts latest first.',
     fields: [
@@ -238,27 +269,34 @@ export const SECTIONS = [
       { key: 'amount', label: 'Amount', example: '₹3,50,000' },
       { key: 'from', label: 'From (year)', ...YEAR },
       { key: 'to', label: 'To (year)', ...YEAR }] },
-  { key: 'guidance', title: 'Research supervision', kind: 'form',
-    help: 'Only if you are a recognised research guide.',
+  { key: 'guidance', title: 'Research supervision', kind: 'guidance',
+    help: 'If you are a recognised research guide, give the university and the research centre, and list your PhD scholars: those working now, those who have submitted the thesis and those awarded. The website shows it as points, with the number of scholars. Where the college\'s list of research scholars (the Research page) names you as guide, your page shows your scholars from that list: if it is wrong or incomplete, list them here and the office will correct it.',
     fields: [
-      { key: 'guide', label: 'Recognised research guide?', kind: 'select', options: [['', 'No'], ['yes', 'Yes']] },
-      { key: 'university', label: 'University', example: 'Mahatma Gandhi University' },
-      { key: 'centre', label: 'Research centre', example: 'Research Centre in Chemistry, Newman College' },
-      { key: 'since', label: 'Guide since (year)', ...YEAR },
-      { key: 'awarded', label: 'PhDs awarded under you', kind: 'number' },
-      { key: 'scholars', label: 'Research scholars at present', kind: 'number' },
-      { key: 'other', label: 'Anything else about your research supervision', kind: 'textarea' }] },
+      { key: 'guide', label: 'Are you a recognised research guide?', kind: 'select', options: [['', 'No'], ['yes', 'Yes']], redraw: true },
+      { key: 'subject', label: 'Research guide in (subject)', example: 'Chemistry', tidy: true, show: (g) => g.guide === 'yes' },
+      { key: 'university', label: 'University', example: 'Mahatma Gandhi University, Kottayam', tidy: true, show: (g) => g.guide === 'yes', requiredFor: (g) => g.guide === 'yes' },
+      { key: 'centre', label: 'Research centre', example: 'Department of Chemistry, Newman College, Thodupuzha', tidy: true, wide: true, show: (g) => g.guide === 'yes', requiredFor: (g) => g.guide === 'yes' },
+      { key: 'since', label: 'Guide since (year)', ...YEAR, show: (g) => g.guide === 'yes' }],
+    scholars: { key: 'scholars', title: 'Research scholars', rowLabel: 'Scholar', add: 'Add a scholar',
+      fields: [
+        { key: 'name', label: 'Name of the scholar', example: 'Meenu Eldhose', required: true, wide: true, tidy: true },
+        { key: 'status', label: 'Where the PhD stands', kind: 'select', options: SCHOLAR_STATUS, redraw: true },
+        { key: 'mode', label: 'Full-time or part-time', kind: 'select', options: SCHOLAR_MODE },
+        // working now: the year started; thesis submitted or PhD awarded: that year
+        { key: 'year', label: 'Year started', ...YEAR,
+          labelFor: (r) => ({ submitted: 'Year the thesis was submitted', awarded: 'Year the PhD was awarded' }[str(r.status)] ?? null) }] },
+    other: { key: 'other', title: 'Other supervision', add: 'Add a line', example: '14 MA dissertations supervised' } },
   { key: 'awards', title: 'Awards and recognition', kind: 'rows', add: 'Add an award',
     help: 'Awards, ranks, medals, fellowships and other recognition.',
     fields: [
       { key: 'award', label: 'Award or recognition', required: true, wide: true },
       { key: 'by', label: 'Given by', example: 'Kerala State Council for Science' },
       { key: 'year', label: 'Year', ...YEAR }] },
-  { key: 'roles', title: 'Memberships and academic roles', kind: 'rows', add: 'Add a role',
-    help: 'Professional bodies, editorial boards, reviewer roles, boards of studies.',
+  { key: 'roles', title: 'Academic roles and memberships', kind: 'rows', add: 'Add a role',
+    help: 'Roles beyond Newman College: for a university (Board of Studies, examiner, question paper setter, chairman or member of a valuation camp), academic duties for other institutions (external examiner, expert committee, inspection commission, resource panel), professional bodies, editorial boards and reviewer roles. Roles inside Newman College go under Institutional roles and responsibilities.',
     fields: [
-      { key: 'role', label: 'Role', example: 'Life member', required: true },
-      { key: 'org', label: 'Organisation or journal', example: 'Indian Science Congress Association', wide: true },
+      { key: 'role', label: 'Role', example: 'Member, Board of Studies in Chemistry (UG)', required: true },
+      { key: 'org', label: 'University, institution, body or journal', example: 'Mahatma Gandhi University, Kottayam', wide: true },
       { key: 'from', label: 'From (year)', ...YEAR },
       { key: 'to', label: 'To (year)', ...YEAR }] },
   { key: 'talks', title: 'Talks, seminars and programmes', kind: 'rows', add: 'Add a talk, seminar or programme',
@@ -266,6 +304,7 @@ export const SECTIONS = [
     fields: [
       { key: 'event', label: 'Conference, seminar or programme', example: 'National Seminar on Graph Theory, Newman College, Thodupuzha', required: true, wide: true,
         help: 'Its name, then the institution and the place.' },
+      { key: 'kind', label: 'Kind of programme', kind: 'choice', options: TALK_KINDS.map(([, l]) => l), required: true },
       { key: 'title', label: 'Title of your talk or paper (if any)', wide: true },
       { key: 'type', label: 'Your part', kind: 'choice', options: TALK_TYPES.map(([, l]) => l), required: true },
       { key: 'year', label: 'Year', ...YEAR, required: true }] },
@@ -315,6 +354,32 @@ const firstComma = (text) => {
   return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 2)];
 };
 
+// Research supervision as stored -> the form: an older paragraph comes in as lines under Other supervision.
+function guidanceForm(g) {
+  if (g && typeof g === 'object' && !Array.isArray(g)) {
+    return { guide: g.guide ? 'yes' : '', subject: str(g.subject), university: str(g.university), centre: str(g.centre), since: str(g.since),
+      scholars: (Array.isArray(g.scholars) ? g.scholars : []).map((r) => ({ name: str(r?.name), status: str(r?.status) || 'ongoing', mode: str(r?.mode), year: str(r?.year) })),
+      other: (Array.isArray(g.other) ? g.other : []).map(str).filter(Boolean) };
+  }
+  return { guide: '', subject: '', university: '', centre: '', since: '', scholars: [], other: sentences(g) };
+}
+
+// A draft saved before these sections changed (7 December 2026): supervision as counts and a paragraph, no kinds of
+// programme. Brought up to date, keeping everything the teacher had typed.
+export function upgradeForm(form, profile = {}, person = {}) {
+  const g = form.guidance && typeof form.guidance === 'object' ? form.guidance : {};
+  if (!Array.isArray(g.scholars) || !Array.isArray(g.other)) {
+    const other = [...(Array.isArray(g.other) ? g.other : sentences(g.other))];
+    const n = (v) => (/^\d{1,3}$/.test(str(v)) && Number(v) > 0 ? Number(v) : 0);
+    if (n(g.awarded)) other.push(`PhDs awarded: ${n(g.awarded)}.`);
+    if (!Array.isArray(g.scholars) && n(g.scholars)) other.push(`Research scholars at present: ${n(g.scholars)}.`);
+    form.guidance = { guide: g.guide === 'yes' ? 'yes' : '', subject: str(g.subject), university: str(g.university), centre: str(g.centre),
+      since: str(g.since), scholars: Array.isArray(g.scholars) ? g.scholars : [], other };
+  }
+  for (const t of Array.isArray(form.talks) ? form.talks : []) if (t && !str(t.kind)) t.kind = kindLabel(guessKind(t.event));
+  return form;
+}
+
 // ---------------------------------------------------------------- stored profile -> form
 export function formFromProfile(profile = {}, person = {}) {
   const p = profile && typeof profile === 'object' ? profile : {};
@@ -348,10 +413,10 @@ export function formFromProfile(profile = {}, person = {}) {
       const y = splitYears(r.period, 'both');
       return { title: str(r.title), agency: str(r.agency), amount: str(r.amount), from: y.from, to: y.to };
     }),
-    guidance: { guide: '', university: '', centre: '', since: '', awarded: '', scholars: '', other: str(p.guidance) },
+    guidance: guidanceForm(p.guidance),
     awards: lines('awards').map((t) => ({ award: t, by: '', year: '' })),
     roles: lines('roles').map((t) => ({ role: t, org: '', from: '', to: '' })),
-    talks: rows('talks').map((r) => ({ event: str(r.event), title: str(r.title), type: talkLabel(r.type), year: str(r.year) || str(r.date) })),
+    talks: rows('talks').map((r) => ({ event: str(r.event), kind: kindLabel(str(r.kind) || guessKind(r.event)), title: str(r.title), type: talkLabel(r.type), year: str(r.year) || str(r.date) })),
     other: lines('other').map((t) => ({ activity: t, by: '', year: '' })),
     college_roles: lines('college_roles'),
     links: Object.fromEntries(['scholar', 'orcid', 'scopus', 'vidwan', 'web', 'cv'].map((k) => [k, str(p.links?.[k])])),
@@ -379,6 +444,7 @@ export function profileFromForm(f) {
       years: phdOngoing(r) ? joinYears(r.from, '', true) : joinYears(r.from, r.to, true),
     };
   }), (r) => `${r.years} ${r.degree}`);
+  // Qualifying examinations: the names only, in one line ("NET, SET and JRF"), no details
   const passed = TESTS.filter(([k]) => f.tests?.[k] === 'yes').map(([k]) => TEST_NAMES[k]);
   if (passed.length) edu.push({ level: 'net', degree: andList(passed), institution: '', years: '' });
   if (edu.length) p.edu = edu;
@@ -404,16 +470,25 @@ export function profileFromForm(f) {
   }));
   if (projects.length) p.projects = projects;
   const g = f.guidance ?? {};
-  const parts = [];
-  if (g.guide === 'yes') {
-    let s = 'Research guide' + (str(g.university) ? `, ${str(g.university)}` : '') + (str(g.since) ? `, since ${str(g.since)}` : '') + '.';
-    if (str(g.centre)) s += ` Research centre: ${str(g.centre)}.`;
-    parts.push(s);
-    if (str(g.awarded) && Number(g.awarded) > 0) parts.push(`PhDs awarded: ${Number(g.awarded)}.`);
-    if (str(g.scholars) && Number(g.scholars) > 0) parts.push(`Research scholars at present: ${Number(g.scholars)}.`);
+  const guide = g.guide === 'yes';
+  const scholars = guide ? (Array.isArray(g.scholars) ? g.scholars : []).filter((r) => str(r?.name)).map((r) => {
+    const out = { name: smartCase(r.name), status: str(r.status) || 'ongoing' };
+    if (str(r.mode)) out.mode = str(r.mode);
+    if (str(r.year)) out.year = str(r.year);
+    return out;
+  }) : [];
+  const gOther = (Array.isArray(g.other) ? g.other : sentences(g.other)).map(str).filter(Boolean);
+  if (guide || gOther.length) {
+    const out = {};
+    if (guide) {
+      out.guide = true;
+      for (const k of ['subject', 'university', 'centre']) if (str(g[k])) out[k] = smartCase(g[k]);
+      if (str(g.since)) out.since = str(g.since);
+      if (scholars.length) out.scholars = scholars;
+    }
+    if (gOther.length) out.other = gOther;
+    p.guidance = out;
   }
-  if (str(g.other)) parts.push(str(g.other));
-  if (parts.length) p.guidance = parts.join(' ');
   const awards = (f.awards ?? []).filter((r) => filled(r, ['award', 'by'])).map((r) => withYear([str(r.award), str(r.by)].filter(Boolean).join(', '), r.year));
   for (const r of eduRows) {      // a rank or medal written with a degree is shown under Awards and recognition
     if (!str(r.distinction)) continue;
@@ -427,9 +502,11 @@ export function profileFromForm(f) {
     return [str(r.role), str(r.org)].filter(Boolean).join(', ') + (y ? ` (${y})` : '');
   });
   if (roles.length) p.roles = roles;
-  const talks = (f.talks ?? []).filter((r) => filled(r, ['title', 'event', 'year'])).map((r) => ({
-    event: str(r.event), title: str(r.title), type: talkKey(r.type), year: str(r.year),
-  }));
+  const talks = (f.talks ?? []).filter((r) => filled(r, ['title', 'event', 'year'])).map((r) => {
+    const t = { event: str(r.event), title: str(r.title), type: talkKey(r.type), year: str(r.year) };
+    if (str(r.kind)) t.kind = kindKey(r.kind);
+    return t;
+  });
   if (talks.length) p.talks = talks;
   const other = (f.other ?? []).filter((r) => filled(r, ['activity', 'by'])).map((r) => withYear([str(r.activity), str(r.by)].filter(Boolean).join(', '), r.year));
   if (other.length) p.other = other;
@@ -459,9 +536,6 @@ export function problems(f) {
       } else if (s.required && !used.length) {
         out.push({ section: s.key, message: 'Add at least one post, such as your present one.' });
       }
-      for (const [k, label] of s.tests ?? []) {
-        if (!['yes', 'no'].includes(f.tests?.[k])) out.push({ section: s.key, field: k, message: `Answer yes or no: ${label.split(' (')[0]}.` });
-      }
       (f[s.key] ?? []).forEach((r, i) => {
         const any = s.fields.some((fd) => fd.kind !== 'select' && fd.kind !== 'check' && str(r[fd.key]));
         if (!any) return;
@@ -486,11 +560,22 @@ export function problems(f) {
           out.push({ section: s.key, row: i, field: 'to', message: 'The end year comes before the start year.' });
         }
       });
-    } else if (s.key === 'guidance') {
+    } else if (s.kind === 'tests') {
+      for (const [k, label] of s.tests) {
+        if (!['yes', 'no'].includes(f.tests?.[k])) out.push({ section: s.key, field: k, message: `Answer yes or no: ${label.split(' (')[0]}.` });
+      }
+    } else if (s.kind === 'guidance') {
       const g = f.guidance ?? {};
-      if (str(g.since) && !isYear(g.since)) out.push({ section: 'guidance', field: 'since', message: 'Write the year with four digits, for example 2019.' });
-      for (const k of ['awarded', 'scholars']) {
-        if (str(g[k]) && !/^\d{1,3}$/.test(str(g[k]))) out.push({ section: 'guidance', field: k, message: 'Write a number, for example 3.' });
+      if (g.guide === 'yes') {
+        for (const fd of s.fields) {
+          if (fd.requiredFor?.(g) && !str(g[fd.key])) out.push({ section: s.key, field: fd.key, message: `${fd.label} is needed.` });
+        }
+        if (str(g.since) && !isYear(g.since)) out.push({ section: s.key, field: 'since', message: 'Write the year with four digits, for example 2019.' });
+        (Array.isArray(g.scholars) ? g.scholars : []).forEach((r, i) => {
+          if (!str(r.name) && !str(r.year)) return;
+          if (!str(r.name)) out.push({ section: s.key, row: i, field: 'name', message: 'Name of the scholar is needed.' });
+          if (str(r.year) && !isYear(r.year)) out.push({ section: s.key, row: i, field: 'year', message: 'Write the year with four digits, for example 2019.' });
+        });
       }
     } else if (s.key === 'links') {
       for (const [k, re] of Object.entries(LINK_RULES)) {

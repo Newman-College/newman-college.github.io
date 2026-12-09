@@ -3,7 +3,7 @@
 // profile_request_open (read your own profile and draft) and profile_request_save (save or submit).
 // Nothing a teacher saves reaches the website until the college office approves it.
 
-import { SECTIONS, formFromProfile, profileFromForm, problems, smartCase } from './profile-form-core.js';
+import { SECTIONS, formFromProfile, upgradeForm, profileFromForm, problems, smartCase } from './profile-form-core.js';
 import { loadPhoto, photoFromDataUrl, frameEditor, photoHints, HINT_TEXT, renderCard } from './photo-frame.js';
 
 const app = document.getElementById('pu-app');
@@ -181,7 +181,7 @@ function rowsSection(s, form, touch) {
       touch();
     }, row)));
     return el('fieldset', { class: 'pu-row', 'data-row': i },
-      el('legend', {}, `${s.title.split(' ')[0]} ${i + 1}`),
+      el('legend', {}, `${s.rowLabel ?? s.title.split(' ')[0]} ${i + 1}`),
       grid,
       el('div', { class: 'pu-row-actions' },
         i > 0 ? el('button', { type: 'button', class: 'pu-link', onclick: () => { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; draw(); touch(); } }, 'Move up') : null,
@@ -198,14 +198,6 @@ function rowsSection(s, form, touch) {
     list.lastElementChild?.querySelector('input,select,textarea')?.focus();
   } }, `+ ${s.add}`);
   const body = [list, add];
-  if (s.tests) {
-    // NET, JRF and SET: a plain yes or no, no details
-    if (!form.tests || typeof form.tests !== 'object') form.tests = {};
-    body.push(el('div', { class: 'pu-tests' },
-      el('p', { class: 'pu-tests-title' }, 'Eligibility tests', el('span', { class: 'pu-star', 'aria-hidden': 'true' }, ' *')),
-      el('p', { class: 'pu-help' }, 'Have you qualified these? Yes or no is enough; no details are needed.'),
-      el('div', { class: 'pu-grid three' }, s.tests.map(([k, label]) => fieldControl({ key: k, label, kind: 'yesno' }, form.tests[k], (v) => { form.tests[k] = v; touch(); })))));
-  }
   return { body, redraw: draw };
 }
 
@@ -225,6 +217,39 @@ function linesSection(s, form, touch) {
   draw();
   const add = el('button', { type: 'button', class: 'btn ghost sm', onclick: () => { lines.push(''); draw(); touch(); list.lastElementChild?.querySelector('input')?.focus(); } }, `+ ${s.add}`);
   return { body: [list, add], redraw: draw };
+}
+
+// NET, JRF and SET: a plain yes or no
+function testsSection(s, form, touch) {
+  if (!form.tests || typeof form.tests !== 'object') form.tests = {};
+  return { body: [el('div', { class: 'pu-grid three' }, s.tests.map(([k, label]) => fieldControl({ key: k, label, kind: 'yesno' }, form.tests[k], (v) => { form.tests[k] = v; touch(); })))] };
+}
+
+// Research supervision: guide, university, centre and year; the scholars; other lines
+function guidanceSection(s, form, touch) {
+  const g = form.guidance;
+  if (!Array.isArray(g.scholars)) g.scholars = [];
+  if (!Array.isArray(g.other)) g.other = [];
+  const top = el('div', { class: 'pu-grid' });
+  const scholars = el('div', { class: 'pu-subsec' });
+  function draw() {
+    top.replaceChildren(...s.fields.filter((fd) => !fd.show || fd.show(g)).map((fd) => fieldControl({ ...fd, required: fd.requiredFor?.(g) }, g[fd.key], (v) => {
+      const before = g[fd.key];
+      g[fd.key] = v;
+      if (fd.redraw && v !== before) { draw(); top.querySelector(`[data-field="${fd.key}"] select`)?.focus(); }
+      touch();
+    }, g)));
+    if (g.guide === 'yes') {
+      const built = rowsSection(s.scholars, g, touch);
+      scholars.replaceChildren(el('p', { class: 'pu-tests-title' }, s.scholars.title),
+        el('p', { class: 'pu-help' }, 'One row for each PhD scholar under you. The year: when a current scholar started; for the others, when the thesis was submitted or the PhD awarded. The website counts them: current scholars, theses submitted, PhDs awarded.'), ...built.body);
+      scholars.hidden = false;
+    } else scholars.hidden = true;
+  }
+  draw();
+  const other = linesSection(s.other, g, touch);
+  return { body: [top, scholars, el('div', { class: 'pu-subsec' }, el('p', { class: 'pu-tests-title' }, s.other.title),
+    el('p', { class: 'pu-help' }, 'Anything else, one point per line: MPhil or PG dissertations supervised, research committees.'), ...other.body)], redraw: draw };
 }
 
 function formSection(s, form, touch) {
@@ -358,7 +383,7 @@ async function start() {
 
   const draft = data.draft && typeof data.draft === 'object' ? data.draft : {};
   const form = draft.form && typeof draft.form === 'object'
-    ? { ...formFromProfile({}, {}), ...draft.form }
+    ? upgradeForm({ ...formFromProfile({}, {}), ...draft.form }, data.profile, data)
     : formFromProfile(data.profile, data);
   const photoState = { photo: null, crop: draft.photo?.crop ?? null, hints: [], choice: draft.photo?.original ? 'new' : draft.photo_ok ? 'keep' : '' };
   if (draft.photo?.original) {
@@ -394,7 +419,8 @@ async function start() {
   box('photo', 'Photograph', null, photoCard(data, photoState, touch));
   for (const s of SECTIONS) {
     if (!form[s.key]) form[s.key] = s.kind === 'rows' || s.kind === 'lines' ? [] : {};
-    const built = s.kind === 'rows' ? rowsSection(s, form, touch) : s.kind === 'lines' ? linesSection(s, form, touch) : formSection(s, form, touch);
+    const built = s.kind === 'rows' ? rowsSection(s, form, touch) : s.kind === 'lines' ? linesSection(s, form, touch)
+      : s.kind === 'tests' ? testsSection(s, form, touch) : s.kind === 'guidance' ? guidanceSection(s, form, touch) : formSection(s, form, touch);
     const extra = s.key === 'pubs'
       ? el('div', { class: 'pu-grid' }, fieldControl({ key: 'pubs_total', label: 'Total number of publications (optional)', kind: 'number', help: 'If you list only some of them here.' },
         form.basics.pubs_total, (v) => { form.basics.pubs_total = v; touch(); }))
