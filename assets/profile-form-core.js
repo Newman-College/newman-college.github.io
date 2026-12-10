@@ -320,8 +320,7 @@ export const SECTIONS = [
       { key: 'orcid', label: 'ORCID iD', example: '0000-0002-1825-0097' },
       { key: 'scopus', label: 'Scopus author ID', example: '57199404909' },
       { key: 'vidwan', label: 'Vidwan ID', example: '283627' },
-      { key: 'web', label: 'Personal website', example: 'https://…' },
-      { key: 'cv', label: 'CV (address of a PDF)', example: 'https://…' }] },
+      { key: 'web', label: 'Personal website', example: 'https://…' }] },   // the CV is sent as a PDF in a card of its own
 ];
 
 const str = (v) => String(v ?? '').trim();
@@ -537,7 +536,7 @@ const LINK_RULES = {
   scopus: /^[A-Za-z0-9-]{1,30}$/,
   vidwan: /^[0-9]{1,12}$/,
   web: /^https?:\/\/[^\s"'<>]+$/,
-  cv: /^https?:\/\/[^\s"'<>]+$/,
+  cv: /^(https?:\/\/[^\s"'<>]+|people\/\d{4}\/[a-z0-9][a-z0-9-]*\.pdf)$/,   // set by the college office, never typed
 };
 
 // Problems that would keep the profile from being shown correctly, each with where it is.

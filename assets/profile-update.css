@@ -89,3 +89,10 @@
 .pu-photo-choice .pu-yesno-in{flex-wrap:wrap;gap:6px 22px}
 .pu-photo-new{margin-top:8px}
 .pu-subsec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+/* CV: what is on the website, what was sent, and the button to choose a PDF */
+.pu-warn{color:#7a4b06}
+.pu-cv-sent{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:.4em 0}
+.pu-cv-choose{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:.7em 0 .4em}
+.pu-cv-choose .pu-help{margin:0}
+.pu-cv-choose:focus-within .btn{outline:3px solid rgba(40,72,176,.35);outline-offset:2px}
+.pu-cv-status{margin:6px 0 0;font-size:.88rem;color:var(--muted)}.pu-cv-status:empty{display:none}
