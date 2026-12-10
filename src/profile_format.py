@@ -754,48 +754,88 @@ def tidy_years(y):
     return t
 
 
-# ---------------------------------------------------------------- a PhD in one shape
-# "PhD, Subject", with " (ongoing)" or " (thesis submitted)" while it is not yet awarded; under it the research centre and
-# the university; then the years ("2019–", which the page shows as "2019–present"). Other notes in brackets (a fellowship,
-# the thesis, the guide, a specialisation) are left out of the line; a JRF among them goes to Qualifying examinations.
-# The admin (app/lib.js phdRow) and the teachers' form (assets/profile-form-core.js cleanPhd) do the same.
+# ---------------------------------------------------------------- a degree in one shape
+# Every line of Education reads the same way: "Degree, Subject", then for a PhD not yet awarded "(ongoing)" or
+# "(thesis submitted)", and for another degree its class or grade if given ("(First Class)", as the teachers' form asks
+# it); under it the college or research centre and the university; then the years ("2019–", shown as "2019–present").
+# Other notes in brackets (a fellowship, the thesis, the guide, a specialisation) are left out of the line; a JRF among
+# them is listed under Qualifying examinations. The admin panel does the same (app/lib.js cleanDegree), and the teachers'
+# form opens older lines in this shape (assets/profile-form-core.js formFromProfile).
 PHD_START = re.compile(r"^ph\.?\s?d\.?(?=\W|$)", re.I)
 _ONGOING_NOTE = re.compile(r"^(?:ongoing|pursuing|in progress)$", re.I)
 _SUBMITTED_NOTE = re.compile(r"^thesis submitted$", re.I)
 _CENTRE = re.compile(r"^(?:centre|center|department|school|institute|research centre)\b", re.I)
-_PLACE_NOTE = re.compile(r"\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)", re.I)
+_PLACE_NOTE = re.compile(r"\s+—\s+.*$|\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)", re.I)
+GRADES = ["First Class with Distinction", "Distinction", "First Class", "Second Class", "Third Class", "Pass"]
+_GRADE_NOTE = re.compile(r"^((first|second|third)\s+class(\s+with\s+distinction)?|distinction|pass|O|A\+|A|B\+|B|C\+?)(\s+grade)?$", re.I)
+_DEGREE_ABBR = {"ba": "BA", "bsc": "BSc", "bcom": "BCom", "bba": "BBA", "bca": "BCA", "bed": "BEd", "bped": "BPEd", "btech": "BTech",
+         "blisc": "BLISc", "ma": "MA", "msc": "MSc", "mcom": "MCom", "mba": "MBA", "mca": "MCA", "med": "MEd", "mped": "MPEd",
+         "mtech": "MTech", "mlisc": "MLISc", "msw": "MSW", "mphil": "MPhil", "llb": "LLB", "llm": "LLM", "pgdca": "PGDCA"}
 
 
 def is_phd(degree):
     return bool(PHD_START.match(_s(degree)))
 
 
-def phd_row(degree, institution, years):
-    """(degree, institution, years, jrf): a PhD line in the one shape above."""
+def _abbr(token):
+    """ "M.Sc." -> "MSc", "Bed" -> "BEd"; None for a word that is not a degree."""
+    return _DEGREE_ABBR.get(re.sub(r"[.\s]", "", _s(token)).lower())
+
+
+def canon_grade(t):
+    v = re.sub(r"\s+", " ", _s(t))
+    return next((g for g in GRADES if g.lower() == v.lower()), v)
+
+
+def clean_place(institution):
+    """The college or centre and the university, without notes: "Nirmala College (Mahatma Gandhi University)" ->
+    "Nirmala College, Mahatma Gandhi University"; a thesis title or a guide's name after it is left out."""
+    inst = _PLACE_NOTE.sub("", _s(institution)).strip(" ,")
+    m = re.fullmatch(r"(.*?)\s*\(([^()]*\bUniversity\b[^()]*)\)", inst)
+    return f"{m.group(1).strip(' ,')}, {m.group(2).strip()}" if m else inst
+
+
+def degree_row(degree, institution, years):
+    """(degree, institution, years, jrf): an Education line in the one shape above."""
     inst, y = _s(institution), _s(years)
-    found = {"status": "", "jrf": False}
+    phd = is_phd(degree)
+    found = {"status": "", "grade": "", "jrf": False}
 
     def note(m):
         v = m.group(1).strip()
-        if _ONGOING_NOTE.match(v):
+        if phd and _ONGOING_NOTE.match(v):
             found["status"] = found["status"] or "ongoing"
-        elif _SUBMITTED_NOTE.match(v):
+        elif phd and _SUBMITTED_NOTE.match(v):
             found["status"] = "submitted"
+        elif not phd and not found["grade"] and _GRADE_NOTE.match(v):
+            found["grade"] = canon_grade(v)
         if re.search(r"\bJRF\b", v):
             found["jrf"] = True
         return ""
-    rest = re.sub(r"\s*\(([^()]*)\)", note, PHD_START.sub("", _s(degree))).strip()
-    subject = re.sub(r"^(?:[,.:;–-]\s*|in\s+)", "", rest, flags=re.I).strip(" ,")
-    if _CENTRE.match(subject):                 # "PhD, Centre for Historical Studies": that is where, not the subject
+    text = re.sub(r"\s*\(([^()]*)\)", note, _s(degree)).strip()
+    m_in = re.match(r"^(.+?)\s+in\s+(.+)$", text)
+    m_sp = re.match(r"^(\S+)\s+(.+)$", text)
+    if phd:
+        deg, subject = "PhD", re.sub(r"^(?:[,.:;–-]\s*|in\s+)", "", PHD_START.sub("", text).strip(), flags=re.I)
+    elif "," in text:
+        deg, subject = text.split(",", 1)
+    elif m_in:                                  # "PG Diploma in Journalism"
+        deg, subject = m_in.group(1), m_in.group(2)
+    elif m_sp and _abbr(m_sp.group(1)):         # "MA Economics"
+        deg, subject = m_sp.group(1), m_sp.group(2)
+    else:
+        deg, subject = text, ""
+    deg, subject = deg.strip(" ,"), subject.strip(" ,")
+    deg = _abbr(deg) or deg
+    if _CENTRE.match(subject):                  # "MPhil, Centre for Historical Studies": that is where, not the subject
         inst = f"{subject}, {inst}" if inst else subject
         subject = ""
-    status = found["status"] or ("ongoing" if re.fullmatch(r"(?:19|20)\d\d\s*–", y) else "")
-    inst = _PLACE_NOTE.sub("", inst).strip(" ,")
-    m = re.fullmatch(r"(.*?)\s*\(([^()]*\bUniversity\b[^()]*)\)", inst)
-    if m:
-        inst = f"{m.group(1).strip(' ,')}, {m.group(2).strip()}"
-    line = "PhD" + (f", {subject}" if subject else "") + {"ongoing": " (ongoing)", "submitted": " (thesis submitted)"}.get(status, "")
-    return line, inst, y, found["jrf"]
+    if phd:
+        status = found["status"] or ("ongoing" if re.fullmatch(r"(?:19|20)\d\d\s*–", y) else "")
+        tail = {"ongoing": " (ongoing)", "submitted": " (thesis submitted)"}.get(status, "")
+    else:
+        tail = f" ({found['grade']})" if found["grade"] else ""
+    return deg + (f", {subject}" if subject else "") + tail, clean_place(inst), y, found["jrf"]
 
 
 # ---------------------------------------------------------------- qualifying examinations

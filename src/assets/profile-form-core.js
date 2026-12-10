@@ -380,35 +380,13 @@ export function upgradeForm(form, profile = {}, person = {}) {
   return form;
 }
 
-// A PhD in one shape (profile_format.phd_row on the website): "PhD, Subject", with " (ongoing)" or " (thesis submitted)"
-// while it is not yet awarded; the research centre and the university; the years ("2019–" while it runs). Other notes in
-// brackets (a fellowship, the thesis, the guide, a specialisation) are left out; a JRF among them is reported (jrf).
-const PHD_START = /^ph\.?\s?d\.?(?=\W|$)/i;
-const PHD_CENTRE = /^(?:centre|center|department|school|institute|research centre)\b/i;
-const PHD_PLACE_NOTE = /\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)/gi;
+// Older lines open in the one shape the website shows (profile_format.degree_row): the notes the form does not ask for
+// (a fellowship, the thesis, the guide, a specialisation) are left out of the subject; a centre written as the subject
+// ("MPhil, Centre for Historical Studies") is where it was taken; the college and university lose any note after them.
+const CENTRE_RE = /^(?:centre|center|department|school|institute|research centre)\b/i;
+const PLACE_NOTE = /\s+—\s+.*$|\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)/gi;
 const trimComma = (t) => String(t ?? '').replace(/^[\s,]+|[\s,]+$/g, '');
-export const isPhd = (degree) => PHD_START.test(String(degree ?? '').trim());
-export function cleanPhd(degree, institution, years) {
-  let inst = String(institution ?? '').trim();
-  const y = String(years ?? '').trim();
-  let status = '';
-  let jrf = false;
-  const rest = String(degree ?? '').trim().replace(PHD_START, '').replace(/\s*\(([^()]*)\)/g, (m, inner) => {
-    const v = inner.trim();
-    if (/^(?:ongoing|pursuing|in progress)$/i.test(v)) status = status || 'ongoing';
-    else if (/^thesis submitted$/i.test(v)) status = 'submitted';
-    if (/\bJRF\b/.test(v)) jrf = true;
-    return '';
-  }).trim();
-  let subject = trimComma(rest.replace(/^(?:[,.:;–-]\s*|in\s+)/i, ''));
-  if (PHD_CENTRE.test(subject)) { inst = inst ? `${subject}, ${inst}` : subject; subject = ''; }   // where, not the subject
-  if (!status && /^(?:19|20)\d\d\s*–$/.test(y)) status = 'ongoing';
-  inst = trimComma(inst.replace(PHD_PLACE_NOTE, ''));
-  const m = inst.match(/^(.*?)\s*\(([^()]*\bUniversity\b[^()]*)\)$/);
-  if (m) inst = `${trimComma(m[1])}, ${m[2].trim()}`;
-  const note = status === 'ongoing' ? ' (ongoing)' : status === 'submitted' ? ' (thesis submitted)' : '';
-  return { degree: `PhD${subject ? `, ${subject}` : ''}${note}`, institution: inst, years: y, jrf };
-}
+export const cleanPlace = (t) => trimComma(str(t).replace(PLACE_NOTE, ''));
 
 // ---------------------------------------------------------------- stored profile -> form
 export function formFromProfile(profile = {}, person = {}) {
@@ -417,15 +395,21 @@ export function formFromProfile(profile = {}, person = {}) {
   const lines = (k) => (Array.isArray(p[k]) ? p[k].map(str).filter(Boolean) : []);
   return {
     basics: { qualification: str(person.qualification), about: str(p.about), pubs_total: p.pubs_total ? String(p.pubs_total) : '' },
-    edu: rows('edu').filter((r) => !isTestLine(r) && !isPostdoc(r)).map((r0) => {
-      const r = isPhd(r0.degree) ? { ...r0, ...cleanPhd(r0.degree, r0.institution, r0.years) } : r0;   // "PhD, Subject (ongoing)"
+    edu: rows('edu').filter((r) => !isTestLine(r) && !isPostdoc(r)).map((r) => {
       const d = parseDegree(r.degree);
       const y = splitYears(r.years, 'to');
       let level = str(r.level);
       if (!level || level === 'other' || level === 'net') level = levelOfDegree(d.degree) || (level === 'net' ? '' : level);
-      const status = level === 'phd' ? (d.submitted ? 'submitted' : d.ongoing ? 'ongoing' : 'awarded') : '';
-      const place = splitInstitution(r.institution);
-      return { level, degree: canonicalDegree(d.degree, level), phd_status: status, subject: d.subject, institution: place.institution, university: place.university,
+      // a PhD with no note and its years still running ("2019–") is ongoing
+      const open = /^(?:19|20)\d\d\s*–$/.test(str(r.years));
+      const status = level === 'phd' ? (d.submitted ? 'submitted' : d.ongoing || open ? 'ongoing' : 'awarded') : '';
+      let subject = trimComma(d.subject.replace(/\s*\([^()]*\)/g, ''));   // other notes are left out
+      const place = splitInstitution(cleanPlace(r.institution));
+      if (CENTRE_RE.test(subject)) {                    // "MPhil, Centre for Historical Studies": where, not the subject
+        place.institution = place.institution ? `${subject}, ${place.institution}` : subject;
+        subject = '';
+      }
+      return { level, degree: canonicalDegree(d.degree, level), phd_status: status, subject, institution: place.institution, university: place.university,
         from: y.from || (status === 'ongoing' ? y.to : ''), to: status === 'ongoing' ? '' : y.to, grade: d.grade, distinction: d.distinction };
     }),
     tests: Object.fromEntries(TESTS.map(([k]) => [k, rows('edu').some((r) => TEST_RE[k].test(str(r.degree)) && (isTestLine(r) || k === 'jrf')) ? 'yes' : ''])),

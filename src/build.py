@@ -1579,11 +1579,12 @@ def build_faculty_profile(f, dslug):
     elif f["qual"]:
         edu = f'<p>{e(", ".join(t.strip() for t in f["qual"].split(",") if t.strip() and not _PDF.match(t.strip())))}</p>'
     edu_l, exp_l = experience(f, d, p)
-    # a JRF noted beside a PhD ("PhD, Neurobiology (CSIR JRF and SRF)") is listed under Qualifying examinations
-    _jrf = any(PF.is_phd(dg) and PF.phd_row(dg, inst, y)[3] for dg, inst, y in edu_l)
+    # a JRF noted beside a degree ("PhD, Neurobiology (CSIR JRF and SRF)") is listed under Qualifying examinations
+    _jrf = any(not PF.is_test_row(dg) and PF.degree_row(dg, inst, y)[3] for dg, inst, y in edu_l)
     edu_l, award_l = edu_distinctions(edu_l, p.get("awards"))
-    # a PhD in one shape: "PhD, Subject (ongoing)"; research centre and university; years (profile_format.phd_row)
-    edu_l = [PF.phd_row(dg, inst, y)[:3] if PF.is_phd(dg) else (dg, inst, y) for dg, inst, y in edu_l] + ([("JRF", "", "")] if _jrf else [])
+    # every degree in one shape: "MA, English (First Class)", "PhD, Physics (ongoing)"; college or centre and
+    # university; years (profile_format.degree_row)
+    edu_l = [(dg, inst, y) if PF.is_test_row(dg) else PF.degree_row(dg, inst, y)[:3] for dg, inst, y in edu_l] + ([("JRF", "", "")] if _jrf else [])
     # latest first, always
     edu_l = latest_first(edu_l, lambda x: f"{x[2] or ''} {x[0]}")
     award_l = latest_first(award_l)

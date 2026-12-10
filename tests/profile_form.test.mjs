@@ -64,8 +64,12 @@ test('every profile on the website goes through the form without losing anything
     const edu0 = (p0.edu ?? []).filter((r) => !testLine(r.degree) && !postdoc(r.degree));
     const edu1 = (p1.edu ?? []).filter((r) => r.level !== 'net');
     assert.equal(edu1.length, edu0.length, `${slug}: education rows`);
-    const sig = (r) => `${r.years}|${r.institution.replace(/[(),]/g, '').replace(/\s+/g, ' ')}`;
-    assert.deepEqual(edu1.map(sig).sort(), edu0.map(sig).sort(), `${slug}: places and years kept`);
+    const sig = (r, place = r.institution) => `${r.years}|${place.replace(/[(),]/g, '').replace(/\s+/g, ' ')}`;
+    // the place is kept as the website shows it (profile_format.degree_row): notes after it left out, and a centre
+    // written as the subject ("MPhil, Centre for Historical Studies") put before it
+    const centreOf = (d) => { const t = String(d).replace(/\s*\([^()]*\)/g, '').split(',').slice(1).join(',').trim(); return /^(?:centre|center|department|school|institute|research centre)\b/i.test(t) ? t : ''; };
+    const place0 = (r) => [centreOf(r.degree), F.cleanPlace(r.institution)].filter(Boolean).join(', ');
+    assert.deepEqual(edu1.map((r) => sig(r)).sort(), edu0.map((r) => sig(r, place0(r))).sort(), `${slug}: places and years kept`);
     assert.deepEqual(edu1, F.latestFirst(edu1, (r) => `${r.years} ${r.degree}`), `${slug}: education latest first`);
     if ((p0.edu ?? []).some((r) => testLine(r.degree))) assert.ok(p1.edu.some((r) => r.level === 'net'), `${slug}: NET or SET kept`);
     assert.equal((p1.exp ?? []).length, (p0.exp ?? []).length + (p0.edu ?? []).filter((r) => postdoc(r.degree)).length, `${slug}: experience rows`);
