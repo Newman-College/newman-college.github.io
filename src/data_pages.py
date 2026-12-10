@@ -368,6 +368,24 @@ DBT_STAR = {
     "pdf": ("Assets acquired, 2022–23", "assets/uploads/2026/12/DETAILS-OF-EQUIPMENT-PROCURED-UNDER-DBT-STAR-COLLEGE-SCHEME-DURING-THE-PERIOD-2022.pdf"),
 }
 
+# RUSA, on the Facilities page. From the IQAC annual reports 2018–19 and 2021–22 and the Ministry of Education's table of
+# RUSA funds released in Kerala (component name). The old site's RUSA page was empty. Coordinator: as told by the
+# college (10 December 2026); † as on the other pages, since Dr. Bejoy Thomas has passed away.
+RUSA = {
+    # Worded so that the justified paragraph has no wide gaps on phones (checked at 360–430 px).
+    "about": "Newman College received an infrastructure grant of ₹2 crore under the Rashtriya Uchchatar Shiksha Abhiyan "
+             "(RUSA), a centrally sponsored scheme of the Government of India for state higher education. The grant was for "
+             "new buildings, the renovation of existing facilities, and books and equipment.",
+    "facts": [("Component", "Infrastructure Grants to Colleges"), ("Grant", "₹2 crore"), ("Sanctioned", "2018–19"), ("Status", "Completed"),
+              ("Coordinator", "Dr. Bejoy Thomas †, Department of Chemistry")],
+    "works": ["An extended administration wing, with the manager's cabin, a guest room, a dining hall and a parlour. It was "
+              "blessed on 23\u00a0March 2022 by Mar George Madathikandathil, Bishop of Kothamangalam and Patron of the college.",
+              "Granite flooring in the Science Block and on the staircases, and new tiles in some classrooms and in the "
+              "administration block."],
+    "labs": [("Chemistry", "departments/chemistry.html"), ("Zoology", "departments/zoology.html"), ("Physics", "departments/physics.html"),
+             ("Biotechnology", "departments/botany-biotechnology.html")],
+}
+
 STRIDE = {
     "title": "An institutional project on the sustainability issues of the Western Ghats region in Idukki district, Kerala",
     "component": "UGC STRIDE Component 1: research capacity building and human resource development",

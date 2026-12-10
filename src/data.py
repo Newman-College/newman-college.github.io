@@ -86,7 +86,7 @@ ABOUT_PARAS = [
     "Idukki district in the Western Ghats.",
     "Newman was re-accredited by NAAC with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
     "with A++ and a CGPA of 3.71 — the highest in Kerala under the revised framework and the only A++ college in Idukki "
-    "district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has support from DST-FIST, RUSA, "
+    "district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
     "UGC STRIDE and KSCSTE-SARD.",
 ]
 
@@ -399,8 +399,8 @@ DEPARTMENTS["chemistry"] = {
         "University in 2018.",
         "Research focuses on biopolymers, electrochemistry for clean energy, amphiphilic biopolymers and eco-design, "
         "(bio)polymeric nanocomposites and nanomaterials for biomedical applications. The department has produced about "
-        "100 publications (2012–2021) with funding from KSCSTE, UGC and DST (FIST, SERC), and is supported under the DBT "
-        "Star College scheme.",
+        "100 publications (2012–2021) with funding from KSCSTE, UGC and DST (FIST, SERC), and was supported under the DBT "
+        "Star College scheme from 2021 to 2025.",
         "It maintains separate BSc and MSc laboratories and a project/research laboratory, and has offered dry "
         "rubber content testing to local farmers since 2011. Alumni and retired faculty remain closely connected through "
         "an active alumni forum.",
