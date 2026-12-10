@@ -86,7 +86,7 @@ ABOUT_PARAS = [
     "Idukki district in the Western Ghats.",
     "Newman was re-accredited by NAAC with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
     "with A++ and a CGPA of 3.71 — the highest in Kerala under the revised framework and the only A++ college in Idukki "
-    "district. It is a DBT Star College and a UGC Paramarsh mentor institution, and has support from DST-FIST, RUSA, "
+    "district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has support from DST-FIST, RUSA, "
     "UGC STRIDE and KSCSTE-SARD.",
 ]
 
@@ -221,7 +221,7 @@ DEPARTMENTS["mathematics"] = {
         "Statistics is part of the department.",
         "On 21 October 2025 Mahatma Gandhi University recognised the department as a Research Centre. Current research "
         "covers graph theory and its applications, and algebraic coding theory and its connections with abstract "
-        "algebra. The department is one of the four departments supported under the DBT Star College scheme.",
+        "algebra. The department was one of the four departments supported under the DBT Star College scheme (2021–2025).",
         "Students are encouraged to take part in NSS and NCC programmes on and off campus, including socially conscious "
         "initiatives, and alumni of the department work in many fields around the world.",
     ],
@@ -287,7 +287,7 @@ DEPARTMENTS["mathematics"] = {
     "highlights": [
         "A Research Centre of MG University.",
         "Two approved research guides on the department faculty.",
-        "Supported under the DBT Star College scheme (with Botany & Biotechnology, Chemistry and Physics).",
+        "Supported under the DBT Star College scheme, 2021–2025 (with Botany & Biotechnology, Chemistry and Physics).",
         "UGC-funded minor research projects by faculty in differential equations and Hopf algebras.",
     ],
     "activities": [
@@ -371,7 +371,7 @@ DEPARTMENTS["physics"] = {
         "IUCAA Centre for Astronomy Research and Development (ICARD) with two telescopes for public sky-watch.",
         "Faculty part of the team that identified the 'Saraswati' supercluster of galaxies.",
         "Over 30 international research papers by faculty in five years (department page).",
-        "Supported under DST-FIST and the DBT Star College scheme.",
+        "Supported under DST-FIST, and under the DBT Star College scheme from 2021 to 2025.",
     ],
     "activities": [
         "Observational astronomy projects and public astronomy popularisation.",
@@ -1024,8 +1024,8 @@ DEPARTMENTS["botany-biotechnology"] = {
         "the Department of Botany & Biotechnology.",
         "Students learn through field trips, nature camps, one-month on-job training and research projects, and are "
         "selected for UGC STRIDE trans-disciplinary research. The department has DST-FIST supported laboratories, a "
-        "botanical garden and a museum of preserved specimens, and has been supported under the DBT Star College scheme "
-        "since 2021. Faculty serve as approved research guides in Biotechnology.",
+        "botanical garden and a museum of preserved specimens, and was supported under the DBT Star College scheme "
+        "from 2021 to 2025. Faculty serve as approved research guides in Biotechnology.",
     ],
     "vision": "To produce graduates with strong theoretical knowledge and practical skills in plant science and technology, while promoting scientific research and community service.",
     "mission": ["To combine comprehensive academic study with practical training and exposure to nature, preparing students for productive research with a strong commitment to nature and community."],
@@ -1062,7 +1062,7 @@ DEPARTMENTS["botany-biotechnology"] = {
     "publications": [],
     "pub_note": "",
     "highlights": [
-        "DBT Star College scheme support since 2021.",
+        "DBT Star College scheme support, 2021–2025.",
         "Students selected for UGC STRIDE trans-disciplinary research.",
         "DST-FIST supported laboratories; RUSA infrastructure augmentation.",
         "Dr. Anju T. R. led the IQAC during the 2024 NAAC A++ accreditation.",

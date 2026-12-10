@@ -7,7 +7,7 @@ from site_config import *
 import seo
 import profile_format as PF
 from faculty_profiles import P as FPROF, SLUG_BY_NAME
-from data_pages import LINWAYS, NOT_NOTICES, NOT_PUBLISHED, HOME_BUTTONS, SUPPORT_PARA, ALUMNI_VOICES, ALUMNI_NAMES, STRIDE, RESEARCH_COMMITTEE, TASK_FORCE_PDF, HOD_MESSAGES, INSTA_NEWS, INSTA_PUBS, INSTA_MORE, PHD_AWARDED, NEW_FACULTY, ACH_KIND, WEB_ACH, FAC_UPDATES, EXTERNAL_GUIDES, NCC_BAND, CLUBS_FULL, SCHOLAR_ADD, SCHOLAR_GUIDE, DISCIPLINE, CLUB_PHOTOS, SOCIAL, NCC_NEWS, NSS_NEWS, NCC_BEST_CADETS, OFFICIAL_FACULTY_ORDER, SUCCESSION, SUCCESSION_SOURCE, FORMER_ADD, FORMER_GROUPS, RETIRED_ADD, RANK_HOLDERS, MGU_BOS_MEMBERS, FAC_REMOVE, FAC_EDIT, FAC_ROLES_2627, GUIDES_ADD, COMMERCE_RESEARCH, RETIRED, DEPT_PHOTOS, DEPT_HIGHLIGHTS_ADD
+from data_pages import LINWAYS, NOT_NOTICES, NOT_PUBLISHED, HOME_BUTTONS, SUPPORT_PARA, ALUMNI_VOICES, ALUMNI_NAMES, STRIDE, RESEARCH_COMMITTEE, DBT_STAR, TASK_FORCE_PDF, HOD_MESSAGES, INSTA_NEWS, INSTA_PUBS, INSTA_MORE, PHD_AWARDED, NEW_FACULTY, ACH_KIND, WEB_ACH, FAC_UPDATES, EXTERNAL_GUIDES, NCC_BAND, CLUBS_FULL, SCHOLAR_ADD, SCHOLAR_GUIDE, DISCIPLINE, CLUB_PHOTOS, SOCIAL, NCC_NEWS, NSS_NEWS, NCC_BEST_CADETS, OFFICIAL_FACULTY_ORDER, SUCCESSION, SUCCESSION_SOURCE, FORMER_ADD, FORMER_GROUPS, RETIRED_ADD, RANK_HOLDERS, MGU_BOS_MEMBERS, FAC_REMOVE, FAC_EDIT, FAC_ROLES_2627, GUIDES_ADD, COMMERCE_RESEARCH, RETIRED, DEPT_PHOTOS, DEPT_HIGHLIGHTS_ADD
 
 # ---- v4.3: apply updates from the college's Instagram page ----
 for _s, _f, _sl in NEW_FACULTY:
@@ -684,7 +684,7 @@ def nav_html(r, active):
         col("Departments", dep_links(sorted(ORDER, key=lambda s: DEPARTMENTS[s]["name"]))).replace("<div>", '<div class="span2">', 1))
     res = mega(4,
         col("Research at Newman", [a("research.html", "Overview"), a("research.html#centres", "Research centres"), a("research.html#guides", "Research guides"), a("research.html#other-centres", "Guides at other centres"), a("research.html#scholars", "Research scholars"), a("research.html#phds", "PhDs produced")]) +
-        col("Output", [a("publications.html", "Publications by school"), a("research.html#projects", "Funded projects"), a("research.html#stride", "UGC STRIDE project"), a("research.html#patents", "Patents"), a("research.html#journals", "Journals")]) +
+        col("Output", [a("publications.html", "Publications by school"), a("research.html#projects", "Funded projects"), a("research.html#stride", "UGC STRIDE project"), a("research.html#dbt-star", "DBT Star College scheme"), a("research.html#patents", "Patents"), a("research.html#journals", "Journals")]) +
         col("Policy and innovation", [a("research.html#policy", "Research policy and ethics"), a("research.html#committee", "Research Promotion Committee"), a("innovation.html#iic", "Innovation Council (IIC)"), a("innovation.html#iedc", "IEDC and ED Club"), a("innovation.html#ipr", "IPR Cell")]) +
         col("Research centres", [a(f"departments/{s}.html#research", e(n)) for n, s, y in PHD]))
     adm = mega(3,
@@ -2063,9 +2063,12 @@ def build_research():
 <section class="section soft" id="pubs"><div class="wrap"><div class="update"><b>Publications</b><span>Journal articles, conference papers and book chapters, arranged by school and sortable by year, author, department or journal.</span><a class="btn" href="{{R}}publications.html" style="margin-left:auto">Open publications</a></div></div></section>
 <section class="section" id="stride"><div class="wrap split"><div><div class="eyebrow">UGC STRIDE</div><h2>{e(STRIDE["title"])}</h2><p><strong>{e(STRIDE["component"])}.</strong> {e(STRIDE["amount"])}. {e(STRIDE["coord"])}.</p>{ticks(STRIDE["objectives"])}<p>{e(STRIDE["methods"])}</p><p class="meta">{e(STRIDE["mentors"])}</p></div>
 <div><h3>Timeline</h3><ul class="timeline">{"".join(f'<li><b>{e(a)}</b><br>{e(t)}</li>' for a, t in STRIDE["timeline"])}</ul></div></div></section>
-<section class="section soft" id="committee"><div class="wrap"><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p style="max-width:760px">The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p>
+<section class="section soft" id="dbt-star"><div class="wrap split"><div><div class="eyebrow">DBT Star College</div><h2>DBT Star College Scheme</h2><p>{e(DBT_STAR["about"])}</p><ul class="ticks">{"".join(f'<li><b>{e(k)}:</b> ' + (f'<span style="white-space:nowrap">{e(v.split("|")[0])}</span>, {e(v.split("|")[1])}' if "|" in v else e(v)) + '</li>' for k, v in DBT_STAR["facts"])}</ul>
+<p style="margin-top:20px"><a class="btn" href="{{R}}{DBT_STAR["pdf"][1]}">{e(DBT_STAR["pdf"][0])} (PDF)</a></p></div>
+<div><h3>Departments supported</h3><ul class="ticks">{"".join(f'<li><a href="{{R}}{u}">{e(n)}</a></li>' for n, u in DBT_STAR["departments"])}</ul></div></div></section>
+<section class="section" id="committee"><div class="wrap"><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p style="max-width:760px">The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p>
 {research_committee_html()}</div></section>
-<section class="section" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy and code of ethics</h2><p>The policy would set out the research committee, plagiarism checks (Turnitin is available through the library), seed money and incentives for publications, the ethics committee and authorship rules.</p></div>
+<section class="section soft" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy and code of ethics</h2><p>The policy would set out the research committee, plagiarism checks (Turnitin is available through the library), seed money and incentives for publications, the ethics committee and authorship rules.</p></div>
 <div>{todo("The research policy and code of ethics.")}</div></div></section>
 '''
     layout("research.html", "Research", body, "research")

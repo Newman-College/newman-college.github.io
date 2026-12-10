@@ -3,7 +3,7 @@
 plus the school definitions. Rewritten only from facts on newmancollege.ac.in."""
 
 OVERVIEW = {
-    "mathematics": "The Department of Mathematics & Statistics offers BSc (Hons) and MSc Mathematics and doctoral research as a Research Centre of Mahatma Gandhi University. Research covers graph theory and its applications and algebraic coding theory. The department is supported under the DBT Star College scheme.",
+    "mathematics": "The Department of Mathematics & Statistics offers BSc (Hons) and MSc Mathematics and doctoral research as a Research Centre of Mahatma Gandhi University. Research covers graph theory and its applications and algebraic coding theory. The department was supported under the DBT Star College scheme from 2021 to 2025.",
     "physics": "A postgraduate and research department and the college's oldest research centre, Physics offers BSc (Hons), MSc and PhD programmes. Research spans nanomaterials, conducting polymers, photonics, opto-electronics, microwave electronics, astrophysics and quantum transport, and the department hosts an IUCAA Centre for Astronomy Research and Development (ICARD).",
     "chemistry": "A postgraduate and research department offering BSc (Hons), MSc and PhD in Chemistry. Research focuses on biopolymers, electrochemistry for clean energy, and polymeric and biomedical nanomaterials, supported by DST-FIST and KSCSTE-funded laboratories and major projects from KSCSTE and DST.",
     "english": "The only English department of its kind in Kerala's high ranges, offering BA (Hons) and MA English, and a PhD as a Research Centre of Mahatma Gandhi University. Around 200 undergraduates and 38 postgraduates study here, and the department publishes the Indian Journal of Postcolonial Literatures (IJPCL).",
@@ -34,7 +34,7 @@ HISTORY = {
     ],
     "chemistry": [
         "The department began academic work in 1964 teaching intermediate chemistry and set up its pre-degree laboratory in 1966. The three-year degree course was introduced in 1967 under Prof. V. A. Mathew (Head) and Fr. Mathew Palamattam (Principal).",
-        "MSc Chemistry followed in 2001, and the department became a Research Centre of Mahatma Gandhi University in 2018. Between 2012 and 2021 it produced about 100 publications with funding from KSCSTE, UGC and DST (FIST, SERC), and it has been supported under the DBT Star College scheme since 2021.",
+        "MSc Chemistry followed in 2001, and the department became a Research Centre of Mahatma Gandhi University in 2018. Between 2012 and 2021 it produced about 100 publications with funding from KSCSTE, UGC and DST (FIST, SERC), and it was supported under the DBT Star College scheme from 2021 to 2025.",
         "Since 2011 the department has offered dry rubber content testing to local farmers. Alumni and retired faculty stay connected through an alumni forum that meets every year on 26 December.",
     ],
     "english": [
@@ -72,7 +72,7 @@ HISTORY = {
     "botany-biotechnology": [
         "The department traces its roots to 1964, when it taught Botany to pre-degree science students; from 1967 it offered Botany as a subsidiary subject for Zoology degree students.",
         "It became a full department in 1999 with a BSc Botany programme (Model II) under Mahatma Gandhi University, pairing core Botany with Plant Biotechnology as a vocational subject, and was later renamed the Department of Botany & Biotechnology.",
-        "It ran a UGC add-on course in Plant Tissue Culture from 2015 to 2021 and has been supported under the DBT Star College scheme since 2021. In February 2026 Dr. Sr. Mariat George secured a patent.",
+        "It ran a UGC add-on course in Plant Tissue Culture from 2015 to 2021 and was supported under the DBT Star College scheme from 2021 to 2025. In February 2026 Dr. Sr. Mariat George secured a patent.",
     ],
     "zoology": [
         "The department began in 1967 with 38 students under Prof. N. V. John, and its first BSc Zoology batch completed the programme in 1970.",
@@ -103,7 +103,7 @@ SCHOOLS_FULL = [
     ("sciences", "School of Physical and Mathematical Sciences (SPMS)", "Sciences",
      ["mathematics", "physics", "chemistry"],
      "The School of Physical and Mathematical Sciences (SPMS) brings together three postgraduate and research departments — Mathematics & Statistics, Physics and Chemistry — each "
-     "offering BSc (Hons), MSc and PhD programmes. Its laboratories are supported by DST-FIST, KSCSTE and the DBT Star College scheme."),
+     "offering BSc (Hons), MSc and PhD programmes. Its laboratories are supported by DST-FIST and KSCSTE, and were strengthened under the DBT Star College scheme (2021–2025)."),
     ("life-sciences", "School of Life and Behavioural Sciences (SLBS)", "Life Sciences",
      ["botany-biotechnology", "zoology", "psychology"],
      "The School of Life and Behavioural Sciences (SLBS) brings together the Departments of Botany & Biotechnology, Zoology and Psychology, offering BSc (Hons) Botany, "

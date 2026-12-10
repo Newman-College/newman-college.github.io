@@ -57,6 +57,7 @@ OLD_ADDRESSES = {
     "/curriculum-feedback/": "/iqac/#feedback",
     "/dance-club/": "/clubs/dance-club/",
     "/debate-club/": "/clubs/debate-club/",
+    "/dbt-star-college-2/": "/research/#dbt-star",
     "/department-labs/": "/facilities/#learning",
     "/departments-faculty/": "/departments/",
     "/departments-faculty/botany-biotechnology/": "/departments/botany-biotechnology/",

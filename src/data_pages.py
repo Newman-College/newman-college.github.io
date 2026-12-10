@@ -355,6 +355,19 @@ ACADEMIC_CALENDARS = [(y, f"/uploads/calendars/handbook-calendar-{y.replace('–
 OBE_TEXT = ["Outcome-based education is student-centred: it focuses on what students can do at the end of a course and how well they apply what they have learned.",
     "Clear outcomes are set first; teaching and assessment are designed to meet them.", "Attainment is measured for programme outcomes (PO), programme-specific outcomes (PSO) and course outcomes (CO).",
     "PO attainment combines direct measures (marks mapped to course outcomes) with indirect ones such as an exit survey."]
+# The DBT Star College Scheme, as on the old site's page (dbt-star-college-2/) and its PDF of assets (sanction date);
+# amount, period and coordinator from the coordinator's profile (faculty_updates_2611.py, Dr. Anju T. R.)
+DBT_STAR = {
+    "about": "The Star College Scheme of the Department of Biotechnology, Government of India, strengthens undergraduate science: "
+             "it encourages critical thinking and hands-on laboratory work, and funds the academic and laboratory infrastructure "
+             "of colleges with the potential for excellence.",
+    "facts": [("Selected", "September 2021, under the Strengthening component"), ("Sanction", "HRD-11011/27/2021-HRD-DBT|dated 3 September 2021"),
+              ("Grant", "₹63 lakh"), ("Period", "2021–2025 (completed)"), ("Programme Coordinator", "Dr. Anju T. R.")],
+    "departments": [("Botany & Biotechnology", "departments/botany-biotechnology.html"), ("Chemistry", "departments/chemistry.html"),
+                    ("Physics", "departments/physics.html"), ("Mathematics", "departments/mathematics.html")],
+    "pdf": ("Assets acquired, 2022–23", "assets/uploads/2026/12/DETAILS-OF-EQUIPMENT-PROCURED-UNDER-DBT-STAR-COLLEGE-SCHEME-DURING-THE-PERIOD-2022.pdf"),
+}
+
 STRIDE = {
     "title": "An institutional project on the sustainability issues of the Western Ghats region in Idukki district, Kerala",
     "component": "UGC STRIDE Component 1: research capacity building and human resource development",
