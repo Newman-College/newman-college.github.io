@@ -370,14 +370,14 @@ DBT_STAR = {
 
 # RUSA, on the Facilities page. From the IQAC annual reports 2018–19 and 2021–22 and the Ministry of Education's table of
 # RUSA funds released in Kerala (component name). The old site's RUSA page was empty. Coordinator: as told by the
-# college (10 December 2026); † as on the other pages, since Dr. Bejoy Thomas has passed away.
+# college (10 December 2026), in the college's words: "Late Dr. Bejoy Thomas, Assistant Professor" (he died in 2026).
 RUSA = {
     # Worded so that the justified paragraph has no wide gaps on phones (checked at 360–430 px).
     "about": "Newman College received an infrastructure grant of ₹2 crore under the Rashtriya Uchchatar Shiksha Abhiyan "
              "(RUSA), a centrally sponsored scheme of the Government of India for state higher education. The grant was for "
              "new buildings, the renovation of existing facilities, and books and equipment.",
     "facts": [("Component", "Infrastructure Grants to Colleges"), ("Grant", "₹2 crore"), ("Sanctioned", "2018–19"), ("Status", "Completed"),
-              ("Coordinator", "Dr. Bejoy Thomas †, Department of Chemistry")],
+              ("Coordinator", "Late Dr. Bejoy Thomas, Assistant Professor, Department of Chemistry")],
     "works": ["An extended administration wing, with the manager's cabin, a guest room, a dining hall and a parlour. It was "
               "blessed on 23\u00a0March 2022 by Mar George Madathikandathil, Bishop of Kothamangalam and Patron of the college.",
               "Granite flooring in the Science Block and on the staircases, and new tiles in some classrooms and in the "

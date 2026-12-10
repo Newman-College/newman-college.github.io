@@ -259,7 +259,7 @@ def build_facilities():
 <section class="section"><div class="wrap">{panels}
 </div></section>
 <section class="section soft" id="rusa"><div class="wrap split"><div><div class="eyebrow">Funding</div><h2>RUSA infrastructure grant</h2><p>{e(RUSA["about"])}</p>
-<ul class="ticks">{"".join(f'<li><b>{e(k)}:</b> {e(v)}</li>' for k, v in RUSA["facts"])}</ul><p class="note" style="margin-top:12px">† Deceased.</p></div>
+<ul class="ticks">{"".join(f'<li><b>{e(k)}:</b> {e(v)}</li>' for k, v in RUSA["facts"])}</ul></div>
 <div><h3>What the grant built</h3>{ticks(RUSA["works"])}<h3 style="margin-top:20px">BSc laboratories renovated</h3><ul class="ticks">{"".join(f'<li><a href="{{R}}{u}">{e(n)}</a></li>' for n, u in RUSA["labs"])}</ul></div></div></section>'''
     st = ("Facilities " + " ".join(n + " " + " ".join(d) for k, t, it in FAC_GROUPS for n, d, l in it)
           + " RUSA Rashtriya Uchchatar Shiksha Abhiyan infrastructure grant " + RUSA["about"] + " " + " ".join(RUSA["works"]))
