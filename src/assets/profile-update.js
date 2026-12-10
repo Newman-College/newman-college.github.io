@@ -1,6 +1,7 @@
 // The page a teacher opens from their personal link to check and complete their profile.
 // It talks only to two database functions, which accept nothing without the right link:
-// profile_request_open (read your own profile and draft) and profile_request_save (save or submit).
+// profile_request_open (read your own profile and draft), profile_request_save (save or submit) and
+// profile_request_cv_save (send a CV as a PDF, kept with the request until approval).
 // Nothing a teacher saves reaches the website until the college office approves it.
 
 import { SECTIONS, formFromProfile, upgradeForm, profileFromForm, problems, smartCase } from './profile-form-core.js';
@@ -11,6 +12,7 @@ const API = app.dataset.api;
 const KEY = app.dataset.key;
 const BUCKET = app.dataset.bucket;
 const MAX_BYTES = 2800000;
+const CV_MAX = 3 * 1024 * 1024;   // as in 020_profile_cv.sql
 
 // ---------------------------------------------------------------- small helpers (text only, never HTML)
 function el(tag, attrs = {}, ...kids) {
@@ -36,6 +38,8 @@ const MESSAGES = {
   too_large: 'Your answers are too large to save, most likely because of the photograph. Choose a smaller photograph and try again.',
   slow_down: 'You have saved many times in a few minutes. Please wait a little and try again.',
   network: 'The college server could not be reached. Check your internet connection and try again.',
+  cv_too_large: 'The CV is larger than 3 MB. Save it again as a smaller PDF (for example with “Save as PDF” in Word, rather than a scan) and choose it again.',
+  not_pdf: 'That file is not a PDF. Save your CV as a PDF and choose it again.',
 };
 
 async function rpc(name, body) {
@@ -363,6 +367,84 @@ function photoCard(data, state, touch) {
     choiceBox, upload);
 }
 
+// ---------------------------------------------------------------- CV
+// The CV is sent as soon as it is chosen (it is too large to go with every save); it reaches the website only when
+// the college office approves the profile. The present CV can also be asked to be removed.
+function cvUrl(v) {
+  const t = String(v ?? '').trim();
+  if (/^people\/\d{4}\/[a-z0-9][a-z0-9-]*\.pdf$/.test(t)) return `${API}/storage/v1/object/public/${BUCKET}/${t}`;
+  return /^https:\/\/[^\s"'<>]+$/.test(t) ? t : '';
+}
+const isOldSiteCv = (v) => /^https?:\/\/(www\.)?newmancollege\.ac\.in\/(wp-content\/)?uploads\//i.test(String(v ?? '').trim());
+const sizeText = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ''));
+    r.onerror = () => reject(new Error('The file could not be read. Choose it again.'));
+    r.readAsDataURL(file);
+  });
+}
+
+function cvCard(data, form, link, touch, when) {
+  const present = String(data.profile?.links?.cv ?? '');
+  const presentUrl = cvUrl(present);
+  let sent = data.cv && typeof data.cv === 'object' ? data.cv : null;
+  const box = el('div', {});
+  const status = el('p', { class: 'pu-cv-status', 'aria-live': 'polite' });   // not .pu-status: that is the bar's
+  const id = uid('cv');
+  const input = el('input', { id, type: 'file', accept: 'application/pdf,.pdf', class: 'pu-file' });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > CV_MAX) { status.textContent = MESSAGES.cv_too_large; return; }
+    if (file.size < 5 || (await file.slice(0, 5).text()) !== '%PDF-') { status.textContent = MESSAGES.not_pdf; return; }
+    status.textContent = 'Sending your CV…';
+    try {
+      const out = await rpc('profile_request_cv_save', { p_link: link, p_data: await readBase64(file), p_name: file.name });
+      sent = out.cv;
+      draw();
+      status.textContent = 'Your CV has been sent. It appears on the website once the college office approves your profile.';
+    } catch (err) { status.textContent = err.message; }
+  });
+  async function removeSent() {
+    if (!window.confirm('Remove the CV you sent?')) return;
+    status.textContent = 'Removing…';
+    try {
+      await rpc('profile_request_cv_save', { p_link: link, p_data: null, p_name: null });
+      sent = null;
+      draw();
+      status.textContent = 'The CV you sent has been removed.';
+    } catch (err) { status.textContent = err.message; }
+  }
+  function draw() {
+    const removeAsked = !!present && !String(form.links?.cv ?? '').trim();
+    const ask = el('input', { type: 'checkbox', checked: removeAsked || null });
+    ask.addEventListener('change', () => {
+      if (!form.links || typeof form.links !== 'object') form.links = {};
+      form.links.cv = ask.checked ? '' : present;
+      touch();
+    });
+    box.replaceChildren(...[      // replaceChildren would print an empty part as "null"
+      el('p', {}, present
+        ? [el('b', {}, 'On the website now: '), presentUrl ? el('a', { href: presentUrl, target: '_blank', rel: 'noopener' }, 'your present CV') : 'a CV address that does not work']
+        : 'There is no CV on the website yet.'),
+      isOldSiteCv(present) && !sent ? el('p', { class: 'pu-help pu-warn' }, 'Your present CV is a file on the old college website, which will not be there after the website moves. Please send it here.') : null,
+      sent
+        ? el('div', { class: 'pu-cv-sent' }, el('p', { class: 'pu-ok' }, `You have sent: ${sent.name} (${sizeText(sent.size)}, ${when(sent.saved_at)}).`),
+          el('button', { type: 'button', class: 'pu-link danger', onclick: removeSent }, 'Remove the CV I sent'))
+        : null,
+      el('div', { class: 'pu-cv-choose' },
+        el('label', { class: 'btn ghost sm', for: id }, sent ? 'Choose a newer CV' : 'Choose your latest CV'), input,
+        el('span', { class: 'pu-help' }, 'A PDF of at most 3 MB. It is sent as soon as you choose it.')),
+      present && !sent ? el('div', { class: 'pu-field pu-check wide' }, el('label', {}, ask, ' Remove my present CV from the website')) : null,
+      status].filter(Boolean));
+  }
+  draw();
+  return box;
+}
+
 // ---------------------------------------------------------------- the page
 async function start() {
   const link = decodeURIComponent(location.hash.replace(/^#/, '')).trim();
@@ -427,6 +509,7 @@ async function start() {
       : null;
     box(s.key, s.title, s.help, [built.body, extra], false, !!s.required);
   }
+  box('cv', 'CV', 'Your curriculum vitae, shown as “CV” on your profile page. Leave this as it is if you have no CV to add.', cvCard(data, form, link, touch, when));
   const counts = () => {
     for (const d of sections) {
       const k = d.dataset.section;

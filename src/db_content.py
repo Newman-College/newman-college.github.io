@@ -258,7 +258,8 @@ def _strings(rows):
 # Profile links: anything else (a script address, a typo) is left out of the page.
 LINK_RULES = {"scholar": r"^(https?://[^\s\"'<>]+|[A-Za-z0-9_-]{6,40})$", "orcid": r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$",
               "scopus": r"^[A-Za-z0-9-]{1,30}$", "vidwan": r"^[0-9]{1,12}$",
-              "web": r"^https?://[^\s\"'<>]+$", "cv": r"^https?://[^\s\"'<>]+$"}
+              "web": r"^https?://[^\s\"'<>]+$",
+              "cv": r"^(https?://[^\s\"'<>]+|people/\d{4}/[a-z0-9][a-z0-9-]*\.pdf)$"}   # a PDF in the college's storage, or an older address
 
 TALK_TYPES = {"invited": "Invited talk", "paper": "Paper presented", "attended": "Attended", "resource": "Resource person",
               "training": "Training", "organised": "Organised", "other": ""}
@@ -292,6 +293,12 @@ def fprof_from_profile(pr):
         L = pr["links"] if isinstance(pr["links"], dict) else {}
         p["links"] = {k: str(v).strip() for k, v in L.items()
                       if k in LINK_RULES and re.match(LINK_RULES[k], str(v or "").strip())}
+        if p["links"].get("cv") and not p["links"]["cv"].startswith(("http://", "https://")):
+            u = storage_url(p["links"]["cv"])           # a CV uploaded in the admin or sent through the teacher's link
+            if u:
+                p["links"]["cv"] = u
+            else:
+                del p["links"]["cv"]
     talks = [t for t in pr.get("talks") or [] if isinstance(t, dict)]
     if talks:
         p["talks"] = talks
