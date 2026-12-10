@@ -953,7 +953,8 @@ def build_gallery():
 
 # ---------------------------------------------------------------- IQAC
 def build_iqac():
-    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("First cycle", "2000", "Three Star", "—"), ("Second cycle", "2007", "A", "—"), ("Third cycle", "2016", "A", "3.32"), ("Fourth cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
+    NA = '<span title="Not applicable">NA</span>'               # no CGPA in the first two cycles
+    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("First cycle", "2000", "Three Star", NA), ("Second cycle", "2007", "A", NA), ("Third cycle", "2016", "A", "3.32"), ("Fourth cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
     yrs = sorted({y for y, u in IQAC_MINUTES} | {y for y, u in IQAC_ATR}, reverse=True)
     mn = dict(IQAC_MINUTES); at = dict(IQAC_ATR)
     mrows = "".join(f"<tr><td>{y}</td><td>{xa(mn[y], 'Minutes') if y in mn else '—'}</td><td>{xa(at[y], 'Action taken report') if y in at else '—'}</td></tr>" for y in yrs)

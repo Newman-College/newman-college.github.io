@@ -732,6 +732,16 @@ def split_experience(exp, roles=None, other=None):
     return posts, roles, other
 
 
+# A range still running is shown ending in "present": "2020–" -> "2020–present". The data keeps "2020–" (the teachers'
+# form and the admin store it so); only the profile page shows the word. Used on the finished page, so every list on it
+# (education, experience, roles, projects, awards and the rest) reads the same.
+OPEN_RANGE = re.compile(r"\b((?:19|20)\d\d)\s?–(?=<|\)|$)")
+
+
+def open_years(text):
+    return OPEN_RANGE.sub(r"\1–present", text or "")
+
+
 def tidy_years(y):
     """Years written one way: "2026 Onwards" or "2026-" -> "2026–", "2024-2026" -> "2024–2026"."""
     t = _s(y)
@@ -742,6 +752,50 @@ def tidy_years(y):
     if m:
         return f"{m.group(1)}–{m.group(2)}"
     return t
+
+
+# ---------------------------------------------------------------- a PhD in one shape
+# "PhD, Subject", with " (ongoing)" or " (thesis submitted)" while it is not yet awarded; under it the research centre and
+# the university; then the years ("2019–", which the page shows as "2019–present"). Other notes in brackets (a fellowship,
+# the thesis, the guide, a specialisation) are left out of the line; a JRF among them goes to Qualifying examinations.
+# The admin (app/lib.js phdRow) and the teachers' form (assets/profile-form-core.js cleanPhd) do the same.
+PHD_START = re.compile(r"^ph\.?\s?d\.?(?=\W|$)", re.I)
+_ONGOING_NOTE = re.compile(r"^(?:ongoing|pursuing|in progress)$", re.I)
+_SUBMITTED_NOTE = re.compile(r"^thesis submitted$", re.I)
+_CENTRE = re.compile(r"^(?:centre|center|department|school|institute|research centre)\b", re.I)
+_PLACE_NOTE = re.compile(r"\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)", re.I)
+
+
+def is_phd(degree):
+    return bool(PHD_START.match(_s(degree)))
+
+
+def phd_row(degree, institution, years):
+    """(degree, institution, years, jrf): a PhD line in the one shape above."""
+    inst, y = _s(institution), _s(years)
+    found = {"status": "", "jrf": False}
+
+    def note(m):
+        v = m.group(1).strip()
+        if _ONGOING_NOTE.match(v):
+            found["status"] = found["status"] or "ongoing"
+        elif _SUBMITTED_NOTE.match(v):
+            found["status"] = "submitted"
+        if re.search(r"\bJRF\b", v):
+            found["jrf"] = True
+        return ""
+    rest = re.sub(r"\s*\(([^()]*)\)", note, PHD_START.sub("", _s(degree))).strip()
+    subject = re.sub(r"^(?:[,.:;–-]\s*|in\s+)", "", rest, flags=re.I).strip(" ,")
+    if _CENTRE.match(subject):                 # "PhD, Centre for Historical Studies": that is where, not the subject
+        inst = f"{subject}, {inst}" if inst else subject
+        subject = ""
+    status = found["status"] or ("ongoing" if re.fullmatch(r"(?:19|20)\d\d\s*–", y) else "")
+    inst = _PLACE_NOTE.sub("", inst).strip(" ,")
+    m = re.fullmatch(r"(.*?)\s*\(([^()]*\bUniversity\b[^()]*)\)", inst)
+    if m:
+        inst = f"{m.group(1).strip(' ,')}, {m.group(2).strip()}"
+    line = "PhD" + (f", {subject}" if subject else "") + {"ongoing": " (ongoing)", "submitted": " (thesis submitted)"}.get(status, "")
+    return line, inst, y, found["jrf"]
 
 
 # ---------------------------------------------------------------- qualifying examinations
