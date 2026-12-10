@@ -281,13 +281,13 @@ def build_server_files():
     hdr = "\n".join(f'  Header always set {k} "{v}"' for k, v in HEADERS)
     # Old WordPress addresses -> new pages, so bookmarks and search results keep working
     import re as _re
+    from old_addresses import OLD_ADDRESSES        # only addresses whose content is on the new site
     redirects = []
-    for old, new in sorted(B.INTERNAL.items()):
+    for old, new in sorted(OLD_ADDRESSES.items()):
         path = old.strip("/")
         if not path:
             continue
-        redirects.append(f"  RewriteRule ^{path.replace('.', chr(92) + '.')}/?$ /{new} [R=301,L,NE]")
-    redirects.append("  RewriteRule ^news-events/([^/]+)/?$ /news/$1.html [R=301,L]")
+        redirects.append(f"  RewriteRule ^{path.replace('.', chr(92) + '.')}/?$ {new} [R=301,L,NE]")
     redirects = "\n".join(redirects)
     write(".htaccess", f'''# Newman College website: Apache settings (shared hosting such as cPanel)
 Options -Indexes
@@ -355,17 +355,18 @@ MOVED_MARK = '<meta name="newman-moved" content="1">'   # the same mark as tools
 
 def old_addresses():
     """The old WordPress addresses, on hosts that do not read .htaccess (GitHub Pages): a small page at each one
-    (about-nirf/index.html) that sends the visitor to the new page, keeping anything after # or ?. Old news addresses
-    (news-events/<name>/) go to the news item of the same name."""
-    def clean(t):                      # "cells.html#grievance" -> "/cells/#grievance"
-        path, _, frag = t.partition("#")
-        path = "" if path == "index.html" else (path[:-5] + "/" if path.endswith(".html") else path)
-        return "/" + path + ("#" + frag if frag else "")
-    pages = {old.strip("/"): clean(new) for old, new in B.INTERNAL.items() if old.strip("/")}
-    news = os.path.join(OUT, "news")
-    for fn in (os.listdir(news) if os.path.isdir(news) else []):
-        if fn.endswith(".html"):
-            pages.setdefault("news-events/" + fn[:-5], f"/news/{fn[:-5]}/")
+    (about-nirf/index.html) that sends the visitor to the new page, keeping anything after # or ?. Only the addresses in
+    old_addresses.py, each checked to have the same content on the new site. Every new address must exist."""
+    from old_addresses import OLD_ADDRESSES
+    pages = {old.strip("/"): new for old, new in OLD_ADDRESSES.items() if old.strip("/")}
+    missing = []
+    for path, to in pages.items():             # the page, and the section after #, must be on the new site
+        page, _, frag = to.partition("#")
+        f = os.path.join(OUT, page.strip("/") + ".html") if page.strip("/") else os.path.join(OUT, "index.html")
+        if not os.path.exists(f) or (frag and f'id="{frag}"' not in open(f, encoding="utf-8").read()):
+            missing.append(f"/{path}/ -> {to}")
+    if missing:
+        raise SystemExit("Old addresses forward to pages that are not on the new site (fix src/old_addresses.py):\n  " + "\n  ".join(missing))
     n = 0
     for path, to in sorted(pages.items()):
         if os.path.exists(os.path.join(OUT, path + ".html")) or os.path.exists(os.path.join(OUT, path, "index.html")):
