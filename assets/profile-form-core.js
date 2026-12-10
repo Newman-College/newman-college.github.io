@@ -380,6 +380,14 @@ export function upgradeForm(form, profile = {}, person = {}) {
   return form;
 }
 
+// Older lines open in the one shape the website shows (profile_format.degree_row): the notes the form does not ask for
+// (a fellowship, the thesis, the guide, a specialisation) are left out of the subject; a centre written as the subject
+// ("MPhil, Centre for Historical Studies") is where it was taken; the college and university lose any note after them.
+const CENTRE_RE = /^(?:centre|center|department|school|institute|research centre)\b/i;
+const PLACE_NOTE = /\s+—\s+.*$|\s*[—–-]\s*thesis\b.*$|\s*\((?:advis[eo]r|guide|supervisor|thesis)\b[^()]*\)/gi;
+const trimComma = (t) => String(t ?? '').replace(/^[\s,]+|[\s,]+$/g, '');
+export const cleanPlace = (t) => trimComma(str(t).replace(PLACE_NOTE, ''));
+
 // ---------------------------------------------------------------- stored profile -> form
 export function formFromProfile(profile = {}, person = {}) {
   const p = profile && typeof profile === 'object' ? profile : {};
@@ -392,9 +400,16 @@ export function formFromProfile(profile = {}, person = {}) {
       const y = splitYears(r.years, 'to');
       let level = str(r.level);
       if (!level || level === 'other' || level === 'net') level = levelOfDegree(d.degree) || (level === 'net' ? '' : level);
-      const status = level === 'phd' ? (d.submitted ? 'submitted' : d.ongoing ? 'ongoing' : 'awarded') : '';
-      const place = splitInstitution(r.institution);
-      return { level, degree: canonicalDegree(d.degree, level), phd_status: status, subject: d.subject, institution: place.institution, university: place.university,
+      // a PhD with no note and its years still running ("2019–") is ongoing
+      const open = /^(?:19|20)\d\d\s*–$/.test(str(r.years));
+      const status = level === 'phd' ? (d.submitted ? 'submitted' : d.ongoing || open ? 'ongoing' : 'awarded') : '';
+      let subject = trimComma(d.subject.replace(/\s*\([^()]*\)/g, ''));   // other notes are left out
+      const place = splitInstitution(cleanPlace(r.institution));
+      if (CENTRE_RE.test(subject)) {                    // "MPhil, Centre for Historical Studies": where, not the subject
+        place.institution = place.institution ? `${subject}, ${place.institution}` : subject;
+        subject = '';
+      }
+      return { level, degree: canonicalDegree(d.degree, level), phd_status: status, subject, institution: place.institution, university: place.university,
         from: y.from || (status === 'ongoing' ? y.to : ''), to: status === 'ongoing' ? '' : y.to, grade: d.grade, distinction: d.distinction };
     }),
     tests: Object.fromEntries(TESTS.map(([k]) => [k, rows('edu').some((r) => TEST_RE[k].test(str(r.degree)) && (isTestLine(r) || k === 'jrf')) ? 'yes' : ''])),
