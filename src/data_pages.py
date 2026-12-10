@@ -92,7 +92,6 @@ GRIEVANCE = {
     "members": [("Dr. Jenni K. Alex", "Principal (Chairperson)"), ("Prof. Biju Peter", "Convener"),
                 ("Ms. Jisha Jacob", "Member"), ("Ms. Mariatte Mathew", "Student representative")],
     "email": "grievance@newmancollege.ac.in",
-    "portal": "An online grievance form (choose department and category: student, staff or others) is to be added.",
 }
 
 ANTI_RAGGING = {

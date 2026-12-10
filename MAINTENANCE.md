@@ -28,17 +28,12 @@ personal e-mail address from each copy (the college's own numbers stay), and the
 `src/assets/uploads/calendars/`. The `.htaccess` stops any program file in an
 `uploads` folder from running, in case the old WordPress `uploads` folder is ever copied to the server.
 
-**Set up the enquiry form**
-1. Make a folder **outside** the web root, next to `public_html`, called `private`.
-2. Copy `site/private/enquiry-config.sample.php` into it as `enquiry-config.php`.
-3. Make a secret: `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` and paste it in as `secret`.
-4. Check `to` (where enquiries go) and `from` (a mailbox on the college domain, so mail is not marked as spam;
-   ask the e-mail provider to include the web server in the domain's SPF record).
-5. Make sure the web server can write to `private/enquiry-data` (it is created on the first enquiry).
-6. Send a test enquiry from the Contact page and check that it arrives.
-
-The handler refuses to run until a real secret is set. Never put the secret in `site/` or in any file that
-is shared publicly.
+**The enquiry and grievance forms**
+The Contact page's enquiry form and the Grievance page's form send their messages to the college database (admin panel,
+`admin/db/018_messages.sql`): each message gets a reference number at once (ENQ-2026-0001, GRV-2026-0001). A script in
+the college's Google Workspace (`admin/mail/messages-mailer.gs`) e-mails each new message to the office (enquiries) or
+the grievance cell (grievances) every five minutes, and acknowledges it to the sender. Nothing runs on the web server, so
+the forms work on GitHub Pages and any other host. Setting up: admin `SETUP.md`, "Messages from the website".
 
 **After launch**
 - In Google Search Console, add the site and submit `https://newmancollege.ac.in/sitemap.xml`.
@@ -135,13 +130,10 @@ Playwright (`pip install playwright && playwright install chromium`):
 ```sh
 python3 tests/interactions.py             # every tab, filter, sort and photo viewer on every page
 python3 tests/responsive.py               # every page at 360, 768, 1024, 1366 and 1920 px wide
-# with a local PHP server that behaves like the live one:
-php -d sendmail_path="$PWD/tests/sendmail-test.sh" -S 127.0.0.1:8090 -t site tests/router.php &
-python3 tests/forms_e2e.py                # enquiry form, spam protection, privacy settings, search, 404
+python3 tests/forms_e2e.py                # enquiry and grievance forms (against a stand-in for the database), privacy settings, search, 404
 npm install axe-core && python3 tests/accessibility.py   # WCAG 2.2 AA check of every page
 ```
 
-For the PHP test server, create `private/enquiry-config.php` next to `site/` (it is never uploaded).
 
 ---
 
@@ -151,7 +143,7 @@ For the PHP test server, create `private/enquiry-config.php` next to `site/` (it
 |---|---|---|
 | This whole project folder (program, content, documents) | A college Google Drive or a private Git repository | After every change |
 | Each uploaded `dist/newman-college-website.zip`, renamed with the date | Same place | Every upload |
-| `private/enquiry-config.php` and `private/enquiry-data/` | Server backup (cPanel “Backup”) | Weekly |
+| The admin panel's database (content, people, messages) | `python3 tools/db_snapshot.py` copies everything the website shows; messages are in the admin panel | Weekly |
 | The `uploads` folder on the server | Server backup | Monthly, and before any major change |
 
 To undo a bad update, upload the previous dated zip. Nothing else on the server needs to be restored.
@@ -173,9 +165,9 @@ To undo a bad update, upload the previous dated zip. Nothing else on the server 
 
 - PHP version is still supported by the host.
 - HTTPS certificate is valid and renews automatically.
-- The secret in `enquiry-config.php` has not been shared; change it once a year.
+- The mail script's key (admin panel, Messages > Mail delivery) has not been shared; make a new one once a year and paste it into the script.
 - No new files have appeared in the web root or in `uploads` that nobody recognises.
-- `./build.sh` passes, and the Contact form still delivers a test enquiry.
+- `./build.sh` passes, and the Contact and Grievance forms still deliver a test message.
 
 The site sets no cookies and uses no analytics. If statistics are wanted later, use a cookie-free service
 (Plausible or a self-hosted Umami), set it in `src/site_config.py`, add its address to the

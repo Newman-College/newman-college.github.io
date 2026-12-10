@@ -764,7 +764,7 @@ def build_cells():
         tabs.append((k, name.replace(" Committee and Squad", "").replace("Internal Complaints Committee", "ICC").replace("Grievance Redressal Committee", "Grievance")))
         if k == "grievance":
             g = GRIEVANCE
-            html_ = f'<p class="lead">{e(g["intro"])}</p>{ticks(g["rules"])}<h3 style="margin-top:20px">Students&rsquo; Grievance Redressal Committee, 2026–27</h3>{tf_mem("Students Grievance Redressal Committee (SGRC)")}<p style="margin-top:14px">E-mail: <a href="mailto:{g["email"]}">{g["email"]}</a></p><p class="note">{e(g["portal"])}</p>'
+            html_ = f'<p class="lead">{e(g["intro"])}</p>{ticks(g["rules"])}<h3 style="margin-top:20px">Students&rsquo; Grievance Redressal Committee, 2026–27</h3>{tf_mem("Students Grievance Redressal Committee (SGRC)")}<p style="margin-top:14px"><a class="btn" href="{{R}}grievance.html">Register a grievance online</a></p><p style="margin-top:10px">E-mail: <a href="mailto:{g["email"]}">{g["email"]}</a></p>'
         elif k == "anti-ragging":
             a = ANTI_RAGGING
             html_ = (f'<p class="lead">{e(a["intro"])}</p><h3>Anti-Ragging Committee, 2026–27</h3><p class="meta">{e(a["committee_role"])}</p>{tf_mem("Anti-Ragging Committee")}'
@@ -1180,7 +1180,7 @@ def main():
     build_exams(); build_exam_notifications(); build_exam_calendar(); build_timetables(); build_exam_fees(); build_exam_applications(); build_exam_faq(); build_internal_evaluation()
     build_admissions(); build_iqac(); G.build_nirf(); G.build_rti(); G.build_tenders(); build_tenders_page(); build_campus(); build_facilities(); build_cells(); build_scholarships(); build_portals(); build_gallery()
     build_library(); build_alumni(); build_retired(); build_succession(); build_rank_holders(); build_achievements(); build_clubs(); build_news(); build_news_pages(); build_csv_notices(); build_insta_news(); build_insta_more(); build_notices()
-    L.build_contact(); B.build_notes(); L.build_privacy(); L.build_terms(); L.build_accessibility(); L.build_sitemap_page(); L.build_404()
+    L.build_contact(); L.build_grievance(); B.build_notes(); L.build_privacy(); L.build_terms(); L.build_accessibility(); L.build_sitemap_page(); L.build_404()
     db_content.build_pages(B, sys.modules[__name__])
     import pages_profile_update; pages_profile_update.build(OUT, os.path.dirname(os.path.abspath(__file__)))   # teachers' profile form (personal links)
     B.build_search_index()

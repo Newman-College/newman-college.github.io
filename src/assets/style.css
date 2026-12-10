@@ -869,6 +869,7 @@ h2.h3::after{content:none;display:none}
 .f-actions{margin-top:18px}
 .btn[disabled]{opacity:.7;cursor:progress}
 .hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.f-hint{display:block;font-weight:400;margin-top:2px}
 .form-status{margin-top:16px;border-radius:var(--r-sm);padding:14px 16px;font-size:.93rem;line-height:1.5}
 .form-status:focus{outline:none}
 .form-status.busy{background:var(--mist);color:var(--text)}

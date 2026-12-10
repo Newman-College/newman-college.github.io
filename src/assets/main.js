@@ -360,25 +360,18 @@
     });
   });
 
-  /* ---------- enquiry form (contact page) ---------- */
-  $$('form[data-enquiry]').forEach(function (form) {
-    var status = $('[data-form-status]', form), btn = $('button[type="submit"]', form), endpoint = form.getAttribute('action');
+  /* ---------- the enquiry form (Contact page) and the grievance form (Grievance page) ----------
+     Both send to the college database (submit_message), which answers with a reference number at once. The college's
+     mail script then e-mails the message to the office or the grievance cell, and acknowledges it to the sender. */
+  $$('form[data-message-form]').forEach(function (form) {
+    var status = $('[data-form-status]', form), btn = $('button[type="submit"]', form);
+    var kind = form.dataset.kind, grievance = kind === 'grievance', what = grievance ? 'grievance' : 'enquiry';
     var fields = $$('input, select, textarea', form).filter(function (f) { return f.name && f.name !== 'website' && f.type !== 'hidden'; });
-    var startedAt = Date.now(), tok = null;
-    function getToken() {   // fetched when the visitor starts filling in the form; the server will not accept it for the first 3 seconds
-      if (tok && Date.now() - tok.at < 90 * 60000) return tok.p;
-      var at = Date.now();
-      tok = { at: at, p: fetch(endpoint + '?token=1', { credentials: 'same-origin', cache: 'no-store' })
-        .then(function (r) { if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') < 0) throw { offline: true }; return r.json(); })
-        .then(function (t) { return { token: t.token, at: at }; }) };
-      tok.p.catch(function () { tok = null; });
-      return tok.p;
-    }
-    form.addEventListener('focusin', function () { getToken().catch(function () {}); }, { once: true });
+    var startedAt = Date.now();
     function msgFor(f) {
       var v = f.validity, label = (f.dataset.label || f.name);
-      if (v.valueMissing && f.type === 'checkbox') return 'Tick the box so that the college can use your details to reply.';
-      if (v.valueMissing && f.tagName === 'SELECT') return 'Choose a ' + label.toLowerCase() + '.';
+      if (v.valueMissing && f.type === 'checkbox') return f.name === 'declaration' ? 'Tick the box to confirm that the details are true.' : 'Tick the box so that the college can use your details to reply.';
+      if (v.valueMissing && f.tagName === 'SELECT') return 'Choose ' + (f.name === 'topic' && !grievance ? 'a topic' : 'one') + '.';
       if (v.valueMissing) return 'Enter your ' + label.toLowerCase() + '.';
       if (v.typeMismatch && f.type === 'email') return 'Enter an e-mail address in the form name@example.com.';
       if (v.patternMismatch) return f.dataset.patternMsg || ('Check your ' + label.toLowerCase() + '.');
@@ -397,38 +390,44 @@
     fields.forEach(function (f) { f.addEventListener('blur', function () { if (f.value || f.getAttribute('aria-invalid') === 'true') check(f); }); f.addEventListener('input', function () { if (f.getAttribute('aria-invalid') === 'true') check(f); }); });
     var counter = $('[data-count-for]', form), ta = counter && document.getElementById(counter.dataset.countFor);
     if (ta) { var upd = function () { counter.textContent = ta.value.length + ' / ' + ta.maxLength; }; ta.addEventListener('input', upd); upd(); }
-    function setStatus(kind, html) { status.className = 'form-status ' + kind; status.innerHTML = html; status.hidden = false; }
+    function setStatus(cls, html) { status.className = 'form-status ' + cls; status.innerHTML = html; status.hidden = false; }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var mail = form.dataset.fallback;
     function mailtoFallback() {
       var get = function (n) { var el = form.elements[n]; return el ? el.value : ''; };
-      var body = 'Name: ' + get('name') + '\nE-mail: ' + get('email') + '\nPhone: ' + get('phone') + '\nTopic: ' + get('topic') + '\n\n' + get('message');
-      return 'mailto:' + form.dataset.fallback + '?subject=' + encodeURIComponent('Website enquiry: ' + get('topic')) + '&body=' + encodeURIComponent(body);
+      var body = 'Name: ' + get('name') + '\nE-mail: ' + get('email') + '\nPhone: ' + get('phone') + (grievance ? '\nI am: ' + get('role') + '\nProgramme and year: ' + get('programme') + '\nRegister number: ' + get('regno') : '') + '\nAbout: ' + get('topic') + '\n\n' + get('message');
+      return 'mailto:' + mail + '?subject=' + encodeURIComponent((grievance ? 'Grievance: ' : 'Website enquiry: ') + get('topic')) + '&body=' + encodeURIComponent(body);
     }
+    function byMail(lead) { setStatus('info', '<b>' + lead + '</b> <a href="' + esc(mailtoFallback()) + '">Open your e-mail program with this ' + what + '</a>, or write to <a href="mailto:' + mail + '">' + mail + '</a>.'); }
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var bad = fields.filter(function (f) { return !check(f); });
       if (bad.length) { setStatus('error', '<b>Please correct ' + (bad.length === 1 ? 'the highlighted field' : 'the ' + bad.length + ' highlighted fields') + '.</b>'); bad[0].focus(); return; }
       btn.disabled = true; btn.setAttribute('aria-busy', 'true'); var label = btn.textContent; btn.textContent = 'Sending…';
-      setStatus('busy', '<span class="spin" aria-hidden="true"></span>Sending your enquiry…');
+      setStatus('busy', '<span class="spin" aria-hidden="true"></span>Sending your ' + what + '…');
       function done() { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; }
-      getToken()
-        .then(function (t) { var wait = 3500 - (Date.now() - t.at); return new Promise(function (res) { setTimeout(function () { res(t); }, Math.max(0, wait)); }); })
-        .then(function (t) {
-          tok = null;   // each token can be used once
-          var fd = new FormData(form); fd.set('token', t.token); fd.set('elapsed', String(Date.now() - startedAt));
-          return fetch(endpoint, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
-        })
-        .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The server sent an unexpected reply.' }; }).then(function (j) { j.status = r.status; return j; }); })
+      var data = {};
+      fields.concat([form.elements.website]).forEach(function (f) { if (f) data[f.name] = f.type === 'checkbox' ? (f.checked ? 'yes' : '') : f.value; });
+      data.elapsed = Date.now() - startedAt;
+      fetch(form.dataset.api + '/rest/v1/rpc/submit_message', { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json', apikey: form.dataset.key }, body: JSON.stringify({ p_kind: kind, p_form: data }) })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok || !j) throw { offline: true }; return j; }); })
         .then(function (j) {
           done();
-          if (j.ok) { form.reset(); if (ta) counter.textContent = '0 / ' + ta.maxLength; setStatus('success', '<b>Thank you. Your enquiry has been sent.</b> The college office will reply to the e-mail address you gave, usually within three working days. Reference: ' + String(j.ref || '').replace(/[^A-Z0-9-]/gi, '')); status.focus(); return; }
-          if (j.fields) Object.keys(j.fields).forEach(function (n) { var f = form.elements[n]; if (f) showErr(f, j.fields[n]); });
-          setStatus('error', '<b>Your enquiry was not sent.</b> ' + String(j.error || 'Please try again.').replace(/[<>&]/g, ''));
+          if (j.ok) {
+            var ref = String(j.ref || '').replace(/[^A-Z0-9-]/g, '');
+            form.reset(); startedAt = Date.now(); if (ta) counter.textContent = '0 / ' + ta.maxLength;
+            setStatus('success', grievance
+              ? '<b>Your grievance has been registered.</b>' + (ref ? ' Reference: <b>' + ref + '</b>.' : '') + ' Keep this number for any follow-up; it is also being e-mailed to you. The Students&rsquo; Grievance Redressal Committee will contact you.'
+              : '<b>Thank you. Your enquiry has been sent.</b>' + (ref ? ' Reference: <b>' + ref + '</b>.' : '') + ' The college office will reply to the e-mail address you gave, usually within three working days.');
+            status.focus(); return;
+          }
+          if (j.busy) { byMail('The form is not taking messages just now.'); return; }
+          if (j.fields) Object.keys(j.fields).forEach(function (n) { var f = form.elements[n]; if (f && f.focus) showErr(f, j.fields[n]); });
+          setStatus('error', '<b>Your ' + what + ' was not sent.</b> ' + esc(j.error || 'Please try again.'));
+          var first = $('[aria-invalid="true"]', form); if (first) first.focus();
         })
-        .catch(function (err) {
-          done();
-          if (err && err.offline && form.dataset.fallback) { setStatus('info', '<b>Online sending is not available on this copy of the site.</b> <a href="' + mailtoFallback() + '">Open your e-mail program with this message</a>, or write to <a href="mailto:' + form.dataset.fallback + '">' + form.dataset.fallback + '</a>.'); return; }
-          setStatus('error', '<b>Your enquiry was not sent.</b> Check your internet connection and try again. You can also write to <a href="mailto:' + form.dataset.fallback + '">' + form.dataset.fallback + '</a>.');
-        });
+        .catch(function () { done(); byMail('Your ' + what + ' could not be sent just now. Check your internet connection and try again, or send it by e-mail.'); });
     });
   });
 

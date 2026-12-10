@@ -10,15 +10,18 @@ SITE_URL
 ANALYTICS
     Off by default. To turn on privacy-friendly, cookie-free statistics (for example Plausible or a
     self-hosted Umami), set "provider", "src" and "domain", and mention it in the Privacy Policy.
-ENQUIRY
-    The contact form posts to enquiry.php (needs PHP on the server). Configure the recipient and the
-    secret key in private/enquiry-config.php on the server (see MAINTENANCE.md). Without PHP the form
-    falls back to opening the visitor's e-mail program.
+FORMS
+    The Contact page's enquiry form and the Grievance page's form send to the college database (SUPABASE_URL below,
+    admin/db/018_messages.sql); the college's mail script (admin/mail/messages-mailer.gs) e-mails them on.
 """
 import os
 
 PRODUCTION = os.environ.get("NEWMAN_STAGING", "") == ""
 SITE_URL = os.environ.get("NEWMAN_SITE_URL", "https://newmancollege.ac.in").rstrip("/")
+# The college domain GitHub Pages serves the site on. Leave empty until switch day: while it is empty the site stays at
+# newman-college.github.io. On switch day set it to "newmancollege.ac.in" (the build then writes the CNAME file that
+# GitHub Pages needs; without it every build would remove the domain again).
+CUSTOM_DOMAIN = os.environ.get("NEWMAN_CUSTOM_DOMAIN", "")
 SITE_NAME = "Newman College, Thodupuzha"
 DEFAULT_DESCRIPTION = ("Newman College, Thodupuzha: the first institution of higher education in Idukki district, Kerala. "
                        "NAAC A++ (CGPA 3.71), affiliated to Mahatma Gandhi University, Kottayam.")
@@ -27,8 +30,12 @@ LOCALE = "en_IN"
 
 ANALYTICS = {"provider": "", "src": "", "domain": ""}   # off
 
-ENQUIRY_ENDPOINT = "enquiry.php"
 ENQUIRY_CATEGORIES = ["Admissions", "Examinations", "Academic programmes", "Research", "Alumni", "General enquiry"]
+# The grievance form (grievance.html): who is writing, and what the grievance is about. The database checks the same
+# lists (admin/db/018_messages.sql, submit_message); tests/check_forms.py keeps the two in step.
+GRIEVANCE_ROLES = ["Student", "Former student", "Parent or guardian", "Applicant for admission", "Other"]
+GRIEVANCE_CATEGORIES = ["Admission", "Fees and refunds", "Examinations and evaluation", "Scholarships and concessions",
+                        "Teaching and classes", "Facilities and services", "Discrimination or unfair treatment", "Other"]
 
 # Pages that exist only for the review committee; left out of the public build and the sitemap
 INTERNAL_PAGES = {"notes.html"}

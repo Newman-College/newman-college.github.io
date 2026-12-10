@@ -11,9 +11,8 @@ small PHP file for the enquiry form.
 | `src/` | The program that builds the site, and the content (`data*.py`, `faculty_profiles.py`) |
 | `src/content/notices.csv` | Notices: add a row in Excel, rebuild, upload |
 | `src/assets/` | Style sheet, script, fonts, photographs, icons; `uploads/` holds the photos and PDFs taken over from the old site |
-| `src/server/` | `enquiry.php` (contact form) and the sample settings file |
 | `site/` | The built website. **Upload the contents of this folder** (created by the build) |
-| `tests/` | Automatic checks: links, page interactions, screen sizes, accessibility, the enquiry form |
+| `tests/` | Automatic checks: links, page interactions, screen sizes, accessibility, the enquiry and grievance forms |
 | `tools/` | Icon maker and the “To be added” report |
 | `MAINTENANCE.md` | How to publish, update, test and back up the site |
 | `CONTENT-TODO.md` | Every “To be added” placeholder, page by page |

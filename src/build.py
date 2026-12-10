@@ -594,7 +594,7 @@ INTERNAL = {
     "/organogram/": "administration.html#organogram", "/iqac/aqar/": "iqac.html#aqar", "/iqac/ssr/": "iqac.html#ssr", "/nirf-report/": "nirf.html",
     "/nirf-data-certificate/": "nirf.html", "/about-nirf/": "nirf.html", "/cod-of-conduct/": "governance/code-of-conduct.html", "/linways-app/": "portals.html",
     "/result-analysis/": "examinations.html#analysis", "/research-and-publications/research-centres/research-promotion-committee/": "research.html#committee",
-    "/academic/internal-evaluation/": "internal-evaluation.html", "/mgu-regulations/": "exam-faq.html#regulations", "/grievance-cell/": "cells.html#grievance",
+    "/academic/internal-evaluation/": "internal-evaluation.html", "/mgu-regulations/": "exam-faq.html#regulations", "/grievance-cell/": "grievance.html", "/contact-us/": "contact.html",
     "/anti-ragging-cell/": "cells.html#anti-ragging", "/internal-compliant-committee/": "cells.html#icc", "/student-corner/sc-st-monitoring-cell/": "cells.html#sc-st",
     "/tender/": "notices.html#tenders", "/alumni-login/": "alumni.html#portal", "/alumni-registration/": "alumni.html#portal",
     "/learning-outcomes/": "academics.html#outcomes", "/research-policy-code-of-ethics/": "research.html#policy", "/iic/": "innovation.html#iic",
@@ -777,7 +777,7 @@ def footer(r):
     </div>
     <div><h2 class="f-h">Quick links</h2><ul>
       <li>{a("academics.html", "Programmes")}</li><li>{a("admissions.html", "Admissions")}</li><li>{a("research.html", "Research")}</li><li>{a("examinations.html", "Examinations")}</li>
-      <li>{a("achievements.html", "Achievements")}</li><li>{a("facilities.html", "Facilities")}</li><li>{a("notices.html", "Notices")}</li><li>{a("portals.html", "Student portal")}</li></ul></div>
+      <li>{a("achievements.html", "Achievements")}</li><li>{a("facilities.html", "Facilities")}</li><li>{a("notices.html", "Notices")}</li><li>{a("portals.html", "Student portal")}</li><li>{a("grievance.html", "Student grievances")}</li></ul></div>
     <div><h2 class="f-h">Departments</h2><ul class="deps">{deps}</ul></div>
     <div><h2 class="f-h">Useful links</h2><ul>
       <li><a href="https://www.mgu.ac.in/" target="_blank" rel="noopener">MG University</a></li><li><a href="https://www.ugc.gov.in/" target="_blank" rel="noopener">UGC</a></li>

@@ -3,11 +3,12 @@
 import datetime, html, os, shutil
 import build as B
 from build import e, page_hero, todo, ticks, layout, consent_embed, COLLEGE, PAGES, OUT, DEPARTMENTS, ORDER
-from site_config import (PRODUCTION, SITE_URL, SITE_NAME, PLACEHOLDER, ENQUIRY_ENDPOINT, ENQUIRY_CATEGORIES,
-                         INTERNAL_PAGES)
+from site_config import (PRODUCTION, SITE_URL, SITE_NAME, PLACEHOLDER, ENQUIRY_CATEGORIES, GRIEVANCE_ROLES, GRIEVANCE_CATEGORIES,
+                         INTERNAL_PAGES, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, CUSTOM_DOMAIN)
 
-UPDATED = "28 November 2026"
-RETENTION_DAYS = 180   # keep in step with retention_days in enquiry-config.php on the server
+UPDATED = "10 December 2026"
+RETENTION_DAYS = 180   # enquiries; keep in step with submit_message in admin/db/018_messages.sql
+GRIEVANCE_MAIL = "grievance@newmancollege.ac.in"
 
 
 def ph(what):
@@ -18,7 +19,7 @@ def ph(what):
 # ---------------------------------------------------------------- privacy policy
 def build_privacy():
     mail = COLLEGE["email"]
-    toc = [("who", "Who we are"), ("collect", "What we collect"), ("enquiry", "The enquiry form"), ("browser", "Settings kept in your browser"),
+    toc = [("who", "Who we are"), ("collect", "What we collect"), ("enquiry", "The enquiry form"), ("grievance", "The grievance form"), ("browser", "Settings kept in your browser"),
            ("external", "Content and services from other websites"), ("share", "Sharing and security"), ("rights", "Your rights"),
            ("children", "Children"), ("contact-privacy", "Questions and complaints"), ("settings", "Your privacy settings"), ("changes", "Changes to this policy")]
     nav = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t in toc)
@@ -30,14 +31,19 @@ def build_privacy():
 <section id="who"><h2>Who we are</h2><p>This website is published by Newman College, Thodupuzha, Idukki District, Kerala – 685 585. For anything in this policy, write to <a href="mailto:{mail}">{mail}</a>.</p></section>
 <section id="collect"><h2>What we collect</h2>
 <ul class="ticks"><li><b>When you browse:</b> this website sets <b>no cookies</b> and uses <b>no analytics, tracking or advertising</b>. Like every web server, the server that hosts the site keeps a technical log of requests (internet address, date and time, page requested and browser type) to keep the service secure and working. These logs are kept for {ph("period set with the hosting provider")} and are not used to identify visitors.</li>
-<li><b>When you send an enquiry:</b> the details you type in the form (see below).</li>
+<li><b>When you send an enquiry or register a grievance:</b> the details you type in the form (see below).</li>
 <li><b>When you e-mail or phone the college:</b> what you choose to tell us, handled by the college office in the same way as any letter.</li></ul></section>
 <section id="enquiry"><h2>The enquiry form</h2>
 <p>The <a href="{{R}}contact.html#enquiry">enquiry form</a> asks for your name, e-mail address, an optional phone number, a topic and your message. We use them only to answer your enquiry and to keep a record of it.</p>
-<ul class="ticks"><li>The enquiry is e-mailed to the college office at {mail}.</li>
-<li>A copy is kept on the web server so that no enquiry is lost if e-mail fails. Copies are deleted automatically after {RETENTION_DAYS} days {ph("college to confirm this period")}.</li>
-<li>To stop spam, the server turns your internet address into a one-way code and counts how many messages are sent from it in an hour. The address itself is not stored.</li>
+<ul class="ticks"><li>The enquiry is kept in the college's own database, where the college office can see it, and is e-mailed to the office at {mail}. You get a reference number at once, and an e-mail acknowledging it.</li>
+<li>Enquiries are deleted automatically {RETENTION_DAYS} days after they arrive.</li>
+<li>To stop spam, your internet address is turned into a one-way code to count how many messages come from it in an hour. The address itself is not stored.</li>
 <li>Your details are not added to any mailing list and are not used for marketing.</li></ul></section>
+<section id="grievance"><h2>The grievance form</h2>
+<p>The <a href="{{R}}grievance.html">grievance form</a> asks for your name, e-mail address, phone number, who you are, your programme and register number if you wish, what the grievance is about and the grievance itself. We use them only to consider your grievance and to contact you about it.</p>
+<ul class="ticks"><li>The grievance is kept in the college's own database and e-mailed to the grievance cell at {GRIEVANCE_MAIL}. Only the Principal and the members of the Students' Grievance Redressal Committee who are given access can read it.</li>
+<li>Grievances are kept as the committee's records.</li>
+<li>Spam is stopped in the same way as for enquiries.</li></ul></section>
 <section id="browser"><h2>Settings kept in your browser</h2><p>If you choose to always load videos and maps from other websites, that choice is saved in your own browser (local storage) so that we do not ask again. The same goes for the accessibility options you choose, such as text size or high contrast. Neither is ever sent to us. You can change it at any time under <a href="#settings">Your privacy settings</a>, or by clearing your browser's data for this site.</p></section>
 <section id="external"><h2>Content and services from other websites</h2>
 <p>Some pages can show a video from Instagram or a map from Google Maps. These are <b>not loaded until you choose</b> to load them, because once loaded, those services can set their own cookies and receive your internet address under their own privacy policies (<a href="https://privacycenter.instagram.com/policy" target="_blank" rel="noopener">Instagram</a>, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a>).</p>
@@ -50,7 +56,7 @@ def build_privacy():
 <section id="settings"><h2>Your privacy settings</h2><div class="card" data-privacy-panel><p class="meta">Turn on JavaScript to change this setting. Without JavaScript, videos and maps from other websites are never loaded.</p></div></section>
 <section id="changes"><h2>Changes to this policy</h2><p>If we change how the website uses personal information, we will update this page and the date at the top.</p></section>
 </article></div></section>'''
-    layout("privacy.html", "Privacy policy", body, "", desc="How the Newman College website handles personal information: no cookies, no tracking, and enquiry details used only to reply.")
+    layout("privacy.html", "Privacy policy", body, "", desc="How the Newman College website handles personal information: no cookies, no tracking, and the details sent through its forms used only for that purpose.")
 
 
 # ---------------------------------------------------------------- terms
@@ -75,22 +81,69 @@ def build_terms():
 
 
 # ---------------------------------------------------------------- contact
+def _field(fid, name, label, control, required=True, hint=""):
+    star = ' <span aria-hidden="true">*</span>' if required else ' <span class="meta">(optional)</span>'
+    h = f'<span class="meta f-hint">{hint}</span>' if hint else ""
+    return f'<div class="f-row"><label for="{fid}">{label}{star}{h}</label>{control}</div>'
+
+
+def message_form(kind):
+    """The Contact page's enquiry form (kind "contact") or the Grievance page's form (kind "grievance"). Both send to the
+    college database (submit_message in admin/db/018_messages.sql), which gives a reference number at once; the college's
+    mail script then e-mails the message to the office or the grievance cell and acknowledges it to the sender."""
+    g = kind == "grievance"
+    p = "grv" if g else "enq"
+    mail = GRIEVANCE_MAIL if g else COLLEGE["email"]
+    sel = lambda name, label, first, opts: (f'<select id="{p}-{name}" name="{name}" required data-label="{label}"><option value="">{first}</option>'
+                                            + "".join(f"<option>{e(o)}</option>" for o in opts) + "</select>")
+    rows = [_field(f"{p}-name", "name", "Your name", f'<input id="{p}-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" data-label="Name">'),
+            '<div class="f-grid">' + _field(f"{p}-email", "email", "E-mail address", f'<input id="{p}-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" data-label="E-mail address">')
+            + _field(f"{p}-phone", "phone", "Phone", f'<input id="{p}-phone" name="phone" type="tel"{" required" if g else ""} maxlength="20" autocomplete="tel" inputmode="tel" pattern="\\+?[0-9 \\(\\)\\-]{{7,20}}" data-label="Phone" data-pattern-msg="Enter a phone number using digits, spaces, brackets or hyphens.">', required=g) + "</div>"]
+    if g:
+        rows += [_field(f"{p}-role", "role", "You are", sel("role", "Who you are", "Choose one", GRIEVANCE_ROLES)),
+                 '<div class="f-grid">' + _field(f"{p}-programme", "programme", "Programme and year", f'<input id="{p}-programme" name="programme" type="text" maxlength="100" placeholder="BCom, second year" data-label="Programme and year">', required=False)
+                 + _field(f"{p}-regno", "regno", "Register or admission number", f'<input id="{p}-regno" name="regno" type="text" maxlength="40" data-label="Register or admission number">', required=False) + "</div>",
+                 _field(f"{p}-topic", "topic", "What it is about", sel("topic", "What it is about", "Choose one", GRIEVANCE_CATEGORIES)),
+                 _field(f"{p}-msg", "message", "Your grievance", f'<textarea id="{p}-msg" name="message" rows="8" required minlength="20" maxlength="5000" data-label="Grievance"></textarea><span class="meta f-count" data-count-for="{p}-msg" aria-hidden="true"></span>',
+                        hint="What happened, when, and who was involved. Do not include passwords or bank details.")]
+    else:
+        rows += [_field(f"{p}-topic", "topic", "Topic", sel("topic", "Topic", "Choose a topic", ENQUIRY_CATEGORIES)),
+                 _field(f"{p}-msg", "message", "Your message", f'<textarea id="{p}-msg" name="message" rows="6" required minlength="10" maxlength="3000" data-label="Message"></textarea><span class="meta f-count" data-count-for="{p}-msg" aria-hidden="true"></span>')]
+    rows.append(f'<div class="hp" aria-hidden="true"><label for="{p}-web">Leave this field empty</label><input id="{p}-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>')
+    if g:
+        rows.append(f'<div class="f-row f-check"><input id="{p}-declaration" name="declaration" type="checkbox" value="yes" required data-label="Declaration"><label for="{p}-declaration">The details I have given are true to the best of my knowledge. <span aria-hidden="true">*</span></label></div>')
+    use = "consider my grievance and contact me about it" if g else "reply to my enquiry"
+    rows.append(f'<div class="f-row f-check"><input id="{p}-consent" name="consent" type="checkbox" value="yes" required data-label="Consent"><label for="{p}-consent">I agree that Newman College may use these details to {use}, as explained in the <a href="{{R}}privacy.html#{"grievance" if g else "enquiry"}">Privacy policy</a>. <span aria-hidden="true">*</span></label></div>')
+    title, intro, btn = (("Register a grievance", "You get a reference number at once, and by e-mail. Fields marked", "Register grievance") if g else
+                         ("Send an enquiry", "We reply by e-mail, usually within three working days. Fields marked", "Send enquiry"))
+    return (f'<form id="{"grievance-form" if g else "enquiry"}" class="card enquiry" method="post" data-message-form data-kind="{kind}" data-api="{e(SUPABASE_URL)}" '
+            f'data-key="{e(SUPABASE_PUBLISHABLE_KEY)}" data-fallback="{mail}" novalidate aria-labelledby="{p}-h">\n'
+            f'<h2 id="{p}-h">{title}</h2><p class="meta">{intro} <span aria-hidden="true">*</span><span class="vh">with an asterisk</span> are required.</p>\n'
+            + "\n".join(rows)
+            + f'\n<div class="f-actions"><button class="btn" type="submit">{btn}</button></div>\n'
+            '<div class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1" hidden></div>\n'
+            f'<noscript><p class="todo">The form needs JavaScript. You can also write to <a href="mailto:{mail}">{mail}</a>.</p></noscript>\n</form>')
+
+
 def enquiry_form():
-    opts = "".join(f"<option>{e(c)}</option>" for c in ENQUIRY_CATEGORIES)
-    mail = COLLEGE["email"]
-    return f'''<form id="enquiry" class="card enquiry" action="{{R}}{ENQUIRY_ENDPOINT}" method="post" data-enquiry data-fallback="{mail}" novalidate aria-labelledby="enq-h">
-<h2 id="enq-h">Send an enquiry</h2><p class="meta">Fields marked <span aria-hidden="true">*</span><span class="vh">with an asterisk</span> are required. We reply by e-mail, usually within three working days.</p>
-<div class="f-row"><label for="enq-name">Your name <span aria-hidden="true">*</span></label><input id="enq-name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" data-label="Name"></div>
-<div class="f-grid"><div class="f-row"><label for="enq-email">E-mail address <span aria-hidden="true">*</span></label><input id="enq-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" data-label="E-mail address"></div>
-<div class="f-row"><label for="enq-phone">Phone <span class="meta">(optional)</span></label><input id="enq-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" pattern="\\+?[0-9 \\(\\)\\-]{{7,20}}" data-label="Phone" data-pattern-msg="Enter a phone number using digits, spaces, brackets or hyphens."></div></div>
-<div class="f-row"><label for="enq-topic">Topic <span aria-hidden="true">*</span></label><select id="enq-topic" name="topic" required data-label="Topic"><option value="">Choose a topic</option>{opts}</select></div>
-<div class="f-row"><label for="enq-msg">Your message <span aria-hidden="true">*</span></label><textarea id="enq-msg" name="message" rows="6" required minlength="10" maxlength="3000" data-label="Message"></textarea><span class="meta f-count" data-count-for="enq-msg" aria-hidden="true"></span></div>
-<div class="hp" aria-hidden="true"><label for="enq-web">Leave this field empty</label><input id="enq-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div class="f-row f-check"><input id="enq-consent" name="consent" type="checkbox" value="yes" required data-label="Consent"><label for="enq-consent">I agree that Newman College may use these details to reply to my enquiry, as explained in the <a href="{{R}}privacy.html#enquiry">Privacy policy</a>. <span aria-hidden="true">*</span></label></div>
-<div class="f-actions"><button class="btn" type="submit">Send enquiry</button></div>
-<div class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1" hidden></div>
-<noscript><p class="todo">The form needs JavaScript. You can also write to <a href="mailto:{mail}">{mail}</a>.</p></noscript>
-</form>'''
+    return message_form("contact")
+
+
+def build_grievance():
+    """Student grievances: the online form the UGC (Redressal of Grievances of Students) Regulations, 2023 ask every
+    institution to provide, with who considers a grievance and the other ways to raise one."""
+    body = page_hero("Student grievances", ["Student grievances"], "Raise a grievance with the college's Students' Grievance Redressal Committee, online, at any time.") + f'''
+<section class="section"><div class="wrap split grievance-page"><div class="grid" style="gap:16px;align-content:start">{message_form("grievance")}</div>
+<div class="grid" style="gap:16px;align-content:start">
+<div class="card"><h2 class="h3">Who considers it</h2><p>The <a href="{{R}}cells.html#grievance">Students' Grievance Redressal Committee</a>, chaired by the Principal, considers every grievance registered here, under the UGC (Redressal of Grievances of Students) Regulations, 2023.</p></div>
+<div class="card"><h2 class="h3">What happens next</h2><ul class="ticks"><li>You get a reference number as soon as you register the grievance, and by e-mail.</li><li>The committee considers it and contacts you by e-mail or phone.</li><li>Keep the reference number for any follow-up.</li></ul></div>
+<div class="card"><h2 class="h3">Who sees it</h2><p>Only the Principal and the members of the committee who are given access can read a grievance. It is not shown on the website. See the <a href="{{R}}privacy.html#grievance">Privacy policy</a>.</p></div>
+<div class="card"><h2 class="h3">Other ways</h2><ul class="ticks"><li>E-mail <a href="mailto:{GRIEVANCE_MAIL}">{GRIEVANCE_MAIL}</a>, or write to the Principal at the college office.</li>
+<li>Complaints of sexual harassment go to the <a href="{{R}}cells.html#icc">Internal Committee</a>; ragging to the <a href="{{R}}cells.html#anti-ragging">Anti-Ragging Committee</a>.</li>
+<li>If you are not satisfied with the committee's decision, you may appeal to the Ombudsperson appointed by Mahatma Gandhi University under the same regulations.</li></ul></div>
+</div></div></section>'''
+    layout("grievance.html", "Student grievances", body, "", desc="Register a grievance online with the Students' Grievance Redressal Committee of Newman College, Thodupuzha, and get a reference number at once.",
+           search_text="Student grievance grievances complaint redressal committee online form register grievance UGC regulations ombudsperson")
 
 
 def build_accessibility():
@@ -136,6 +189,7 @@ def build_contact():
 <div class="card"><h2 class="h3">Address</h2><p style="margin:0">{e(c["address"])}</p></div>
 <div class="card"><h2 class="h3">Phone</h2><p style="margin:0">Office: <a href="tel:+914862222686">04862-222686</a>, <a href="tel:+914862229797">229797</a><br>IGNOU Study Centre: <a href="tel:+914862229086">04862-229086</a><br>Fax: 04862-229797</p></div>
 <div class="card"><h2 class="h3">E-mail</h2><p style="margin:0"><a href="mailto:{c["email"]}">{c["email"]}</a></p></div>
+<div class="card"><h2 class="h3">Grievances</h2><p style="margin:0">Students and parents can <a href="{{R}}grievance.html">register a grievance online</a> with the Students' Grievance Redressal Committee.</p></div>
 <div class="card"><h2 class="h3">Follow us</h2><p style="margin:0"><a href="{c["facebook"]}" target="_blank" rel="noopener">Facebook</a> · <a href="{c["instagram"]}" target="_blank" rel="noopener">Instagram</a> · <a href="{c["youtube"]}" target="_blank" rel="noopener">YouTube</a></p></div>
 {todo("Office hours, and separate contacts for admissions, examinations, hostel and departments.")}</div>
 <div class="grid" style="gap:16px;align-content:start">{enquiry_form()}
@@ -218,7 +272,7 @@ def build_server_files():
     sm = "".join(f"<url><loc>{html.escape(B_url(u))}</loc><lastmod>{today}</lastmod><priority>{pri(u)}</priority></url>\n" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
     if PRODUCTION:
-        write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /private/\nDisallow: /enquiry.php\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+        write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /profile-update/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     else:
         write("robots.txt", "# Staging build: keep search engines out\nUser-agent: *\nDisallow: /\n")
     write("site.webmanifest", '{"name":"Newman College, Thodupuzha","short_name":"Newman College","start_url":"/index.html","scope":"/","display":"browser",'
@@ -289,12 +343,57 @@ AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
 ''')
     write("_headers", "/*\n" + "".join(f"  {k}: {v}\n" for k, v in HEADERS) + "\n/assets/*\n  Cache-Control: public, max-age=2592000\n")
-    # PHP form handler and its private folder (blocked from the web)
-    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server")
-    shutil.copy(os.path.join(src, "enquiry.php"), os.path.join(OUT, "enquiry.php"))
-    os.makedirs(os.path.join(OUT, "private"), exist_ok=True)
-    for fn in (".htaccess", "enquiry-config.sample.php"):
-        shutil.copy(os.path.join(src, "private", fn), os.path.join(OUT, "private", fn))
+    # GitHub Pages: the college domain, once it is switched on (site_config.CUSTOM_DOMAIN)
+    if CUSTOM_DOMAIN:
+        write("CNAME", CUSTOM_DOMAIN.strip() + "\n")
+    old_addresses()
+    legacy_files()
+
+
+MOVED_MARK = '<meta name="newman-moved" content="1">'   # the same mark as tools/clean_urls.py
+
+
+def old_addresses():
+    """The old WordPress addresses, on hosts that do not read .htaccess (GitHub Pages): a small page at each one
+    (about-nirf/index.html) that sends the visitor to the new page, keeping anything after # or ?. Old news addresses
+    (news-events/<name>/) go to the news item of the same name."""
+    def clean(t):                      # "cells.html#grievance" -> "/cells/#grievance"
+        path, _, frag = t.partition("#")
+        path = "" if path == "index.html" else (path[:-5] + "/" if path.endswith(".html") else path)
+        return "/" + path + ("#" + frag if frag else "")
+    pages = {old.strip("/"): clean(new) for old, new in B.INTERNAL.items() if old.strip("/")}
+    news = os.path.join(OUT, "news")
+    for fn in (os.listdir(news) if os.path.isdir(news) else []):
+        if fn.endswith(".html"):
+            pages.setdefault("news-events/" + fn[:-5], f"/news/{fn[:-5]}/")
+    n = 0
+    for path, to in sorted(pages.items()):
+        if os.path.exists(os.path.join(OUT, path + ".html")) or os.path.exists(os.path.join(OUT, path, "index.html")):
+            continue                  # a page of the new site has this address: it wins
+        write(os.path.join(path, "index.html"),
+              f'<!DOCTYPE html>\n<html lang="en-IN">\n<head>\n<meta charset="utf-8">\n{MOVED_MARK}\n<meta name="robots" content="noindex">\n'
+              f'<title>This page has moved</title>\n<link rel="canonical" href="{html.escape(SITE_URL + to)}">\n'
+              f'<script src="/assets/moved.js" data-to="{html.escape(to)}"></script>\n<meta http-equiv="refresh" content="1; url={html.escape(to)}">\n</head>\n'
+              f'<body>\n<p>This page has moved to <a href="{html.escape(to)}">its new address</a>.</p>\n</body>\n</html>\n')
+        n += 1
+    print(f"Old website addresses: {n} forward to the new pages.")
+
+
+def legacy_files():
+    """Documents from the old WordPress site, kept at their old addresses (wp-content/uploads/...) so that links to them
+    in NAAC, NIRF and university documents keep working: src/legacy/ (filled by tools/import_old_uploads.py) is copied
+    into the site as it is."""
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "legacy")
+    if not os.path.isdir(src):
+        return
+    n = 0
+    for dp, dn, fns in os.walk(src):
+        for fn in fns:
+            rel = os.path.relpath(os.path.join(dp, fn), src)
+            os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
+            shutil.copy2(os.path.join(dp, fn), os.path.join(OUT, rel))
+            n += 1
+    print(f"Old website documents: {n} kept at their old addresses.")
 
 
 def B_url(u):
