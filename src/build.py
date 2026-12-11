@@ -1241,7 +1241,8 @@ def prayer_html():
 
 def build_about():
     ms = timeline(MILESTONES)
-    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("1st cycle (accreditation)", "2000", "Three Star", "—"), ("2nd cycle (re-accreditation)", "2007", "A", "—"), ("3rd cycle (re-accreditation)", "2016", "A", "3.32"), ("4th cycle (re-accreditation)", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
+    NA = '<span title="Not applicable">NA</span>'               # no CGPA in the first two cycles
+    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("1st cycle (accreditation)", "2000", "Three Star", NA), ("2nd cycle (re-accreditation)", "2007", "A", NA), ("3rd cycle (re-accreditation)", "2016", "A", "3.32"), ("4th cycle (re-accreditation)", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
     fund = "".join(f"<span>{e(x)}</span>" for x in FUNDING)
     from data_pages import VISION, MISSION, CORE_VALUES, VISION_CLOSING
     mission = "".join(f"<li>{e(m)}</li>" for m in MISSION)
