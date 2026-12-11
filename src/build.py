@@ -162,6 +162,19 @@ for _s, _gs in GUIDES_ADD.items():
     DEPARTMENTS[_s]["research"] = _r
     for _n, _aff in _gs:
         if not any(_nk(g[0]) == _nk(_n) for g in _r.setdefault("guides", [])): _r["guides"].append((_n, _aff))
+# Every current teacher named as a research guide, at one of Newman's research centres or at another college's, has
+# "Research Guide" on their card, after the rank and before any office such as MGU-UGP Nodal Officer (as the teachers
+# whose designation in the admin already says it). The Research page's lists of guides decide it. Run by pages_v4 after
+# the admin's teachers have replaced the Python ones.
+def add_research_guide(desig):
+    parts = [x.strip() for x in str(desig or "").split("·")]
+    if any(x.lower() == "research guide" for x in parts): return desig
+    return " · ".join([parts[0], "Research Guide"] + [x for x in parts[1:] if x]) if parts[0] else "Research Guide"
+def mark_research_guides():
+    keys = {_nk(g[0]) for _s in DEPARTMENTS for g in (DEPARTMENTS[_s].get("research") or {}).get("guides", [])}
+    for _s in ORDER:
+        for _f in DEPARTMENTS[_s]["faculty"]:
+            if _nk(_f["name"]) in keys: _f["desig"] = add_research_guide(_f["desig"])
 from data_pages import SOUJI_PATENTS as _SP, NEWSLETTER
 _zr = DEPARTMENTS["zoology"].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
 DEPARTMENTS["zoology"]["research"] = _zr
@@ -955,7 +968,7 @@ def avatar(name, photo, cls="avatar", big=False, href=""):
 def fac_slug(name):
     return SLUG_BY_NAME.get(name, "")
 
-_PG = re.compile(r"^(M(?!Phil)[A-Z][A-Za-z]*|MA|LLM)\b")
+_PG = re.compile(r"^(M(?!Phil)[A-Z][A-Za-z]*|MA|LLM|BS-?MS)\b")   # BS-MS: the five-year integrated master's degree (IISER)
 _PHD = re.compile(r"^Ph\.?\s?D", re.I)
 _NET = re.compile(r"\bNET\b")
 _PDF = re.compile(r"^(PDF|Post-?doc)", re.I)
@@ -1979,7 +1992,7 @@ def build_faculty():
             for rx, role, rank in OFFICE_ROLES:                 # MGU-UGP Nodal Officer 5, Research Director 6: office on its own line
                 if re.search(rx, f.get("desig", ""), re.I):
                     g.update(role=role, lead_rank=rank,
-                             desig=re.sub(r"\s*(·|,|&|and)\s*" + rx + r"\s*$|^\s*" + rx + r"\s*(·|,|&)?\s*", "", f["desig"], flags=re.I).strip(" ,·&") or f["desig"])
+                             desig=re.sub(r"\s*(·|,|&|and)\s*" + rx + r"(?=\s*·|\s*$)|^\s*" + rx + r"\s*(·|,|&)?\s*", "", f["desig"], flags=re.I).strip(" ,·&") or f["desig"])
                     break
         elif re.search(r"\bon contract\b|\bguest\b", f.get("desig", ""), re.I): g["lead_rank"] = 8
         else: g["lead_rank"] = 7

@@ -1172,6 +1172,7 @@ def main():
     if os.path.isfile(os.path.join(src, "assets", "icons", "favicon.ico")):
         shutil.copy(os.path.join(src, "assets", "icons", "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     db_content.apply(B, sys.modules[__name__])   # teachers, profiles, staff and items from the admin panel, if a snapshot exists
+    B.mark_research_guides()                     # "Research Guide" on the cards of every teacher named as a guide
     _allpubs = collect_pubs()
     for s in ORDER:
         DEPARTMENTS[s]["publications"] = [dict(p, authors=p["authors"] or (p["via"][0] if p["via"] else "")) for p in _allpubs if p["dept"] == s]

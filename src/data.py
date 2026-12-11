@@ -246,7 +246,7 @@ DEPARTMENTS["mathematics"] = {
         F("Dr. Fr. Eldho K. Thomas", "Assistant Professor · Research Guide", "MSc, PhD, PDF", "2025/10/DSC2120-scaled_150x150_acf_cropped.jpg", "fr.dr.eldhokthomas@newmancollege.ac.in"),
         F("Mr. Mohammed Sinan C. C.", "Assistant Professor", "MSc, NET", "2025/03/WhatsApp-Image-2025-10-07-at-14.49.37.jpeg", "sinan@newmancollege.ac.in"),
         F("Dr. Anju J. B.", "Assistant Professor & Head, Statistics", "MSc, PhD", "2026/10/Anju-j-b-photo-2026-july.jpg_150x150_acf_cropped.jpeg", "anjujb@newmancollege.ac.in"),
-        F("Dr. Visakh Narayanan", "Assistant Professor on Contract", "MSc, PhD, PDF", "2026/06/WhatsApp-Image-2026-06-08-at-16.12.30.jpeg"),
+        F("Dr. Visakh Narayanan", "Assistant Professor on Contract", "BSMS, PhD, PDF", "2026/06/WhatsApp-Image-2026-06-08-at-16.12.30.jpeg"),
         F("Ms. Amrutha Venugopal", "Assistant Professor on Contract", "MSc, BEd", "2025/10/WhatsApp-Image-2025-10-08-at-12.50.28.jpeg"),
         F("Ms. Alby Joseph", "Assistant Professor on Contract, Statistics", "MSc, BEd", "2024/11/WhatsApp-Image-2025-10-07-at-15.27.31.jpeg", "albyjoseph@newmancollege.ac.in"),
     ],
