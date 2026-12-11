@@ -84,7 +84,7 @@ ABOUT_PARAS = [
     "The college was established to serve students from economically weaker rural and tribal communities of the high "
     "ranges, and admits students of all communities without discrimination. Its 26-acre campus sits at the doorstep of "
     "Idukki district in the Western Ghats.",
-    "Newman was re-accredited by NAAC with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
+    "Newman was first accredited by NAAC in 2000 with Three Star status, re-accredited with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
     "with A++ and a CGPA of 3.71 — the highest in Kerala under the revised framework and the only A++ college in Idukki "
     "district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
     "UGC STRIDE and KSCSTE-SARD.",
@@ -107,6 +107,7 @@ MILESTONES = [
     ("1984", "MSc Mathematics launched."),
     ("1993", "Physics becomes a postgraduate department."),
     ("1998", "English becomes a postgraduate department."),
+    ("2000", "First NAAC accreditation with Three Star status."),
     ("2002", "Alumni Association inaugurated by Dr. D. Babu Paul IAS (9 February)."),
     ("2005", "Dr. A.P.J. Abdul Kalam visits the college (18 December)."),
     ("2006", "Physics recognised as a Research Centre of MG University."),

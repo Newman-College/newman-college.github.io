@@ -663,6 +663,11 @@ mark{background:var(--lamp-soft);color:inherit;padding:0 2px;border-radius:3px}
 .gate-fig{margin:0;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-2);background:#fff;border:1px solid var(--line)}
 .gate-fig img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .gate-fig figcaption{padding:10px 14px;font-size:.88rem;color:var(--muted)}
+.idukki-fig{margin-top:26px}
+.idukki-fig img{aspect-ratio:2.5/1;object-position:center 72%}
+@media (max-width:900px){.idukki-fig img{aspect-ratio:3/2}}
+.idukki-fig figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.idukki-fig .credit{font-size:.78rem;opacity:.85}
 
 /* Home banner: the main gate */
 .hero.has-photo{background:linear-gradient(100deg,rgba(10,40,110,.50) 0%,rgba(10,70,120,.34) 38%,rgba(14,110,90,.16) 64%,rgba(14,110,90,.04) 100%),linear-gradient(0deg,rgba(6,30,60,.30) 0%,rgba(6,30,60,0) 30%),url("photos/front-gate.jpg") center 58%/cover no-repeat,#123a6e}

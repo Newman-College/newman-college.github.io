@@ -1241,7 +1241,7 @@ def prayer_html():
 
 def build_about():
     ms = timeline(MILESTONES)
-    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("2nd cycle (re-accreditation)", "2007", "A", "—"), ("3rd cycle", "2016", "A", "3.32"), ("4th cycle", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
+    naac = table(["Cycle", "Year", "Grade", "CGPA"], [("1st cycle (accreditation)", "2000", "Three Star", "—"), ("2nd cycle (re-accreditation)", "2007", "A", "—"), ("3rd cycle (re-accreditation)", "2016", "A", "3.32"), ("4th cycle (re-accreditation)", "2024", "<strong>A++</strong>", "<strong>3.71</strong>")])
     fund = "".join(f"<span>{e(x)}</span>" for x in FUNDING)
     from data_pages import VISION, MISSION, CORE_VALUES, VISION_CLOSING
     mission = "".join(f"<li>{e(m)}</li>" for m in MISSION)
@@ -1254,7 +1254,8 @@ def build_about():
   <p class="vm-close">{e(VISION_CLOSING)}</p>
 </div></section>
 <section class="section"><div class="wrap split">
-  <div><div class="eyebrow">Our story</div><h2>Rooted in the high ranges</h2>{"".join(f"<p>{e(p)}</p>" for p in ABOUT_PARAS)}</div>
+  <div><div class="eyebrow">Our story</div><h2>Rooted in the high ranges</h2>{"".join(f"<p>{e(p)}</p>" for p in ABOUT_PARAS)}
+  <figure class="gate-fig idukki-fig"><picture><source type="image/webp" srcset="{{R}}assets/photos/idukki/high-range-tea-700.webp 700w, {{R}}assets/photos/idukki/high-range-tea.webp 1200w" sizes="(max-width:900px) 100vw, 600px"><img src="{{R}}assets/photos/idukki/high-range-tea.jpg" srcset="{{R}}assets/photos/idukki/high-range-tea-700.jpg 700w, {{R}}assets/photos/idukki/high-range-tea.jpg 1200w" sizes="(max-width:900px) 100vw, 600px" alt="Tea gardens on the slopes of the high ranges of Idukki, with mist in the valley" width="1200" height="800" loading="lazy"></picture><figcaption>The high ranges of Idukki, the land the college was founded to serve <span class="credit">Photo: Nandhukumar, Pexels</span></figcaption></figure></div>
   <div class="grid" style="gap:18px;align-content:start"><figure class="gate-fig"><img src="{{R}}assets/photos/front-gate-900.jpg" alt="The main gate of Newman College, Thodupuzha" loading="lazy"><figcaption>The main gate of Newman College, Thodupuzha</figcaption></figure><div class="card"><h3>At a glance</h3><ul class="facts">
     <li><span>Inaugurated</span><b>7 July 1964</b></li><li><span>Management</span><b>Corporate Educational Agency, Diocese of Kothamangalam</b></li>
     <li><span>Affiliation</span><b>Mahatma Gandhi University, Kottayam</b></li><li><span>Status</span><b>Aided · Minority · UGC 2(f) & 12(B)</b></li>
