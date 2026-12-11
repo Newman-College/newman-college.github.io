@@ -6,6 +6,7 @@
 
 import { SECTIONS, formFromProfile, upgradeForm, profileFromForm, problems, smartCase } from './profile-form-core.js';
 import { loadPhoto, photoFromDataUrl, frameEditor, photoHints, HINT_TEXT, renderCard } from './photo-frame.js';
+import { renderPerson } from './profile-preview.js';   // the admin's live preview (tools/sync_profile_preview.py)
 
 const app = document.getElementById('pu-app');
 const API = app.dataset.api;
@@ -474,7 +475,29 @@ async function start() {
 
   let dirty = false;
   const statusLine = el('p', { class: 'pu-status', 'aria-live': 'polite' });
-  const touch = () => { dirty = true; statusLine.textContent = 'You have changes that are not saved yet.'; };
+  // A live preview of the profile page as it will look on the website, the same as the college office sees in the
+  // admin panel: beside the form on wide screens, and behind the "Preview" button on phones.
+  const previewBody = el('div', { class: 'pu-preview-body' });
+  let cardCache = { key: '', url: '' };
+  function previewPhoto() {
+    if (photoState.choice === 'new' && photoState.photo) {
+      const key = JSON.stringify([photoState.photo.width, photoState.photo.height, photoState.crop]);
+      if (cardCache.key !== key) cardCache = { key, url: renderCard(photoState.photo, photoState.crop, 240, 300).toDataURL('image/jpeg', 0.85) };
+      return cardCache.url;
+    }
+    return currentPhotoUrl(data);
+  }
+  function drawPreview() {
+    try {
+      const row = { kind: 'faculty', status: 'current', name: data.name, designation: data.designation, qualification: data.qualification };
+      previewBody.replaceChildren(renderPerson(row, profileFromForm(form), { deptName: data.department ?? '', photo: previewPhoto() }));
+    } catch (err) {
+      previewBody.replaceChildren(el('p', { class: 'pu-help' }, 'The preview could not be drawn just now; your entries are not affected.'));
+    }
+  }
+  let previewTimer = 0;
+  const schedulePreview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(drawPreview, 250); };
+  const touch = () => { dirty = true; statusLine.textContent = 'You have changes that are not saved yet.'; schedulePreview(); };
   window.addEventListener('beforeunload', (ev) => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
   const when = (t) => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   if (data.status === 'submitted') statusLine.textContent = `Sent for review on ${when(data.submitted_at)}. You can still make changes and send again.`;
@@ -584,12 +607,27 @@ async function start() {
       for (const b of buttons) b.disabled = false;
     }
   }
+  const preview = el('aside', { class: 'pu-preview', 'aria-label': 'Preview of your profile page' },
+    el('div', { class: 'pu-preview-head' }, el('b', {}, 'How your page will look'),
+      el('button', { type: 'button', class: 'pu-link pu-preview-close', onclick: () => togglePreview(false) }, 'Close')),
+    el('p', { class: 'pu-help pu-preview-note' }, 'It changes as you type. Nothing reaches the website until the college office approves it.'),
+    previewBody);
+  function togglePreview(open) {
+    preview.classList.toggle('open', open);
+    document.body.classList.toggle('pu-preview-open', open);
+    if (open) { drawPreview(); preview.scrollTop = 0; }
+  }
   const buttons = [
+    el('button', { type: 'button', class: 'btn ghost pu-preview-btn', onclick: () => togglePreview(true) }, 'Preview'),
     el('button', { type: 'button', class: 'btn ghost', onclick: () => save(false) }, 'Save for later'),
     el('button', { type: 'button', class: 'btn', onclick: () => save(true) }, 'Send for review'),
   ];
 
-  app.replaceChildren(
+  app.addEventListener('input', schedulePreview);
+  app.addEventListener('change', schedulePreview);
+  app.addEventListener('click', (ev) => { if (ev.target.closest('button') && !ev.target.closest('.pu-bar,.pu-preview')) schedulePreview(); });
+  drawPreview();
+  app.replaceChildren(el('div', { class: 'pu-split' }, el('div', { class: 'pu-form' },
     el('section', { class: 'pu-card pu-intro' },
       el('h1', {}, 'Your profile on the college website'),
       el('p', {}, `Hello ${data.name}. Please check what the website shows about you now, correct anything out of date and add what is missing. Open each section below.`),
@@ -597,7 +635,7 @@ async function start() {
       el('p', { class: 'pu-help' }, 'Write in full, as it should appear on the website. Please do not add personal phone numbers or personal e-mail addresses.'),
       data.note ? el('div', { class: 'pu-note' }, el('b', {}, 'A note from the college office: '), data.note) : null),
     ...sections,
-    errorsBox,
+    errorsBox), preview),
     el('div', { class: 'pu-bar' }, el('div', { class: 'pu-bar-in' }, statusLine, el('div', { class: 'pu-bar-buttons' }, buttons))));
 }
 

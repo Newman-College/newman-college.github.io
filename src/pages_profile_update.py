@@ -5,7 +5,8 @@ import os, shutil
 from html import escape as e
 from site_config import SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_BUCKET
 
-FILES = ("profile-update.js", "profile-form-core.js", "photo-frame.js", "profile-update.css")
+FILES = ("profile-update.js", "profile-form-core.js", "photo-frame.js", "profile-update.css",
+         "profile-preview.js", "profile-lib.js", "profile-preview.css")   # the last three: tools/sync_profile_preview.py
 
 
 def build(OUT, src):
@@ -23,6 +24,7 @@ def build(OUT, src):
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/profile-update.css">
+<link rel="stylesheet" href="assets/profile-preview.css">
 <script type="module" src="assets/profile-update.js"></script>
 </head>
 <body class="pu-body" data-root="">
