@@ -246,6 +246,8 @@ blockquote{margin:0;font:400 1.35rem/1.5 var(--serif);color:var(--ink)}
 
 /* people */
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+/* A card that begins a new row (the Principal on the Administration page), only where three or more cards fit a row */
+@media (min-width:740px) and (min-height:541px),(min-width:1001px){.people .person.row-start{grid-column-start:1}}
 .person{background:#fff;border:1px solid var(--line-2);border-radius:var(--r);padding:22px 16px 18px;text-align:center;box-shadow:var(--sh-1);position:relative;color:inherit;text-decoration:none!important;display:block;transition:box-shadow .2s,border-color .2s}
 a.person:hover{border-color:#c6d4f3;box-shadow:var(--sh-2)}
 a.person:hover h4{color:var(--blue)}

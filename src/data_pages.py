@@ -530,7 +530,7 @@ INSTA_MORE = [
      "Desafio 3.0, the commerce fest, brought football, e-football, chess and carrom tournaments, a photography contest, a stock-market game and a treasure hunt to the campus.", "events", "DgJdiTkP5Ci", "commerce"),
     ("2026-11-24", "merit-day-2026", "Merit Day 2026", "Merit Day 2026, the college's celebration of excellence, honoured students for their achievements.", "events", "DgHy7VLvySq", ""),
     ("2026-11-23", "minister-alumnus-sunny-joseph", "Alumnus and Minister Adv. Sunny Joseph at Newman",
-     "Adv. Sunny Joseph, Minister and an alumnus of Newman College, spoke to students on campus.", "events", "DgHroVLPsNY", ""),
+     "Hon. Minister of Electricity, Keralam, Adv. Sunny Joseph, an alumnus of Newman College, spoke to students on campus.", "events", "DgHroVLPsNY", ""),
     ("2026-11-24", "womens-cell-invited-talk", "Women's Cell invited talk: your menstrual cycle is your superpower",
      "The Women's Cell organised an invited talk on menstrual health on 24 November 2026.", "events", "DgIH7PsvRA_", ""),
     ("2026-11-09", "speak-for-india-block-level", "Speak for India Kerala Edition: block-level round",
@@ -1224,8 +1224,8 @@ SUPPORT_PARA = ("Newman College is recognised by the UGC under Sections 2(f) and
 # Alumni speaking about the college. Add a new dictionary to show another voice on the home page.
 #   video: an Instagram or YouTube embed address (optional); link: where "Watch" goes
 ALUMNI_VOICES = [
-    {"name": "Adv. Sunny Joseph", "role": "Minister of Electricity, Government of Kerala",
-     "intro": "Adv. Sunny Joseph, an alumnus of Newman College, spoke to students when he visited the campus in November 2026.",
+    {"name": "Adv. Sunny Joseph", "role": "Hon. Minister of Electricity, Keralam",
+     "intro": "Hon. Minister of Electricity, Keralam, Adv. Sunny Joseph, an alumnus of Newman College, spoke to students when he visited the campus in November 2026.",
      "quote": "Credit goes to Newman College, Thodupuzha.",
      "video": "https://www.instagram.com/reel/DgHroVLPsNY/embed/", "provider": "Instagram",
      "link": "https://www.instagram.com/reel/DgHroVLPsNY/"},
@@ -1234,7 +1234,7 @@ ALUMNI_VOICES = [
 # Notable alumni shown in the moving strip on the home page: (name, what they do, portrait supplied by the college).
 # Only names the college has published. Portraits: assets/photos/alumni/ (4 December 2026).
 ALUMNI_NAMES = [
-    ("Adv. Sunny Joseph", "Minister of Electricity, Kerala", "sunny-joseph"),
+    ("Adv. Sunny Joseph", "Hon. Minister of Electricity, Keralam", "sunny-joseph"),
     ("Adv. Dean Kuriakose", "Member of Parliament, Idukki", "dean-kuriakose"),
     ("Adv. Joice George", "Former Member of Parliament, Idukki", "joice-george"),
     ("Late Adv. P. T. Thomas", "Former MLA and Member of Parliament", "pt-thomas"),

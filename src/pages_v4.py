@@ -585,7 +585,9 @@ def build_academics():
 
 # ---------------------------------------------------------------- administration, retired staff
 def build_admin():
-    mg = "".join(f'<article class="person">{avatar(n, p)}<h3>{e(n)}</h3><div class="d">{e(r)}</div></article>' for n, r, p in MANAGEMENT)
+    # The Principal starts a new row (style.css, .person.row-start), so the management is on the first row and the
+    # Principal, both Vice-Principals, the Bursar and the Director are side by side on the next; phones keep two a row.
+    mg = "".join(f'<article class="person{" row-start" if r == "Principal" else ""}">{avatar(n, p)}<h3>{e(n)}</h3><div class="d">{e(r)}</div></article>' for n, r, p in MANAGEMENT)
     pm = PRINCIPAL
     off = mem([(n, r) for r, n in ADMIN_OFFICERS])
     def staff_group(m):
