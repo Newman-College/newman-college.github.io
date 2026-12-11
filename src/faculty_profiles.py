@@ -434,7 +434,7 @@ for _k, _v in RAW.items():
 SLUG_BY_NAME = {
     "Prof. Dr. Jenni K. Alex": "mr-jenni-k-alex", "Ms. Rosemary Varghese": "mrs-rosemary-varghese", "Dr. Xavier Kurian P.": "mr-xavier-kurian-p",
     "Ms. Sona John": "smt-sona-john", "Dr. Cincy George": "dr-cincy-george", "Dr. Alex Joseph": "dr-alex-joseph", "Dr. Cintil Jose Chirayil": "dr-cintil-jose-chirayil",
-    "Dr. Jithin Joy": "drjithinjoy", "Maj. Prageesh C. Mathew": "lt-prageesh-c-mathew", "Dr. Divya James": "ms-divya-james", "Ms. Rintu Jose": "ms-rintu-jose",
+    "Dr. Jithin Joy": "drjithinjoy", "Capt. Prageesh C. Mathew": "lt-prageesh-c-mathew", "Dr. Divya James": "ms-divya-james", "Ms. Rintu Jose": "ms-rintu-jose",
     "Ms. Sobha Thomas": "ms-sobha-thomas", "Ms. Maria Mathews": "ms-maria-mathew", "Ms. Romy Thomas": "mrs-romy-thomas", "Dr. Sr. Leena P. Kuriakose": "sr-leena-p-kuriakose",
     "Dr. George Sebastian": "dr-george-sebastian", "Dr. Princy Jacob": "princy-jacob", "Dr. Jerome K. Jose": "dr-jerome-k-jose", "Dr. Krishnakumar M. V.": "dr-krishnakumar-m-v",
     "Mr. Joby Thomas": "sri-joby-thomas", "Dr. Afina Mary Saju": "afina-mary-saju", "Dr. Beena Mary John": "dr-beena-mary-john", "Dr. Indu Sebastian": "dr-indu-sebastian",

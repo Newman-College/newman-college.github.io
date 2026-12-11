@@ -975,7 +975,7 @@ _PDF = re.compile(r"^(PDF|Post-?doc)", re.I)
 
 
 # Teachers whose directory card shows only a short line, while the profile lists everything
-DIRECTORY_QUAL = {"Maj. Prageesh C. Mathew": "MCom, NET"}
+DIRECTORY_QUAL = {"Capt. Prageesh C. Mathew": "MCom, NET"}
 def full_qual(f):
     if f["name"] in DIRECTORY_QUAL:
         q = [t.strip() for t in (f.get("qual") or "").split(",") if t.strip()]
@@ -1311,11 +1311,11 @@ MANAGING_BOARD = ["Mar George Madathikandathil (Patron)", "Rev. Msgr. Dr. Pius M
     "Rev. Jose Pulparampil (Procurator)", "Rev. Fr. Joseph Kallarackal (Director, Vijnanabhavan)", "Rev. Dr. George Thanathuparambil", "Rev. Fr. Paul Nedumpurath", "Rev. Dr. Thomas Pothanamuzhi",
     "Rev. Dr. Manuel Pichalakatt", "Rev. Fr. George Vadakkel", "Rev. Fr. Alen Alex Vellamkunnel", "Rev. Dr. Jestin K. Kuriakose", "Rev. Fr. Abraham Niravathinal", "Rev. Fr. Jose Pothoor",
     "Rev. Fr. George Vallomkunnel", "Rev. Fr. George Pottackal", "Rev. Fr. Jose Pulloppillil", "Rev. Fr. Kuriakose Kannampalliyil", "Rev. Fr. Johnson Oroplackal", "Rev. Fr. Paul Kalathoor",
-    "Rev. Fr. Jestin Chettoor", "Rev. Sr. Christie S.H.", "Prof. (Dr.) Jenni K. Alex", "Dr. Sony Kuriakose", "Prof. Biju Peter", "Dr. Anu Jossy Joy", "Mr. Shaimon Joseph", "Maj. Prageesh C. Mathew",
+    "Rev. Fr. Jestin Chettoor", "Rev. Sr. Christie S.H.", "Prof. (Dr.) Jenni K. Alex", "Dr. Sony Kuriakose", "Prof. Biju Peter", "Dr. Anu Jossy Joy", "Mr. Shaimon Joseph", "Capt. Prageesh C. Mathew",
     "Dr. Badmanaban R.", "Sr. Jayamol Thomas", "Mr. Reji S. Xavier", "Ms. Sherry O. Panicker", "Adv. Francis George (MP)", "Adv. Dean Kuriakose (MP)", "Dr. Mathew Kuzhalnadan (MLA)",
     "Sri. Apu John Joseph (MLA)", "Sri. P. J. Joseph (former MLA)", "Prof. Majo V. Kuriakose", "Dr. Naveen Jacob", "Dr. Thomas K. V.", "Dr. Bijimol Thomas", "Sri. George Kelakom",
     "Prof. Saji Joseph", "Prof. Emmanuel A. J.", "Prof. Jose Karikunnel"]
-COLLEGE_COUNCIL = [("Prof. Dr. Jenni K. Alex", "Principal"), ("Mr. Biju Peter", "Vice-Principal"), ("Maj. Prageesh C. Mathew", "Vice-Principal"), ("Fr. Benson N. Antony", "Bursar (nominated member)"),
+COLLEGE_COUNCIL = [("Prof. Dr. Jenni K. Alex", "Principal"), ("Mr. Biju Peter", "Vice-Principal"), ("Capt. Prageesh C. Mathew", "Vice-Principal"), ("Fr. Benson N. Antony", "Bursar (nominated member)"),
     ("Ms. Liz Jacob", "UGC Librarian (Secretary)"), ("Dr. Xavier Kurian P.", "Head, Economics"), ("Ms. Jisha Jacob", "Head, Zoology"), ("Dr. Krishnakumar M. V.", "Head, History"),
     ("Dr. Princy Jacob", "Head, English"), ("Mr. Noble C. Kurian", "Head, Physics"), ("Mr. Abin Wilson", "Head, Physical Education"), ("Dr. Neerada Maria Kurian", "Head, Hindi"),
     ("Dr. Anju T. R.", "Head, Biotechnology"), ("Dr. Sr. Bincy C. J.", "Head, Malayalam"), ("Dr. Sona Jose", "Head, Mathematics"), ("Mr. Tony George", "Head, Political Science"),

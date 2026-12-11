@@ -7,7 +7,7 @@ Empty pages on the current site are recorded as EMPTY so the model shows "To be 
 ADMIN_OFFICERS = [
     ("Principal", "Prof. Dr. Jenni K. Alex"),
     ("Vice-Principal", "Prof. Biju Peter"),
-    ("Vice-Principal", "Maj. Prageesh C. Mathew"),
+    ("Vice-Principal", "Capt. Prageesh C. Mathew"),
     ("Bursar", "Rev. Fr. Benson N. Antony"),
     ("Director, Self-Financing Division", "Rev. Fr. Alen Alex Vellamkunnel"),
     ("Staff Adviser", "Dr. M. V. Krishnakumar"),
@@ -22,7 +22,7 @@ ADMIN_OFFICERS = [
 ]
 
 OFFICE_STAFF = [
-    ("Officers", [("Prof. Dr. Jenni K. Alex", "Principal"), ("Mr. Biju Peter", "Vice-Principal"), ("Maj. Prageesh C. Mathew", "Vice-Principal"),
+    ("Officers", [("Prof. Dr. Jenni K. Alex", "Principal"), ("Mr. Biju Peter", "Vice-Principal"), ("Capt. Prageesh C. Mathew", "Vice-Principal"),
                   ("Fr. Benson N. Antony", "Bursar"), ("Sr. Jayamol Thomas", "Junior Superintendent"), ("Mr. Leo Kuriakose", "Head Accountant")]),
     ("Clerks and typists", [("Mr. Jijo Thankachan", "UDC"), ("Mr. Mathews M. J.", "UDC"), ("Mr. Jerin George", "UDC"), ("Mr. Dayas Mathew", "LDC"),
                             ("Sr. Anju Thomas", "LD Store Keeper"), ("Ms. Alby Mathew", "LDC"), ("Mr. Ajin Joy", "LDC"), ("Mr. Rijo John", "LD Computer Assistant"), ("Mr. Bins T. K.", "LDC")]),
@@ -97,7 +97,7 @@ GRIEVANCE = {
 ANTI_RAGGING = {
     "intro": "Ragging in any form, by words or actions that tease, mistreat or harm a fresher or junior student, is a non-bailable offence, and the college takes severe action against it under the UGC Regulations on Curbing the Menace of Ragging in Higher Educational Institutions, 2009.",
     "committee": [("Dr. Jenni K. Alex", "Principal (Chairman)"), ("Prof. Biju Peter", "Vice-Principal (Member)"),
-                  ("Maj. Prageesh C. Mathew", "Member"), ("Ms. Jisha Jacob", "Member"), ("Sr. Jayamol Thomas", "Non-teaching staff representative"),
+                  ("Capt. Prageesh C. Mathew", "Member"), ("Ms. Jisha Jacob", "Member"), ("Sr. Jayamol Thomas", "Non-teaching staff representative"),
                   ("Mr. Sabu Neyyasseri", "Local media representative"), ("Mr. N. Raveendran", "NGO representative"), ("Ms. Jancy Joy", "Parents' representative")],
     "committee_role": "Considers the squad's findings and decides the action and punishment.",
     "squad_role": "Nominated by the Principal. Keeps watch on campus, makes surprise checks of hostels and other likely places, investigates incidents and reports to the committee.",
@@ -248,7 +248,7 @@ FAC_GROUPS = [
         ("Hostel for girls", ["Hostel accommodation on campus is for girl students only.", "Director: Fr. Benson N. Antony. Warden: Sr. Celine Kallumgal SABS. Phone: 04862 223503.",
                          "Admission is for one academic year and is confirmed after the admission fee and first instalment are paid. A seat in the college does not guarantee a place in the hostel.",
                          "Fixed study hours in the evening, residents back by 5.30 pm after classes, and guests only with the warden's written permission."], ""),
-        ("Accommodation for boys", ["The college has no hostel for boys. Private hostels and rooms are available near the campus.", "A committee of teachers acts as caretakers for students living in private hostels, convened by Maj. Prageesh C. Mathew.", "Students staying away from home can approach their mentor or the committee for help."], ""),
+        ("Accommodation for boys", ["The college has no hostel for boys. Private hostels and rooms are available near the campus.", "A committee of teachers acts as caretakers for students living in private hostels, convened by Capt. Prageesh C. Mathew.", "Students staying away from home can approach their mentor or the committee for help."], ""),
         ("Coaching centre", ["Coaching for PSC and UPSC examinations, coordinated by Dr. Xavier Kurian P.", "Coaching for UGC NET and CSIR NET, and for CA foundation and bank examinations.", "Guidance for entrance tests for higher studies.", "The Newman Civil Service Forum, convened by Mr. Sandeep Sabu.", "Remedial teaching for students who need extra help."], ""),
         ("IGNOU study centre", ["Distance-education programmes of IGNOU. Phone: 04862-229086.", "IGNOU examinations are held on campus, coordinated by Dr. Subin Jose."], ""),
     ]),
@@ -781,7 +781,7 @@ SUCCESSION = {
         ("Prof. M. C. John", "1991 – 1994", False), ("Dr. K. U. Joseph", "1994 – 1998", True), ("Prof. K. A. Aprem", "1998 – 2000", False),
         ("Rev. Fr. Paul Nedumpurath", "2000 – 2003", False), ("Prof. Ittera Chacko", "2003 – 2005", False), ("Prof. Jojo Joseph", "2005 – 2008", False),
         ("Prof. Jose Varghese", "2008 – 2010", False), ("Dr. K. J. John", "2010 – 2016", False), ("Dr. Fr. Raju Jacob Pichalakkattu", "2016 – 2022", False),
-        ("Prof. Dr. Saju Abraham", "2022 – May 2026", False), ("Mr. Biju Peter", "2024 – present", False), ("Maj. Prageesh C. Mathew", "June 2026 – present", False),
+        ("Prof. Dr. Saju Abraham", "2022 – May 2026", False), ("Mr. Biju Peter", "2024 – present", False), ("Capt. Prageesh C. Mathew", "June 2026 – present", False),
     ],
     "bursars": [
         ("Rev. Fr. Thomas Peechatt", "1964 – 1966", True), ("Rev. Fr. Paul Kodamullil", "1966 – 1968", False), ("Rev. Fr. Paul Tharaniyil", "1968 – 1974", True),
@@ -1051,7 +1051,7 @@ for _g in FAC_GROUPS:
                      ("Pachathuruthu (green islet)", ["A Pachathuruthu, a small patch of native vegetation planted under the Haritha Kerala Mission.", "Native trees and plants that give shelter to birds, insects and other small wildlife.", "Received the Best Pachathuruthu Award of the Haritha Kerala Mission, Government of Kerala, on 16 September 2025.", "Coordinator: Dr. Jaiby Cyriac, with Dr. Sr. Bincy C. J., Dr. Sr. Mariat George and Dr. Ratheesh E. R."], "")]
         _g[2].extend([("Solar power and rainwater recharging", ["Solar power system on campus.", "Rainwater recharging to replenish groundwater.", "Both are coordinated by Fr. Benson N. Antony."], ""),
                       ("Waste management", ["Waste is sorted and managed on campus, coordinated by Dr. Cintil Jose Chirayil.", "A plastic shredding unit, coordinated by Dr. Alex Joseph.", "Vermicomposting, coordinated by Dr. Bany Joy."], ""),
-                      ("Organic farming and fish farming", ["Organic farming with NCC cadets and NSS volunteers, coordinated by Maj. Prageesh C. Mathew.", "Fish farming on campus, coordinated by Ms. Jisha Jacob."], "")])
+                      ("Organic farming and fish farming", ["Organic farming with NCC cadets and NSS volunteers, coordinated by Capt. Prageesh C. Mathew.", "Fish farming on campus, coordinated by Ms. Jisha Jacob."], "")])
 NAAC_CERT_2024 = ("2024 (fourth cycle)", "{R}assets/photos/site/naac-certificate-2024.jpg")
 PLACEMENTS = [
     ("2025", "Federal Bank", "Campus recruitment 2025", [("Vaishnavi Binesh", "BCom"), ("Merin Antony", "BSc Mathematics"), ("HariKrishnan J.", "BCom")], "", "https://www.instagram.com/newmancollegeofficial/p/DLrHXyNvvKU/"),
@@ -1458,8 +1458,7 @@ FAC_UPDATES += [
     ("Dr. Ratheesh E. R.", "awards", "Awarded the PhD (thesis defended, July 2026)."),
     ("Dr. Xavier Kurian P.", "awards", "Awarded the PhD by Mahatma Gandhi University (thesis defended, September 2026) for the thesis “Rural tourism and its impact on rural development: an analysis of Idukki district, Kerala”."),
     ("Dr. Sr. Leena P. Kuriakose", "awards", "Awarded the PhD by Christ University (2026)."),
-    ("Maj. Prageesh C. Mathew", "awards", "Promoted to the rank of Major, the highest rank in the NCC officer cadre (May 2026)."),
-    ("Maj. Prageesh C. Mathew", "roles", "Vice-Principal, Newman College (from June 2026)."),
+    ("Capt. Prageesh C. Mathew", "roles", "Vice-Principal, Newman College (from June 2026)."),
     ("Mr. Biju Peter", "roles", "Member, Academic Council of Mahatma Gandhi University (2026)."),
     ("Dr. Sr. Bincy C. J.", "roles", "Research Guide in Malayalam, PG & Research Department of Malayalam, Nirmala College, Muvattupuzha (Mahatma Gandhi University, June 2026)."),
     ("Dr. Jerome K. Jose", "roles", "Research Guide in English, Mahatma Gandhi University (March 2026)."),
@@ -1494,10 +1493,8 @@ INSTA_MORE += [
      "Dr. Sr. Bincy C. J., Head of the Department of Malayalam, was recognised by the Syndicate of Mahatma Gandhi University as a Research Guide in Malayalam at the PG and Research Department of Malayalam, Nirmala College, Muvattupuzha (order of 6 June 2026).", "achievements", "DZcEIeXPtkW", "malayalam"),
     ("2026-06-01", "phd-leena-p-kuriakose", "Dr. Sr. Leena P. Kuriakose awarded PhD by Christ University",
      "Dr. Sr. Leena P. Kuriakose of the Department of English was conferred the doctoral degree by Christ University.", "achievements", "DZCssh0vybu", "english"),
-    ("2026-06-01", "prageesh-vice-principal", "Maj. Prageesh C. Mathew appointed Vice-Principal",
+    ("2026-06-01", "prageesh-vice-principal", "Capt. Prageesh C. Mathew appointed Vice-Principal",
      "Prageesh C. Mathew, Head of the Department of Commerce and the college's NCC officer, was appointed Vice-Principal.", "news", "DZCcAsVvXg4", "commerce"),
-    ("2026-05-14", "prageesh-promoted-major", "Prageesh C. Mathew promoted to the rank of Major",
-     "Capt. Prageesh C. Mathew, the college's NCC officer, was promoted to the rank of Major, the highest rank in the NCC officer cadre, in recognition of his years of service to the National Cadet Corps.", "achievements", "DYUdjXNPrxM", "commerce"),
     ("2026-04-28", "subin-jose-wayanad-landslide-study", "Research by Dr. Subin Jose in the news",
      "A study with Dr. Subin Jose, Assistant Professor in the Department of Physics, was reported in the press under the headline “Warm pool in Arabian Sea triggered 2024 Wayanad landslide, says study”.", "research", "DXqW7AzD1zL", "physics"),
     ("2026-04-19", "inter-university-tug-of-war-mgu", "In the MG University teams at the All Kerala Inter-University Tug of War Championship",
@@ -1537,7 +1534,7 @@ ACH_KIND.update({
     "mgu-taekwondo-silver-bronze": "sports", "senior-national-tug-of-war-gold-palghar": "sports", "phd-xavier-kurian": "faculty",
     "speed-ranking-national-skating-medals": "sports", "cma-acca-commerce-results": "students", "phd-beena-deepthi-louis": "faculty",
     "simi-patent-uv-protective-coating": "faculty", "phd-ratheesh-e-r": "faculty", "bincy-research-guide-malayalam": "faculty",
-    "phd-leena-p-kuriakose": "faculty", "prageesh-promoted-major": "faculty", "inter-university-tug-of-war-mgu": "sports",
+    "phd-leena-p-kuriakose": "faculty", "inter-university-tug-of-war-mgu": "sports",
     "jerome-research-guide-english": "faculty", "inspire-she-nasrin-fathima": "students", "karishma-best-paper-award": "students",
     "cm-vidyarthi-prathibha-puraskaram-2025-26": "students", "biju-peter-mgu-academic-council": "faculty", "rose-mary-jose-oral-presentation-prize": "students",
     "cm-research-fellowship-minorities": "students", "ravi-pillai-scholarship": "students", "phd-anitha-thomas-commerce": "faculty",

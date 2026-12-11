@@ -756,7 +756,7 @@ def build_succession():
     src_t, src_p = SUCCESSION_SOURCE
     body = page_hero("Succession list", ['<a href="{R}about.html">About</a>', '<a href="{R}governance.html">Governance</a>', "Succession list"], "Everyone who has held the college's principal offices since 1964, with their years in office.") + f'''
 {tabbar(tabs)}<section class="section"><div class="wrap">{panels}
-<p class="note" style="margin-top:22px">† Deceased. Dr. Saju Abraham retired on 31 May 2026, and Maj. Prageesh C. Mathew has been Vice-Principal since June 2026.</p></div></section>'''
+<p class="note" style="margin-top:22px">† Deceased. Dr. Saju Abraham retired on 31 May 2026, and Capt. Prageesh C. Mathew has been Vice-Principal since June 2026.</p></div></section>'''
     st = "Succession list former Principals Vice-Principals Bursars Managers Patrons Secretaries " + " ".join(n for v in S.values() for n, t, x in v)
     layout("succession.html", "Succession list", body, "about", search_text=st)
 
@@ -1106,7 +1106,7 @@ def build_clubs():
         extra = ""; coord = ""
         if slug == "ncc":
             sub = f"National Cadet Corps unit of Newman College since {NCC['est']}: {NCC['strength']}."
-            about = f'<p><strong>Associate NCC Officer:</strong> {plink("Maj. Prageesh C. Mathew")} (Department of Commerce), since 2011. <strong>Strength:</strong> {NCC["strength"]}.</p>' + ticks(NCC["achievements"])
+            about = f'<p><strong>Associate NCC Officer:</strong> {plink("Capt. Prageesh C. Mathew")} (Department of Commerce), since 2011. <strong>Strength:</strong> {NCC["strength"]}.</p>' + ticks(NCC["achievements"])
             ev = "".join(f'<div class="card band-ev"><span class="pill gold">{e(B.long_date(d))}</span><h3 style="margin-top:10px">{e(t)}</h3><p style="margin:0">{e(x)}</p></div>' for d, t, x in NCC_BAND["events"])
             news = "".join(f'<li><span class="pill">{e(B.long_date(d))}</span><b>{e(t)}</b>{e(x)}</li>' for d, t, x in NCC_NEWS)
             cadets = "".join(f"<li><b>{e(y)}:</b> {e(n)}, who {e(w)}</li>" for y, n, w in NCC_BEST_CADETS)
@@ -1115,7 +1115,7 @@ def build_clubs():
 <section id="band" style="margin-top:34px"><div class="eyebrow">Women's and men's band teams</div><h2>NCC Band</h2><p class="lead">{e(NCC_BAND["intro"])}</p><div class="grid g2" style="margin-top:16px">{ev}</div>
 {todo("Photos and videos of the band, names of the band masters and the size of the men's team.")}</section>
 <section style="margin-top:34px"><h2>Community Service</h2>{ticks(NCC["activities"])}</section>'''
-            coord = plink("Maj. Prageesh C. Mathew") + "<br><span class=meta>Associate NCC Officer</span>"
+            coord = plink("Capt. Prageesh C. Mathew") + "<br><span class=meta>Associate NCC Officer</span>"
         elif slug == "nss":
             sub = "National Service Scheme Units 29 A and B: community service by student volunteers."
             coord = "<br>".join(plink(n) for n in NSS["officers"]) + "<br><span class=meta>Programme Officers</span>"

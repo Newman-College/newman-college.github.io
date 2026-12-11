@@ -126,7 +126,7 @@ MANAGEMENT = [
     ("Rev. Dr. Paul Parathazham", "Secretary, Higher Education", U + "2023/08/Paul.png"),
     ("Prof. Dr. Jenni K. Alex", "Principal", U + "2026/11/jenni-k-alex-office.jpg"),
     ("Prof. Biju Peter", "Vice-Principal", U + "2024/06/Biju.jpg"),
-    ("Maj. Prageesh C. Mathew", "Vice-Principal", U + "2019/01/facebook_1544278979630.jpg"),
+    ("Capt. Prageesh C. Mathew", "Vice-Principal", U + "2019/01/facebook_1544278979630.jpg"),
     ("Rev. Fr. Benson N. Antony", "Bursar", U + "2023/08/benson.png"),
     ("Rev. Fr. Alen Alex Vellamkunnel", "Director, Self-Financing Division", U + "2026/11/fr-alan-vellamkunnel.jpg"),
 ]
@@ -714,7 +714,7 @@ DEPARTMENTS["commerce"] = {
         ("PhD", "PhD in Commerce", "Research Centre of MG University"),
     ],
     "faculty": [
-        F("Maj. Prageesh C. Mathew", "Head, Assistant Professor & NCC Officer · Vice-Principal", "MCom, MEd, MBA, MSc (Psychology), PGDHRM, MSW", "2019/01/facebook_1544278979630.jpg", head=True),
+        F("Capt. Prageesh C. Mathew", "Head, Assistant Professor & NCC Officer · Vice-Principal", "MCom, MEd, MBA, MSc (Psychology), PGDHRM, MSW", "2019/01/facebook_1544278979630.jpg", head=True),
         F("Dr. Divya James", "Assistant Professor", "MCom, MPhil, PhD, NET", "2024/02/DSC5532-scaled_150x150_acf_cropped-1.jpg"),
         F("Dr. Beena Deepthi Louis", "Assistant Professor", "MCom, NET, PhD", ""),
         F("Mr. Aby Thomas", "Assistant Professor", "MCom, BEd, NET", "2024/02/DSC5515-scaled_150x150_acf_cropped.jpg", "abythomas@newmancollege.ac.in"),
@@ -731,7 +731,7 @@ DEPARTMENTS["commerce"] = {
         "phds": [],
         "projects": [
             ("A Study of Bank Mergers in India", "Dr. Sony Kuriakose", "UGC", "1,40,000"),
-            ("Role of the National Rural Employment Guarantee Scheme in Rural Development", "Maj. Prageesh C. Mathew", "UGC", "1,00,000"),
+            ("Role of the National Rural Employment Guarantee Scheme in Rural Development", "Capt. Prageesh C. Mathew", "UGC", "1,00,000"),
             ("Entry of Corporates into Retailing", "Benny K. P.", "UGC", "90,000"),
         ],
         "journal": ("Trade Wind", "ISSN 2320-5393 · Annual · peer reviewed · since 2004", "https://trade-wind-newman.netlify.app/"),
@@ -1240,7 +1240,7 @@ ORDER = ["english", "malayalam", "hindi", "economics", "history", "political-sci
 NCC = {
     "est": "1965",
     "strength": "108 cadets",
-    "officer": "Maj. Prageesh C. Mathew (Department of Commerce), since 2011",
+    "officer": "Capt. Prageesh C. Mathew (Department of Commerce), since 2011",
     "achievements": [
         "Best NCC unit, Kerala & Lakshadweep Directorate (2018, 2019).",
         "Best NCC institution award, 2019–20.",
@@ -1285,7 +1285,7 @@ PROJECTS_ALL = [
     ("A Study of Bank Mergers in India", "Dr. Sony Kuriakose", "Commerce", "UGC", "1,40,000"),
     ("Black Consciousness and the Politics of Empowerment", "Dr. Bijimol Thomas", "English", "UGC", "1,25,000"),
     ("Reconstructive Post Theory and Eco-Concerns", "Dr. Princy Jacob", "English", "UGC", "1,00,000"),
-    ("Role of the National Rural Employment Guarantee Scheme in Rural Development", "Maj. Prageesh C. Mathew", "Commerce", "UGC", "1,00,000"),
+    ("Role of the National Rural Employment Guarantee Scheme in Rural Development", "Capt. Prageesh C. Mathew", "Commerce", "UGC", "1,00,000"),
     ("A Study on the Limit Classifications of the Third-order Formally Symmetric Differential Expressions", "Dr. K. V. Alice", "Mathematics", "UGC", "1,00,000"),
     ("Entry of Corporates into Retailing", "Benny K. P.", "Commerce", "UGC", "90,000"),
     ("A Historic Perspective on Tourism Development", "Benny K. A.", "History", "UGC", "73,000"),
