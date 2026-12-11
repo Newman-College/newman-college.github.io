@@ -2,19 +2,23 @@
 # checks it, and publishes it to this repository's main branch (the test copy on GitHub Pages).
 #
 # It runs:
-#   - every 10 minutes, and builds only if something was saved in the admin since the last build
-#     (GitHub sometimes starts scheduled runs a few minutes late);
-#   - when the builder changes (a push to the "source" branch);
-#   - when someone presses "Run workflow" on the Actions tab.
+#   - every 10 minutes, started by a timer in the college's Google account (admin/mail/publish-timer.gs in the admin
+#     repository), and then builds only if something was saved in the admin or the builder changed since the last build;
+#   - on GitHub's own schedule too, in the same way (since the repository moved, GitHub has not been starting it);
+#   - when someone presses "Run workflow" on the Actions tab: then it always builds.
+# A push to the "source" branch does not start it by itself (this file is not on that branch); the timer picks it up.
 # If the database cannot be read, nothing is published and the website stays as it is.
 name: Build and publish the website
 
 on:
   schedule:
     - cron: "7-59/10 * * * *"
-  push:
-    branches: [source]
   workflow_dispatch:
+    inputs:
+      only_if_changed:
+        description: "Build only if something changed since the last build"
+        type: boolean
+        default: false
   repository_dispatch:
     types: [publish]
 
@@ -57,7 +61,7 @@ jobs:
           snap=$(python3 -c "import json,hashlib; d=json.load(open('builder/src/content/db_snapshot.json')); d.pop('generated_at', None); print(hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest())")
           stamp="builder=$(git -C builder rev-parse HEAD) content=$snap"
           echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
-          if [ "$stamp" = "$(cat website/.build-stamp 2>/dev/null)" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "$stamp" = "$(cat website/.build-stamp 2>/dev/null)" ] && { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.only_if_changed }}" = "true" ]; }; then
             echo "Nothing new in the admin since the last build."
             echo "changed=no" >> "$GITHUB_OUTPUT"
           else
