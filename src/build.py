@@ -3,6 +3,17 @@
 import html, json, os, re, shutil, datetime
 from data import *
 from data_profiles import OVERVIEW, HISTORY, SCHOOLS_FULL
+
+# A department's programmes are its UG, PG and PhD programmes. Add-on, certificate, language and open courses are not
+# programmes: they are listed with the courses the department offers to other students (college, 12 December 2026). A
+# department with no programme of its own (Hindi, Political Science, Statistics, Biotechnology, Physical Education) has
+# no Programmes tab, only Courses offered, and comes last in its school.
+PROGRAMME_LEVELS = ("UG", "PG", "PhD")
+for _d in DEPARTMENTS.values():
+    _d["courses"] = [p for p in _d["programmes"] if p[0] not in PROGRAMME_LEVELS]
+    _d["programmes"] = [p for p in _d["programmes"] if p[0] in PROGRAMME_LEVELS]
+SCHOOLS_FULL[:] = [(sl, name, short, sorted(slugs, key=lambda x: not DEPARTMENTS[x]["programmes"]), intro)
+                   for sl, name, short, slugs, intro in SCHOOLS_FULL]
 from site_config import *
 import seo
 import profile_format as PF
@@ -152,10 +163,10 @@ for _n, _s, _area, _centre, _sch, _cnt in EXTERNAL_GUIDES:
     _r = DEPARTMENTS[_s].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
     DEPARTMENTS[_s]["research"] = _r
     _r["guides"] = [g for g in _r.get("guides", []) if _nk(g[0]) != _nk(_n)] + [(_n, f"Newman College; guide at the {_centre}")]   # scholars at other centres are not listed
-    if _s == "botany-biotechnology":
+    if _s == "biotechnology":
         _r["guides_note"] = ""
-        _r["centre"] = _r.get("centre") or "The department is not yet a research centre. Its teachers guide PhD research at other research centres of Mahatma Gandhi University."
-        _r["areas"] = _r.get("areas") or ["Plant biotechnology"]
+        _r["centre"] = _r.get("centre") or "The department is not a research centre. Its teachers guide PhD research at other research centres of Mahatma Gandhi University."
+        _r["areas"] = _r.get("areas") or ["Biotechnology"]
 if not DEPARTMENTS["commerce"].get("research"): DEPARTMENTS["commerce"]["research"] = dict(COMMERCE_RESEARCH)
 for _s, _gs in GUIDES_ADD.items():
     _r = DEPARTMENTS[_s].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
@@ -175,12 +186,7 @@ def mark_research_guides():
     for _s in ORDER:
         for _f in DEPARTMENTS[_s]["faculty"]:
             if _nk(_f["name"]) in keys: _f["desig"] = add_research_guide(_f["desig"])
-from data_pages import SOUJI_PATENTS as _SP, NEWSLETTER
-_zr = DEPARTMENTS["zoology"].get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
-DEPARTMENTS["zoology"]["research"] = _zr
-for _d, _t, _st, _no, _c in _SP:
-    _x = f"Dr. Souji S.: “{_t}”, {_st}" + (f" ({_no})" if _no else "") + f", {_d[:4]}."
-    if _x not in _zr.setdefault("patents", []): _zr["patents"].append(_x)
+from data_pages import NEWSLETTER, PATENTS
 for _s in DEPARTMENTS:
     _r = DEPARTMENTS[_s].get("research")
     if not _r: continue
@@ -335,7 +341,7 @@ _seen = {}
 for _s in ORDER:
     for _x in DEPARTMENTS[_s]["former"]: _seen.setdefault(_sk(_x), set()).add(DEPARTMENTS[_s]["name"].split(" (")[0].split(" &")[0])
 for _d, _ns in _RET.items():
-    for _x in _ns: _seen.setdefault(_sk(_x), set()).add(_d if _d != "Statistics" else "Mathematics")
+    for _x in _ns: _seen.setdefault(_sk(_x), set()).add(_d)
 _AMBIG = {k for k, v in _seen.items() if len(v) > 1}
 _POSTS.setdefault(_sk("Saju Abraham"), []).append("retired 31 May 2026")
 _DEAD = {_sk(_n) for _k in ("principals", "vice-principals", "bursars") for _n, _t, _x in SUCCESSION[_k] if _x}
@@ -487,12 +493,9 @@ def bos_panel(slug):
 
 # Departments whose faculty are shown in separate groups: (title, department the teachers belong to, names or None for "the rest", head)
 FACULTY_GROUPS = {
-    "mathematics": [("Mathematics", "mathematics", None, "Dr. Sona Jose"), ("Statistics", "mathematics", ["Dr. Anju J. B.", "Ms. Alby Joseph"], "Dr. Anju J. B.")],
     "history": [("History", "history", None, "Dr. Krishnakumar M. V."), ("Political Science", "political-science", None, None)],
-    "botany-biotechnology": [("Botany", "botany-biotechnology", None, "Dr. Jaiby Cyriac"),
-                             ("Biotechnology", "botany-biotechnology", ["Dr. Anju T. R.", "Dr. Bijosh M. G."], "Dr. Anju T. R.")],
 }
-FACULTY_GROUPS_PAGE_ONLY = {"botany-biotechnology"}   # grouped on the department page; one Board of Studies for both
+FACULTY_GROUPS_PAGE_ONLY = set()   # departments grouped on their page but with one Board of Studies (none now)
 def group_heads():
     """Heads of the groups within a department (Statistics, Biotechnology): listed with the Heads in the faculty directory."""
     return {_ok(gh) for gs in FACULTY_GROUPS.values() for _, _, _, gh in gs if gh}
@@ -689,7 +692,7 @@ def nav_html(r, active):
         col("The College", [a("about.html", "About Newman"), a("about.html#vision", "Vision and mission"), a("about.html#history", "History and milestones"), a("about.html#newman", "St. John Henry Newman"), a("achievements.html", "Achievements"), a("iqac.html#naac", "Accreditation and recognition"), a("contact.html", "Contact and location")]) +
         col("Governance", [a("administration.html", "Administration and officers"), a("succession.html", "Succession list"), a("administration.html#principal", "Principal's message"), a("governance.html", "Governance"), a("governance/managing-council.html", "Managing Council"), a("governance/college-council.html", "College Council"), a("governance/committees.html", "Committees and cells"), a("governance/code-of-conduct.html", "Code of conduct"), a("governance/autonomy.html", "Bodies for autonomy" + proposed)]) +
         col("People", [a("faculty.html", "Faculty directory"), a("administration.html#staff", "Office staff"), a("retired.html", "Retired teachers and staff"), a("alumni.html", "Alumni")]) +
-        f'<div class="promo"><b>NAAC A++ · CGPA 3.71</b>Fourth cycle of accreditation (2024), the only A++ college in Idukki district.<br><br><a href="{r}iqac.html#naac">Accreditation details</a></div>')
+        f'<div class="promo"><b>NAAC A++ · CGPA 3.71</b>Fourth cycle of accreditation (2024).<br><br><a href="{r}iqac.html#naac">Accreditation details</a></div>')
     acad = mega(5,
         col("Programmes", [a("academics.html#ug", "Undergraduate (Honours)"), a("academics.html#pg", "Postgraduate"), a("academics.html#phd", "Doctoral (PhD)"), a("academics.html#ignou", "IGNOU Study Centre"), a("academics.html#outcomes", "Learning outcomes"), a("academics.html#obe", "Outcome-based education")]) +
         col("Schools", [a("departments.html", "All schools and departments")] + [a(f"schools/{x0[0]}.html", e(x0[1])) for x0 in SCHOOLS_FULL]) +
@@ -698,7 +701,7 @@ def nav_html(r, active):
     res = mega(4,
         col("Research at Newman", [a("research.html", "Overview"), a("research.html#centres", "Research centres"), a("research.html#guides", "Research guides"), a("research.html#other-centres", "Guides at other centres"), a("research.html#scholars", "Research scholars"), a("research.html#phds", "PhDs produced")]) +
         col("Output", [a("publications.html", "Publications by school"), a("research.html#projects", "Funded projects"), a("research.html#stride", "UGC STRIDE project"), a("research.html#dbt-star", "DBT Star College scheme"), a("research.html#patents", "Patents"), a("research.html#journals", "Journals")]) +
-        col("Policy and innovation", [a("research.html#policy", "Research policy and ethics"), a("research.html#committee", "Research Promotion Committee"), a("innovation.html#iic", "Innovation Council (IIC)"), a("innovation.html#iedc", "IEDC and ED Club"), a("innovation.html#ipr", "IPR Cell")]) +
+        col("Policy and innovation", [a("research.html#policy", "Research policy"), a("research.html#committee", "Research Promotion Committee"), a("innovation.html#iic", "Innovation Council (IIC)"), a("innovation.html#iedc", "IEDC and ED Club"), a("innovation.html#ipr", "IPR Cell")]) +
         col("Research centres", [a(f"departments/{s}.html#research", e(n)) for n, s, y in PHD]))
     adm = mega(3,
         col("Admissions 2027–28", [a("admissions.html", "Overview and latest update"), a("admissions.html#programmes", "Programmes"), a("admissions.html#apply", "How to apply"), a("admissions.html#quotas", "Quotas and reservation"), a("admissions.html#documents", "Fees and documents"), a("admissions.html#dates", "Important dates"), a("admissions.html#faq", "Admission FAQ")]) +
@@ -949,6 +952,35 @@ def todo(what):
     # Content gaps are shown only in staging builds (./build.sh staging), which also refresh CONTENT-TODO.md.
     return f'<div class="todo"><b>To be added.</b> {what}</div>' if os.environ.get("NEWMAN_STAGING") else ""
 
+def patents_html(dept=None, h="h3"):
+    """Patents granted, then patents published (data_pages.PATENTS); one department's, or all with the department named."""
+    out = ""
+    for status, title in (("granted", "Patents granted"), ("published", "Patents published")):
+        rows = [p for p in PATENTS if p[0] == status and (dept is None or p[2] == dept)]
+        if not rows:
+            continue
+        lis = []
+        for _st, who, d, t, no, when in rows:
+            sl = SLUG_BY_NAME.get(who, "")
+            name = f'<a href="{{R}}faculty/{sl}.html">{e(who)}</a>' if sl else e(who)
+            if dept is None: name += f' ({e(DEPARTMENTS[d]["name"])})'
+            lis.append(f"<li>{name}: “{e(t)}”" + (f", {e(no)}" if no else "") + (f", {e(when)}" if when else "") + ".</li>")
+        out += f'<{h} class="pat-head">{title}</{h}><ul class="ticks">{"".join(lis)}</ul>'
+    return out
+
+def policy_url(page):
+    """The college's policies PDF, opened at a page of the document (its own page number, not the PDF's)."""
+    from data_pages import POLICIES_PDF, POLICIES_FRONT_PAGES
+    return f"{{R}}{POLICIES_PDF}#page={page + POLICIES_FRONT_PAGES}"
+
+def policy_ref(*titles):
+    """A line pointing to one or more of the college's policies: name, document page, and the PDF opened there."""
+    from data_pages import POLICIES
+    pages = dict(POLICIES)
+    links = [f'<a href="{policy_url(pages[t])}" target="_blank" rel="noopener">{e(t)}</a> (page {pages[t]})' for t in titles]
+    return (f'<p class="policy-ref meta" style="margin-top:14px">See the college\'s ' + " and ".join(links)
+            + ' in <a href="{R}iqac.html#policies">Newman College Policies</a>.</p>')
+
 def full_photo(url):
     """WordPress/ACF thumbnails are 150 px crops; the original is the same name without the crop suffix."""
     if re.search(r"assets/photos/(faculty|retired)/", url or ""):
@@ -1082,7 +1114,7 @@ def build_home():
     <h1 class="hero-title">Newman College Thodupuzha</h1>
     <p class="hero-motto"><i aria-hidden="true"></i><span>Lead, Kindly Light</span><i aria-hidden="true"></i></p>
     <div class="honours">
-      <a class="honour naac" href="{{R}}iqac.html#naac"><span class="h-label">NAAC 2024</span><b>A++</b><span class="h-sub long">CGPA <strong>3.71</strong>, the only A++ college in Idukki district</span><span class="h-sub short">CGPA <strong>3.71</strong></span></a>
+      <a class="honour naac" href="{{R}}iqac.html#naac"><span class="h-label">NAAC 2024</span><b>A++</b><span class="h-sub long">CGPA <strong>3.71</strong> in the fourth cycle</span><span class="h-sub short">CGPA <strong>3.71</strong></span></a>
       <a class="honour kirf" href="{{R}}news/newman-college-excels-in-kirf-ranking.html"><span class="h-label">KIRF 2025</span><b>Rank 21</b><span class="h-sub long">Kerala Institutional Ranking Framework</span><span class="h-sub short">in Kerala</span></a>
       <a class="honour est" href="{{R}}about.html"><span class="h-label">Since</span><b>1964</b><span class="h-sub long">The first college of Idukki district</span><span class="h-sub short">First in Idukki</span></a>
     </div>
@@ -1169,7 +1201,7 @@ def build_home():
     <p class="support">{e(SUPPORT_PARA)}</p>
     <div class="btn-row"><a class="btn" href="{{R}}about.html">Read our story</a><a class="btn ghost" href="#alumnus-voice">Hear from our alumnus</a></div>
   </div>
-  <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The only A++ college in Idukki district</span></div></div></div>
+  <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in the college’s history</span></div></div></div>
 </div>
 <div class="wrap" style="margin-top:44px"><div class="stats tiles">{stats}</div><div class="stats tiles" style="margin-top:14px">{stats2}</div></div></section>
 
@@ -1276,7 +1308,7 @@ def build_about():
   <p class="by">St. John Henry Newman, 1833. The fourth verse was added later by Bishop Edward H. Bickersteth.</p></div>
 </div></section>
 <section class="section soft" id="history"><div class="wrap"><div class="eyebrow">History</div><h2>Milestones</h2>{ms}</div></section>
-<section class="section"><div class="wrap"><div id="accreditation"><div class="eyebrow">Accreditation</div><h2>Accreditation & recognition</h2>{naac}<p class="note" style="margin-top:10px">The fourth-cycle CGPA of 3.71 is the highest in Kerala under NAAC's revised framework.</p><h3 style="margin-top:26px">Schemes & support</h3><div class="chips">{fund}</div>
+<section class="section"><div class="wrap"><div id="accreditation"><div class="eyebrow">Accreditation</div><h2>Accreditation & recognition</h2>{naac}<p class="note" style="margin-top:10px">A++ is the highest grade on NAAC’s scale.</p><h3 style="margin-top:26px">Schemes & support</h3><div class="chips">{fund}</div>
 <p style="margin-top:18px">Selected under the DST-FIST programme (₹90 lakh outlay) and the DBT Star College scheme (2021, covering Botany & Biotechnology, Chemistry, Physics and Mathematics). Dr. A.P.J. Abdul Kalam visited the college on 18 December 2005.</p></div></div></section>
 '''
     layout("about.html", "About", body, "about")
@@ -1699,7 +1731,7 @@ def school_cards_html(slugs):
     for s in slugs:
         d = DEPARTMENTS[s]
         head = next((f["name"] for f in d["faculty"] if f.get("head")), "")
-        progs = "".join(f'<span class="pill{" gold" if lvl == "PhD" else (" grey" if lvl not in ("UG", "PG") else "")}">{e(lvl)}</span> ' for lvl in sorted({p[0] for p in d["programmes"]}, key=lambda x: (["UG", "PG", "PhD"].index(x) if x in ("UG", "PG", "PhD") else 9, x)))
+        progs = "".join(f'<span class="pill{" gold" if lvl == "PhD" else ""}">{e(lvl)}</span> ' for lvl in sorted({p[0] for p in d["programmes"]}, key=PROGRAMME_LEVELS.index)) or '<span class="pill grey">Minor courses</span>'
         pic = dept_picture(s)
         side = (f'<img src="{pic}" alt="" width="800" height="600" loading="lazy">' if pic else f'<span class="dicon big" aria-hidden="true">{e(d["icon"])}</span>')
         cards += (f'<a class="card link dcard pic" href="{{R}}departments/{s}.html"><div class="dpic{"" if pic else " plain"}"><span class="ph">{side}</span></div>'
@@ -1715,12 +1747,14 @@ def build_departments_index():
         lis = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in slugs)
         out += f'''<div class="school" id="school-{i}"><a class="top" href="{{R}}schools/{sl}.html"><h3>{e(name)}</h3></a><ul>{lis}</ul><a class="sfoot" href="{{R}}schools/{sl}.html">Visit the school</a></div>'''
     az = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Schools & Departments", ['<a href="{R}academics.html">Academics</a>', "Schools"], f"Sixteen departments organised into {_NUMW.get(len(SCHOOLS_FULL), str(len(SCHOOLS_FULL)))} schools.", "", [f"{len(SCHOOLS_FULL)} schools", "16 departments"]) + f'''
+    body = page_hero("Schools & Departments", ['<a href="{R}academics.html">Academics</a>', "Schools"], f"{_NUMW[_ndept()].capitalize()} departments organised into {_NUMW.get(len(SCHOOLS_FULL), str(len(SCHOOLS_FULL)))} schools.", "", [f"{len(SCHOOLS_FULL)} schools", f"{_ndept()} departments"]) + f'''
 <section class="section"><div class="wrap"><h2 class="vh">Schools</h2><div class="grid g3">{out}</div></div></section>
 <section class="section soft"><div class="wrap"><div class="eyebrow">A–Z</div><h2>All departments</h2><ul class="former" style="color:var(--ink);font-size:1rem">{az}</ul></div></section>'''
     layout("departments.html", "Schools & Departments", body, "academics")
 
-_NUMW = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+_NUMW = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty"}
+def _ndept():
+    return sum(len(x[3]) for x in SCHOOLS_FULL)
 
 def build_school(i):
     sl, name, short, slugs, intro = SCHOOLS_FULL[i]
@@ -1728,13 +1762,11 @@ def build_school(i):
     ug = [(n, s) for n, s, sf in UG if s in slugs]
     pg = [(n, s) for n, s in PG if s in slugs]
     phd = [(n, s, y) for n, s, y in PHD if s in slugs]
-    other = [(p[0], p[1], s) for s in slugs for p in DEPARTMENTS[s]["programmes"] if p[0] not in ("UG", "PG", "PhD")]
     stats = [(str(len(slugs)), "Department" + ("s" if len(slugs) > 1 else "")), (str(nfac), "Faculty members"), (str(len(ug)), "UG programmes"), (str(len(pg)), "PG programmes"), (str(len(phd)), "Research centres")]
     st = "".join(f"<div class='stat'><b>{v}</b><span>{k}</span></div>" for v, k in stats)
     rows = [(f'<span class="pill">UG</span>', f'<a href="{{R}}departments/{s}.html#programmes">{e(n)}</a>', e(DEPARTMENTS[s]["name"])) for n, s in ug]
     rows += [(f'<span class="pill">PG</span>', f'<a href="{{R}}departments/{s}.html#programmes">{e(n)}</a>', e(DEPARTMENTS[s]["name"])) for n, s in pg]
     rows += [(f'<span class="pill gold">PhD</span>', f'<a href="{{R}}departments/{s}.html#research">PhD in {e(n)}</a>', e(DEPARTMENTS[s]["name"])) for n, s, y in phd]
-    rows += [(f'<span class="pill grey">{e(l)}</span>', e(n), e(DEPARTMENTS[s]["name"])) for l, n, s in other]
     prog = table(["Level", "Programme", "Department"], rows) if rows else todo("Programmes of the school.")
     research = ""
     for n, s, y in phd:
@@ -1778,8 +1810,8 @@ def rank_block(slug):
     return (f'<div class="card rank-card"><h3>University rank holders</h3><p class="meta">{len(rs)} ranks in Mahatma Gandhi University examinations, by year of the examination.</p>{out}'
             f'<p style="margin-top:10px"><a href="{{R}}rank-holders.html">All university rank holders</a></p></div>')
 
-RET_SLUG = {"English": "english", "Malayalam": "malayalam", "Hindi": "hindi", "Mathematics": "mathematics", "Statistics": "mathematics", "Physics": "physics",
-            "Chemistry": "chemistry", "Botany": "botany-biotechnology", "Zoology": "zoology", "Economics": "economics", "History": "history",
+RET_SLUG = {"English": "english", "Malayalam": "malayalam", "Hindi": "hindi", "Mathematics": "mathematics", "Statistics": "statistics", "Physics": "physics",
+            "Chemistry": "chemistry", "Botany": "botany", "Zoology": "zoology", "Economics": "economics", "History": "history",
             "Political Science": "political-science", "Commerce": "commerce", "Physical Education": "physical-education"}
 def former_merged(slug, base, ret_depts):
     """Retired teachers of the department in order of retirement (see data_pages.retirement_order), then other former teachers."""
@@ -1797,7 +1829,7 @@ def dept_page(slug):
     head = next((f for f in d["faculty"] if f.get("head")), None)
     rs = d.get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
     phd_year = next((y for n, s, y in PHD if s == slug), None)
-    tabs = [("overview", "Overview"), ("history", "History"), ("programmes", "Programmes"), ("faculty", "Faculty"), ("bos", "Board of Studies"), ("research", "Research"), ("achievements", "Achievements"), ("activities", "Activities & Facilities")]
+    tabs = [("overview", "Overview"), ("history", "History")] + ([("programmes", "Programmes")] if d["programmes"] else []) + [("courses", "Courses offered"), ("faculty", "Faculty"), ("bos", "Board of Studies"), ("research", "Research"), ("achievements", "Achievements"), ("activities", "Activities & Facilities")]
     _aw, _ow = SCH.awards_of(slug)
     if _aw or _ow:
         tabs.insert(7, ("awards", "Awards & Endowments"))
@@ -1809,7 +1841,7 @@ def dept_page(slug):
     ov_html = f'<p class="lead">{e(ov)}</p>' if ov else todo("A two- or three-sentence introduction to the department.")
     lv = [p[0] for p in d["programmes"]]
     glance = [
-        ("Programmes", " · ".join(dict.fromkeys(lv)) or "—"),
+        ("Programmes", " · ".join(dict.fromkeys(lv))) if lv else ("Courses offered", "Minor"),
         ("Research", "Research centre" if phd_year else ("Research guides" if rs.get("guides_note") or rs.get("guides") else "—")),
         ("Teachers", str(len(d["faculty"])) if d["faculty"] else "—"),
     ]
@@ -1835,7 +1867,7 @@ def dept_page(slug):
         hl = todo("Two or three highlights of the department.")
     explore = "".join(f'<a class="card link xcard" href="#{t}" data-tab="{t}"><b>{n}</b><span class="meta">{x}</span></a>' for t, n, x in [
         ("history", "History", f"{len(d['milestones'])} milestones" if d["milestones"] else "Story of the department"),
-        ("programmes", "Programmes", f"{len(d['programmes'])} programme{'s' if len(d['programmes']) != 1 else ''}" if d["programmes"] else "Courses taught"),
+        ("programmes", "Programmes", f"{len(d['programmes'])} programme{'s' if len(d['programmes']) != 1 else ''}") if d["programmes"] else ("courses", "Courses offered", "Minor and other courses"),
         ("faculty", "Faculty", f"{len(d['faculty'])} teacher{'s' if len(d['faculty']) != 1 else ''}"),
         ("research", "Research", "Research centre" if phd_year else "Guides, projects, publications"),
     ])
@@ -1851,7 +1883,7 @@ def dept_page(slug):
     def _fli(x):
         p = posts_of(x)
         return f"<li>{e(dagger(with_title(x)))}" + (f' <span class="meta">({e("; ".join(p))})</span>' if p else "") + "</li>"
-    _main = former_merged(slug, d["former"], [k for k, v in RET_SLUG.items() if v == slug and k != "Statistics"])
+    _main = former_merged(slug, d["former"], [k for k, v in RET_SLUG.items() if v == slug])
     former = f'<ul class="former">{"".join(_fli(x) for x in _main)}</ul>' if _main else todo("Former heads and faculty members.")
     for _gname, _gn in FORMER_GROUPS.get(slug, []):
         _gl = former_merged(slug, _gn, [_gname])
@@ -1863,13 +1895,37 @@ def dept_page(slug):
 <section><h3>Retired and former faculty</h3>{former}</section></div>'''
 
     # ---------- Programmes ----------
-    if d["programmes"]:
-        pc = "".join(f'<div class="card"><div class="lvl {lvl if lvl in ("UG", "PG", "PhD") else "other"}">{e(lvl)}</div><div><h3>{e(name)}</h3><p class="meta" style="margin:0">{e(note)}</p></div></div>' for lvl, name, note in d["programmes"])
-        prog = f'<div class="prog">{pc}</div>'
-    else:
-        prog = todo("Programmes and courses taught by the department (core, complementary, minor or multidisciplinary courses under MGU-UGP).")
-    programmes = f'''<div class="panel" id="programmes"><h2>Programmes</h2>{prog}
-<section style="margin-top:28px"><h3>Syllabus & outcomes</h3>{_syllabus_html(slug)}{todo("Programme outcomes (POs/PSOs) and course outcomes (COs)" + (", and the postgraduate syllabus" if any(p[0] == "PG" for p in d["programmes"]) else "") + " — to be published by the department.")}</section></div>'''
+    _card = lambda lvl, name, note: f'<div class="card"><div class="lvl {lvl if lvl in PROGRAMME_LEVELS else "other"}">{e(lvl)}</div><div><h3>{e(name)}</h3><p class="meta" style="margin:0">{e(note)}</p></div></div>'
+    _sh = _syllabus_html(slug)
+    _syl = "" if not (_sh or os.environ.get("NEWMAN_STAGING")) else f'''<section style="margin-top:28px"><h3>Syllabus & outcomes</h3>{_sh}{todo("Programme outcomes (POs/PSOs) and course outcomes (COs)" + (", and the postgraduate syllabus" if any(p[0] == "PG" for p in d["programmes"]) else "") + " — to be published by the department.")}</section>'''
+    programmes = (f'<div class="panel" id="programmes"><h2>Programmes</h2><div class="prog">{"".join(_card(*p) for p in d["programmes"])}</div>{_syl}</div>'
+                  if d["programmes"] else "")
+
+    # ---------- Courses offered: minor and other MGU-UGP courses for students of other programmes ----------
+    from data_pages import COURSES_OFFERED, COURSE_TYPES
+    _offered = COURSES_OFFERED.get(slug, [])
+    def _ocard(c):
+        facts = " · ".join(x for x in [("Semester" + ("s " if "," in str(c.get("semesters", "")) else " ") + str(c["semesters"])) if c.get("semesters") else "",
+                                       f'{c["credits"]} credits' if c.get("credits") else ""] if x)
+        sub = "".join(f"<li><span class=\"meta\">{e(sm)}</span> {e(t)}" + (f" <span class=\"meta\">({e(code)}, {cr} credits)</span>" if code or cr else "") + "</li>"
+                      for sm, code, t, cr in c.get("courses") or [])
+        link = xa(c["syllabus"], "Syllabus") if c.get("syllabus") else ""
+        return (f'<div class="card ocard"><span class="pill">{e(c.get("type", ""))}</span><h3 style="margin:10px 0 4px">{e(c.get("title", ""))}</h3>'
+                + (f'<p class="meta" style="margin:0 0 8px">{facts}</p>' if facts else "")
+                + (f'<ul class="ocourses">{sub}</ul>' if sub else "")
+                + f'<p class="open-to"><b>Open to:</b> {e(", ".join(c.get("open_to") or [])) or "To be announced"}</p>'
+                + (f'<p style="margin:8px 0 0">{link}</p>' if link else "") + "</div>")
+    _blocks = ""
+    for _k, _t, _n in COURSE_TYPES:
+        _xs = [c for c in _offered if c.get("type") == _k]
+        if _xs:
+            _blocks += f'<section style="margin-top:22px"><h3>{e(_t)}</h3>' + (f'<p class="meta">{e(_n)}</p>' if _n else "") + f'<div class="grid g2">{"".join(_ocard(c) for c in _xs)}</div></section>'
+    if not _blocks:
+        _blocks = '<p class="meta">The minor courses and other MGU-UGP courses that the department offers to students of other programmes, and who can choose each, will be listed here.</p>'
+    if d["courses"]:       # add-on, certificate, language and open courses
+        _blocks += f'<section style="margin-top:28px"><h3>Add-on, certificate and other courses</h3><div class="prog">{"".join(_card(*p) for p in d["courses"])}</div></section>'
+    courses = (f'<div class="panel" id="courses"><h2>Courses offered</h2><p class="lead">Courses that students of other programmes can choose from this department under the MGU four-year undergraduate programme (MGU-UGP).</p>'
+               f'{_blocks}{"" if d["programmes"] else _syl}</div>')
 
     # ---------- Faculty ----------
     _eng = [f for f in d["faculty"] if f.get("group") == "English"]
@@ -1912,10 +1968,13 @@ def dept_page(slug):
         pb = f'<ul class="pub">{pl}</ul><p class="note" style="margin-top:12px">{len(d["publications"])} publications by the department\'s teachers, from their profiles and the college\'s posts. <a href="{{R}}publications.html?dept={slug}">Sort and search them on the Publications page</a>.</p>'
     else:
         pb = (f'<p>{e(d["pub_note"])}</p>' if d.get("pub_note") else "") + todo("Faculty publications — journal articles, books and chapters, with DOI links and indexing (Scopus/WoS/UGC-CARE).")
-    pt = ticks(rs["patents"]) if rs.get("patents") else todo("Patents filed, published or granted.")
+    pt = patents_html(slug, "h4") or todo("Patents granted or published.")
     sub_btn = ["Research guides", "Research scholars", "PhDs produced", "Projects", "Publications", "Patents"]
     subs = [g, sc, ph, pj, pb, pt]
-    _have = [(bt, x) for bt, x in zip(sub_btn, subs) if 'class="todo"' not in x[:40] or len(x) > 600]
+    # Only the parts a department has: a department that is not a research centre and has no scholars shows no
+    # "Research scholars" or "PhDs produced" tab (college, 12 December 2026), only its guides, publications and so on.
+    _filled = lambda x: bool(re.sub(r"<[^>]+>", "", re.sub(r'<div class="todo">.*?</div>', "", x, flags=re.S)).strip())
+    _have = [(bt, x) for bt, x in zip(sub_btn, subs) if _filled(x)]
     _missing = [(bt if bt.startswith("PhD") else bt[0].lower() + bt[1:]) for bt, x in zip(sub_btn, subs) if (bt, x) not in _have]
     _miss = (f'<div class="todo" style="margin-top:18px"><b>Still to be added:</b> {", ".join(_missing[:-1]) + (" and " if len(_missing) > 1 else "") + _missing[-1]}.</div>' if _missing else "")
     if _have:
@@ -1952,7 +2011,7 @@ def dept_page(slug):
 <section><h3>Facilities</h3>{fac}</section><section><h3>Gallery</h3>{dphotos}<p><a href="{{R}}gallery.html">Gallery</a></p></section></div>'''
 
     others = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in sslugs if s != slug)
-    facts = [("Head", head["name"] if head else "—"), ("Programmes", str(len(d["programmes"])) if d["programmes"] else "—")] + ([("Research centre", "Yes")] if phd_year else [])   # only research departments mention it
+    facts = [("Head", head["name"] if head else "—")] + ([("Programmes", str(len(d["programmes"])))] if d["programmes"] else []) + ([("Research centre", "Yes")] if phd_year else [])   # only research departments mention it
     facts_html = "".join(f"<li><span>{k}</span><b>{e(v)}</b></li>" for k, v in facts)
     side = f'''<aside class="side"><div class="box"><h2 class="bh">{e(d["name"])}</h2><nav>{sidenav}</nav></div>
 <div class="box"><h2 class="bh">Quick facts</h2><ul class="facts">{facts_html}</ul></div>
@@ -1960,7 +2019,7 @@ def dept_page(slug):
 <div class="box"><h2 class="bh">Contact</h2><p style="margin:0;font-size:.9rem">{e(d["title"])}<br>Newman College, Thodupuzha – 685 585<br>04862-222686</p></div></aside>'''
     badges = [d["badge"]] + (["Research centre"] if phd_year else [])
     hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges, tile=dept_picture(slug))
-    body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
+    body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{courses}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
     st = " ".join([d["title"], d["name"], ov] + HISTORY.get(slug, []) + [f["name"] + " " + f["desig"] for f in d["faculty"]] + [p[1] for p in d["programmes"]])
     layout(f"departments/{slug}.html", d["title"], body, "academics", desc=(ov[:155] if ov else d["title"]), search_text=st, kind="dept", sub=sname)
 
@@ -2008,7 +2067,7 @@ def build_faculty():
     cards = "".join(person(f, s, show_dept=True) for f, s in allf)
     n = len(allf)
     opts = "".join(f'<option value="{s}">{e(DEPARTMENTS[s]["name"])}</option>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across sixteen departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, the MGU-UGP Nodal Officer and the Research Director, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
+    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across {_NUMW[_ndept()]} departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, the MGU-UGP Nodal Officer and the Research Director, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
 <section class="section"><div class="wrap"><div class="filters"><input id="fq" type="search" placeholder="Search by name, designation or qualification…" aria-label="Search faculty">
 <select id="fd" aria-label="Filter by department"><option value="">All departments</option>{opts}</select>
 <select id="fs" aria-label="Sort teachers"><option value="lead">Position first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, in the department’s order</option></select></div>
@@ -2017,6 +2076,7 @@ def build_faculty():
     layout("faculty.html", "Faculty directory", body, "academics", search_text=st)
 
 def build_research():
+    from data_pages import RESEARCH_POLICY as _RP
     def tally(s):   # guides, and the scholars and PhDs of a centre, counted from its lists
         r = DEPARTMENTS[s].get("research") or {}
         sc = r.get("scholars", [])
@@ -2058,7 +2118,7 @@ def build_research():
     body = page_hero("Research at Newman", ["Research"], "Six research centres of Mahatma Gandhi University, funded projects, patents and three journals.", "", ["6 research centres", "13 funded projects", "3 journals"]) + f'''
 <section class="section" id="centres"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Research centres</div><h2>Recognised by Mahatma Gandhi University</h2></div><p>Each centre has its own Research tab with guides, scholars, PhDs produced, projects, publications and patents.</p></div>
 {table(["Centre", "Core research areas", "Guides", "Scholars and PhDs"], crow)}
-<p class="note" style="margin-top:10px">Faculty also serve as research guides in History, Zoology and Biotechnology. Research is governed by the college's {xa("/research-policy-code-of-ethics/", "Research Policy and Code of Ethics")} and coordinated by the {xa("/research-and-publications/research-centres/research-promotion-committee/", "Research Promotion Committee")}.</p></div></section>
+<p class="note" style="margin-top:10px">Faculty also serve as research guides in History, Zoology and Biotechnology. Research is governed by the college's {xa("/research-policy-code-of-ethics/", "Research Policy")} and coordinated by the {xa("/research-and-publications/research-centres/research-promotion-committee/", "Research Promotion Committee")}.</p></div></section>
 
 <section class="section soft" id="guides"><div class="wrap"><div class="eyebrow">Supervisors</div><h2>Research guides</h2><div class="flow-cols">{guides}</div></div></section>
 <section class="section" id="other-centres"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Beyond Newman</div><h2>Newman Teachers Guiding Research at Other Centres</h2></div><p>Teachers approved as research guides by Mahatma Gandhi University who supervise scholars at research centres in other colleges.</p></div>
@@ -2070,7 +2130,7 @@ def build_research():
 <p class="note" style="margin-top:10px">Year: the year the PhD was awarded; “—” where it is still to be added.{" Titles marked “registered topic” are the topics given at registration." if any("(registered topic)" in r[4] for r in phds) else ""}</p></div></section>
 <section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects</h2>{table(["#", "Project", "Investigator", "Department", "Agency", "Amount (₹)"], projs, num_cols=(5,))}
 <p class="note" style="margin-top:10px">Thirteen projects as listed on the current Projects page; periods and status are not given there. Faculty profiles add further grants, such as the UGC STRIDE project (₹95 lakh, Dr. Jenni K. Alex) and a DST-SERB Start-up Research Grant (Dr. Subin Jose).</p></div></section>
-<section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{ticks(["Patent secured by Dr. Sr. Mariat George, Department of Botany & Biotechnology (February 2026).", "Indian Patent No. 370393, stable free-radical-assisted devulcanisation of rubber (Dr. Anu Mary Joseph, from her doctoral work)."] + [x for x in __import__("data_pages").IPR["achievements"] if "Souji" in x])}
+<section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{patents_html()}
 <p style="margin-top:14px">{xa("/ipr-cell/", "IPR Cell")} · {xa("/iic/", "Institution's Innovation Council")} · {xa("/iedc-nmc/", "IEDC")}</p></div>
 <div id="facilities"><div class="eyebrow">Infrastructure</div><h2>Research facilities</h2>{ticks(["DST-FIST materials science laboratory (Chemistry): IR, UV-Vis-DRS and fluorescence spectrometers, electrochemical workstation, ultracentrifuge.", "KSCSTE-supported cellulose nanocomposites laboratory (Chemistry).", "IUCAA Centre for Astronomy Research and Development (ICARD) with two telescopes (Physics).", "Computational facility for quantum transport simulations (Physics).", "DST-FIST supported Botany and Biotechnology laboratories.", "Library research scholars' hub, Turnitin plagiarism checking, and N-LIST and DELNET access."])}</div></div></section>
 <section class="section" id="journals"><div class="wrap"><div class="eyebrow">Publications</div><h2>Journals published by the college</h2><div class="grid g3">{jr}</div>
@@ -2083,8 +2143,9 @@ def build_research():
 <div><h3>Departments supported</h3><ul class="ticks">{"".join(f'<li><a href="{{R}}{u}">{e(n)}</a></li>' for n, u in DBT_STAR["departments"])}</ul></div></div></section>
 <section class="section" id="committee"><div class="wrap"><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p style="max-width:760px">The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p>
 {research_committee_html()}</div></section>
-<section class="section soft" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy and code of ethics</h2><p>The policy would set out the research committee, plagiarism checks (Turnitin is available through the library), seed money and incentives for publications, the ethics committee and authorship rules.</p></div>
-<div>{todo("The research policy and code of ethics.")}</div></div></section>
+<section class="section soft" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy</h2>{"".join(f"<p>{e(x)}</p>" for x in (_RP["preface"], _RP["policy"]))}
+<p class="meta">From the Research Policy, page 107 of <a href="{policy_url(107)}" target="_blank" rel="noopener">Newman College Policies</a> <span class="ftype">PDF</span>.</p></div>
+<div><h3>Aims and objectives</h3><p>{e(_RP["aims"])}</p>{ticks(_RP["objectives"])}</div></div></section>
 '''
     layout("research.html", "Research", body, "research")
 

@@ -3,7 +3,7 @@
 plus the school definitions. Rewritten only from facts on newmancollege.ac.in."""
 
 OVERVIEW = {
-    "mathematics": "The Department of Mathematics & Statistics offers BSc (Hons) and MSc Mathematics and doctoral research as a Research Centre of Mahatma Gandhi University. Research covers graph theory and its applications and algebraic coding theory. The department was supported under the DBT Star College scheme from 2021 to 2025.",
+    "mathematics": "The Department of Mathematics offers BSc (Hons) and MSc Mathematics and doctoral research as a Research Centre of Mahatma Gandhi University. Research covers graph theory and its applications and algebraic coding theory. The department was supported under the DBT Star College scheme from 2021 to 2025.",
     "physics": "A postgraduate and research department and the college's oldest research centre, Physics offers BSc (Hons), MSc and PhD programmes. Research spans nanomaterials, conducting polymers, photonics, opto-electronics, microwave electronics, astrophysics and quantum transport, and the department hosts an IUCAA Centre for Astronomy Research and Development (ICARD).",
     "chemistry": "A postgraduate and research department offering BSc (Hons), MSc and PhD in Chemistry. Research focuses on biopolymers, electrochemistry for clean energy, and polymeric and biomedical nanomaterials, supported by DST-FIST and KSCSTE-funded laboratories and major projects from KSCSTE and DST.",
     "english": "The only English department of its kind in Kerala's high ranges, offering BA (Hons) and MA English, and a PhD as a Research Centre of Mahatma Gandhi University. Around 200 undergraduates and 38 postgraduates study here, and the department publishes the Indian Journal of Postcolonial Literatures (IJPCL).",
@@ -15,7 +15,9 @@ OVERVIEW = {
     "political-science": "",
     "malayalam": "The Department of Malayalam offers the BA (Hons) Malayalam programme and teaches Malayalam as a second language across undergraduate programmes. It aims at strong skills in standard Malayalam, awareness of Kerala's linguistic and cultural diversity, and appreciation of Malayalam literature.",
     "hindi": "The Department of Hindi teaches Hindi as an additional language to undergraduate students across the college.",
-    "botany-biotechnology": "The Department of Botany & Biotechnology offers BSc (Hons) Botany, combining plant science with biotechnology. Students learn through field trips, nature camps, on-job training and research projects, supported by DST-FIST laboratories, a botanical garden and a museum of preserved specimens. Faculty serve as approved research guides in Biotechnology.",
+    "botany": "The Department of Botany offers the BSc (Hons) Botany programme. Students learn through field trips, nature camps, on-job training and research projects, supported by DST-FIST laboratories, a botanical garden and a museum of preserved specimens.",
+    "biotechnology": "The Department of Biotechnology teaches Biotechnology to undergraduate students. Its teachers guide PhD research in Biotechnology at other research centres of Mahatma Gandhi University.",
+    "statistics": "The Department of Statistics teaches Statistics to undergraduate students.",
     "zoology": "The Department of Zoology offers the BSc (Hons) Zoology programme to about 110 students. Faculty serve as approved research guides in Zoology.",
     "psychology": "The Department of Psychology is the only aided Psychology department in the high ranges of Kerala. It offers BSc (Hons) Psychology, combining theory with laboratory work, field studies, workshops and interaction with experts, and runs monthly mental-health awareness programmes.",
     "physical-education": "The Department of Physical Education serves the whole college through indoor and outdoor sports, with a 4-acre ground for outdoor games and athletics, an indoor stadium and a fitness centre. Its teams have won many district, state and MG University titles, and students have reached national-level competition, particularly in volleyball.",
@@ -69,10 +71,10 @@ HISTORY = {
         "The Department of Hindi was founded in 1964 with Prof. N. V. Thomas (Head) and Prof. K. A. Sivaraman.",
         "Prof. E. J. Margaret became Head in 1989 and Dr. Elsy Augustine in 2000. Dr. Neerada Maria Kurian has headed the department since March 2018.",
     ],
-    "botany-biotechnology": [
+    "botany": [
         "The department traces its roots to 1964, when it taught Botany to pre-degree science students; from 1967 it offered Botany as a subsidiary subject for Zoology degree students.",
-        "It became a full department in 1999 with a BSc Botany programme (Model II) under Mahatma Gandhi University, pairing core Botany with Plant Biotechnology as a vocational subject, and was later renamed the Department of Botany & Biotechnology.",
-        "It ran a UGC add-on course in Plant Tissue Culture from 2015 to 2021 and was supported under the DBT Star College scheme from 2021 to 2025. In February 2026 Dr. Sr. Mariat George secured a patent.",
+        "It became a full department in 1999 with a BSc Botany programme (Model II) under Mahatma Gandhi University, pairing core Botany with Plant Biotechnology as a vocational subject, and was later renamed the Department of Botany & Biotechnology. Botany and Biotechnology are now separate departments.",
+        "It ran a UGC add-on course in Plant Tissue Culture from 2015 to 2021 and was supported under the DBT Star College scheme from 2021 to 2025. In February 2026 a patent by Dr. Sr. Mariat George was published.",
     ],
     "zoology": [
         "The department began in 1967 with 38 students under Prof. N. V. John, and its first BSc Zoology batch completed the programme in 1970.",
@@ -101,12 +103,12 @@ SCHOOLS_FULL = [
      "and History, MA Economics and a PhD programme in Economics. Its teachers edit the college journal New Man & Society and serve as research "
      "guides in History."),
     ("sciences", "School of Physical and Mathematical Sciences (SPMS)", "Sciences",
-     ["mathematics", "physics", "chemistry"],
-     "The School of Physical and Mathematical Sciences (SPMS) brings together three postgraduate and research departments — Mathematics & Statistics, Physics and Chemistry — each "
-     "offering BSc (Hons), MSc and PhD programmes. Its laboratories are supported by DST-FIST and KSCSTE, and were strengthened under the DBT Star College scheme (2021–2025)."),
+     ["mathematics", "physics", "chemistry", "statistics"],
+     "The School of Physical and Mathematical Sciences (SPMS) brings together three postgraduate and research departments — Mathematics, Physics and Chemistry — each "
+     "offering BSc (Hons), MSc and PhD programmes, and the Department of Statistics. Its laboratories are supported by DST-FIST and KSCSTE, and were strengthened under the DBT Star College scheme (2021–2025)."),
     ("life-sciences", "School of Life and Behavioural Sciences (SLBS)", "Life Sciences",
-     ["botany-biotechnology", "zoology", "psychology"],
-     "The School of Life and Behavioural Sciences (SLBS) brings together the Departments of Botany & Biotechnology, Zoology and Psychology, offering BSc (Hons) Botany, "
+     ["botany", "zoology", "psychology", "biotechnology"],
+     "The School of Life and Behavioural Sciences (SLBS) brings together the Departments of Botany, Zoology, Psychology and Biotechnology, offering BSc (Hons) Botany, "
      "Zoology and Psychology. The school has DST-FIST supported laboratories, a botanical garden and a museum of preserved specimens; its faculty "
      "serve as research guides in Biotechnology and Zoology, and Psychology is the only aided department of its kind in Kerala's high ranges."),
     ("commerce", "School of Commerce (SCOM)", "Commerce",

@@ -231,8 +231,8 @@ FAC_GROUPS = [
         ("Yoga centre", ["Yoga training by an instructor for students and staff.", "International Yoga Day is observed with NCC cadets and NSS volunteers.", "Director: Mr. Abin Wilson."], ""),
     ]),
     ("green", "Green campus", [
-        ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala.", "Students learn to identify medicinal plants and their uses in traditional systems of medicine."], "departments/botany-biotechnology.html"),
-        ("Butterfly garden", ["Set up with the Department of Social Forestry, Government of Kerala, for native and migratory butterflies at every life stage.", "Open to students and the local community."], "departments/botany-biotechnology.html"),
+        ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala.", "Students learn to identify medicinal plants and their uses in traditional systems of medicine."], "departments/botany.html"),
+        ("Butterfly garden", ["Set up with the Department of Social Forestry, Government of Kerala, for native and migratory butterflies at every life stage.", "Open to students and the local community."], "departments/botany.html"),
         ("26-acre campus", ["Green-campus, biodiversity and organic farming initiatives.", "Home to the botanical, herbal and butterfly gardens and the Pachathuruthu.", "Swachhta Campus committees of teachers look after cleanliness and green initiatives."], "about.html"),
     ]),
     ("student-life", "Student support and residence", [
@@ -363,7 +363,7 @@ DBT_STAR = {
              "of colleges with the potential for excellence.",
     "facts": [("Selected", "September 2021, under the Strengthening component"), ("Sanction", "HRD-11011/27/2021-HRD-DBT|dated 3 September 2021"),
               ("Grant", "₹63 lakh"), ("Period", "2021–2025 (completed)"), ("Programme Coordinator", "Dr. Anju T. R.")],
-    "departments": [("Botany & Biotechnology", "departments/botany-biotechnology.html"), ("Chemistry", "departments/chemistry.html"),
+    "departments": [("Botany", "departments/botany.html"), ("Biotechnology", "departments/biotechnology.html"), ("Chemistry", "departments/chemistry.html"),
                     ("Physics", "departments/physics.html"), ("Mathematics", "departments/mathematics.html")],
     "pdf": ("Assets acquired, 2022–23", "assets/uploads/2026/12/DETAILS-OF-EQUIPMENT-PROCURED-UNDER-DBT-STAR-COLLEGE-SCHEME-DURING-THE-PERIOD-2022.pdf"),
 }
@@ -383,7 +383,7 @@ RUSA = {
               "Granite flooring in the Science Block and on the staircases, and new tiles in some classrooms and in the "
               "administration block."],
     "labs": [("Chemistry", "departments/chemistry.html"), ("Zoology", "departments/zoology.html"), ("Physics", "departments/physics.html"),
-             ("Biotechnology", "departments/botany-biotechnology.html")],
+             ("Biotechnology", "departments/biotechnology.html")],
 }
 
 STRIDE = {
@@ -438,10 +438,10 @@ HOD_MESSAGES = {
     "economics": "The Department of Economics, a Research Centre of Mahatma Gandhi University, offers BA (Honours) and MA Economics. We train students to analyse real economic problems with sound theory and data, and we encourage research on questions that matter to Idukki and Kerala, from ecotourism to public policy.",
     "history": "The Department of History helps students understand the past in order to make sense of the present. Through the BA (Honours) programme, field visits and work on local and regional history, we develop careful reading of sources and a sense of responsibility for our heritage.",
     "political-science": "The Department of Political Science introduces students to the ideas of democracy, governance and citizenship. Through the courses we teach across programmes, we encourage informed and responsible participation in public life.",
-    "mathematics": "The Department of Mathematics & Statistics offers BSc (Honours), MSc Mathematics and a PhD as a Research Centre of Mahatma Gandhi University. We aim to build rigorous reasoning and problem-solving, and to show how mathematics and statistics shape science, technology and society. Research in the department covers graph theory and algebraic coding theory.",
+    "mathematics": "The Department of Mathematics offers BSc (Honours), MSc Mathematics and a PhD as a Research Centre of Mahatma Gandhi University. We aim to build rigorous reasoning and problem-solving, and to show how mathematics shapes science, technology and society. Research in the department covers graph theory and algebraic coding theory.",
     "physics": "The PG and Research Department of Physics, the college's oldest research centre, offers BSc (Honours), MSc and PhD programmes. With research in nanomaterials, photonics, microwave electronics, astrophysics and quantum transport, and an IUCAA Centre for Astronomy Research and Development on campus, we encourage students to learn physics by doing it.",
     "chemistry": "The PG and Research Department of Chemistry offers BSc (Honours), MSc and PhD programmes. In laboratories supported by DST-FIST and KSCSTE, our students and scholars work on biopolymers, clean-energy electrochemistry and nanomaterials. We combine strong fundamentals with hands-on research.",
-    "botany-biotechnology": "The Department of Botany & Biotechnology offers BSc (Honours) Botany, built on six decades of plant science at Newman. With the herbal and butterfly gardens and DST-FIST supported laboratories, we help students study plant life closely and apply it to health, agriculture and conservation.",
+    "botany": "The Department of Botany offers BSc (Honours) Botany, built on six decades of plant science at Newman. With the herbal and butterfly gardens and DST-FIST supported laboratories, we help students study plant life closely and apply it to health, agriculture and conservation.",
     "zoology": "The Department of Zoology offers BSc (Honours) Zoology. From laboratory work to field studies in the biodiversity-rich Western Ghats, we help students understand animal life and the environment, and prepare them for careers and higher studies in the life sciences.",
     "psychology": "The Department of Psychology offers BSc (Honours) Psychology. We help students understand human behaviour and mental health scientifically and with compassion, through classroom learning, practicals and work in the community.",
     "commerce": "The PG and Research Department of Commerce offers BCom (Honours), MCom Finance and Taxation and a PhD as a Research Centre of Mahatma Gandhi University. We prepare students for careers in finance, taxation, banking and business through strong fundamentals, practical exposure and the department's journal, Trade Wind.",
@@ -469,12 +469,12 @@ IG = "https://www.instagram.com/newmancollegeofficial/p/"
 INSTA_PUBS = [
     ("Jeena George and co-authors", "AI-enabled gas sensors for breath-based diagnostics: smart mask platforms toward personalized healthcare (review)", "RSC Advances", "2026", "physics", "Df80t8uPIRh", ["Dr. Jeena George"], "2026-11-20"),
     ("Georgekutty K. K. and co-authors", "Do mental health service users reliably report their clinical diagnoses and health histories in epidemiological surveys?", "Epidemiology and Psychiatric Sciences", "2026", "psychology", "Dfqluz0vKM5", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2026-11-13"),
-    ("Anju J. B., Alby Joseph", "Penalized logistic versus additive spline models for predicting academic failure: a repeated nested cross-validation study of discrimination and calibration", "International Journal of Mathematics and Statistics", "2026", "mathematics", "Dfql83_PLBH", ["Dr. Anju J. B.", "Ms. Alby Joseph"], "2026-11-13"),
+    ("Anju J. B., Alby Joseph", "Penalized logistic versus additive spline models for predicting academic failure: a repeated nested cross-validation study of discrimination and calibration", "International Journal of Mathematics and Statistics", "2026", "statistics", "Dfql83_PLBH", ["Dr. Anju J. B.", "Ms. Alby Joseph"], "2026-11-13"),
     ("Cincy George, Alex Joseph", "Electrolyte dependence of supercapacitive performance in Sr-rGO/ZnO nanocomposite electrodes: a comparative electrochemical study", "ChemistrySelect (Chemistry Europe)", "2026", "chemistry", "DfglSm5PZvH", ["Dr. Cincy George", "Dr. Alex Joseph"], "2026-11-09"),
     ("Biji M. P.", "Popular article", "Sathyadeepam", "2026", "malayalam", "Deasa3rvGnR", ["Prof. Dr. Sr. Biji M. P."], "2026-10-13"),
     ("Georgekutty K. K. and co-authors", "The interplay between internet addiction and academic procrastination: a gender-based analysis among students", "Psychological Science and Education", "2026", "psychology", "DeHe61qv1bj", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2026-10-05"),
     ("Cintil Jose Chirayil and co-authors", "Natural exopolysaccharides: introduction, structural classification, and importance as a nanobiomaterial (book chapter)", "Elsevier", "2026", "chemistry", "Dd_Cpc8PvxK", ["Dr. Cintil Jose Chirayil"], "2026-10-02"),
-    ("Mariat George and co-authors", "ZnS quantum dots stabilized by plant protein for biomedical applications", "Solid State Sciences (Elsevier)", "2026", "botany-biotechnology", "Dd-cT4avAis", ["Dr. Sr. Mariat George"], "2026-10-02"),
+    ("Mariat George and co-authors", "ZnS quantum dots stabilized by plant protein for biomedical applications", "Solid State Sciences (Elsevier)", "2026", "botany", "Dd-cT4avAis", ["Dr. Sr. Mariat George"], "2026-10-02"),
     ("Visakh Narayanan and co-authors", "Knots and non-orientable surfaces in 3-manifolds", "Contemporary Mathematics", "2026", "mathematics", "Dd-cSfJvA60", ["Dr. Visakh Narayanan"], "2026-10-02"),
     ("Souji S. and co-authors", "Avian diversity and distribution in selected urban and semi-urban sites of Thodupuzha, Idukki district, Kerala, India", "", "2026", "zoology", "Dd04b4NSg_3", ["Dr. Souji S."], "2026-09-28"),
     ("Xavier Kurian P.", "Digital village, new tourism (feature article, in Malayalam)", "Deepika (Samiksha)", "2026", "economics", "Dd0ofkQDxhE", ["Dr. Xavier Kurian P."], "2026-09-28"),
@@ -498,13 +498,13 @@ INSTA_MORE = [
     ("2026-11-04", "mgu-weightlifting-women-silver", "Silver medal in the MG University women's weightlifting championship",
      "Aneesha Ajith, first-year MCom, won the silver medal in the 57 kg category at the MG University Inter-Collegiate Weightlifting Championship held at Newman College.", "achievements", "DfTkcVFPyS0", "commerce"),
     ("2026-11-04", "rusa-big-idea-award", "₹2 lakh in the RUSA Big Idea Competition",
-     "Dr. Jaiby Cyriac and team were awarded ₹2 lakh for the innovative idea 'Eco-friendly waste biomass derived biopolymer' in Phase 2.0 of the RUSA-funded Big Idea Competition of the MGU Innovation Foundation, Mahatma Gandhi University.", "achievements", "DfTj7c1vZGa", "botany-biotechnology"),
+     "Dr. Jaiby Cyriac and team were awarded ₹2 lakh for the innovative idea 'Eco-friendly waste biomass derived biopolymer' in Phase 2.0 of the RUSA-funded Big Idea Competition of the MGU Innovation Foundation, Mahatma Gandhi University.", "achievements", "DfTj7c1vZGa", "botany"),
     ("2026-10-28", "phd-aby-thomas", "Dr. Aby Thomas awarded PhD",
      "Dr. Aby Thomas, Assistant Professor in the Department of Commerce, has been awarded the PhD after successfully defending his doctoral thesis.", "achievements", "DfCY-GCPk5g", "commerce"),
     ("2026-10-27", "state-roller-skating-silver", "Four silver medals at the Kerala State Roller Skating Championship",
      "Anjala Parveen Nizar, first-year BA English, won four silver medals at the Kerala State Roller Skating Championship at Perumbavoor (500 m rink, 1 lap road, 10K elimination rink and 5K point-to-point rink) and has been selected for the National Roller Skating Championship.", "achievements", "De_KbidP39J", "english"),
     ("2026-10-27", "kscste-pdf-technical-reviewer", "Dr. Anju T. R. named technical reviewer for KSCSTE",
-     "Dr. Anju T. R., Head of the Department of Biotechnology, has been recognised as a technical reviewer for the KSCSTE Post-Doctoral Fellowship Programme 2026.", "achievements", "De_H8XoPR6u", "botany-biotechnology"),
+     "Dr. Anju T. R., Head of the Department of Biotechnology, has been recognised as a technical reviewer for the KSCSTE Post-Doctoral Fellowship Programme 2026.", "achievements", "De_H8XoPR6u", "biotechnology"),
     ("2026-10-26", "state-junior-softball-gold", "Gold medal in the Kerala State Junior Softball Championship",
      "Rishil Krishna V. S., first-year BA History, was a member of the Thrissur team that won the gold medal at the Kerala State Junior Softball Championship at Kodungallur, 19–21 October 2026.", "achievements", "De9hrucvp73", "history"),
     ("2026-10-22", "phd-ajomy-maria-joseph", "Dr. Ajomy Maria Joseph awarded PhD",
@@ -561,7 +561,7 @@ ACH_KIND = {
 WEB_ACH = {
     "congratualtions-to-patent-publication": ("faculty", "zoology", "A patent by Dr. Souji S. of the Department of Zoology was published."),
     "congratulations-for-patent-publication": ("faculty", "zoology", "A patent by Dr. Souji S. of the Department of Zoology was published."),
-    "congratulations-to-dr-sr-mariat-george-for-securing-patent": ("faculty", "botany-biotechnology", "Dr. Sr. Mariat George of the Department of Botany & Biotechnology secured a patent."),
+    "congratulations-to-dr-sr-mariat-george-for-securing-patent": ("faculty", "botany", "A patent by Dr. Sr. Mariat George of the Department of Botany & Biotechnology was published."),
     "economics-department-elevated-as-research-centre": ("institutional", "economics", "The Department of Economics became a Research Centre of Mahatma Gandhi University."),
     "newman-college-excels-in-kirf-ranking": ("institutional", "", "Newman College secured the 21st rank in the Kerala Institutional Ranking Framework (KIRF) 2025."),
     "congratulations-to-placement-achieviers": ("students", "", "Students placed through the Placement Cell."),
@@ -576,13 +576,13 @@ FAC_UPDATES = [
     ("Mr. Biju Peter", "awards", "Completed 30 years of service as a college teacher (2026)."),
     ("Dr. Krishnakumar M. V.", "roles", "Director, Publication Division, and Executive Editor of New Man & Society."),
     ("Dr. Cintil Jose Chirayil", "roles", "Special volume editor, New Man & Society (2026)."),
-    ("Dr. Sr. Mariat George", "awards", "Patent secured (February 2026)."),
+    ("Dr. Sr. Mariat George", "awards", "Patent published (February 2026)."),
 ]
 
 # Newman teachers who are research guides at research centres of other colleges
 EXTERNAL_GUIDES = [
     ("Dr. M. V. Krishnakumar", "history", "History", "Research Centre, Union Christian College, Aluva (Mahatma Gandhi University)", [], "4 registered PhD candidates"),
-    ("Dr. Anju T. R.", "botany-biotechnology", "Plant biotechnology", "Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University)",
+    ("Dr. Anju T. R.", "biotechnology", "Biotechnology", "Research Centre in Biosciences, MES College, Marampally (Mahatma Gandhi University)",
      ["Sindhu Rachel Joy", "Livina Lazar", "Resiya Karim", "Rahimol Ramesh"], "4 part-time scholars, registered March 2023"),
 ]
 
@@ -601,7 +601,7 @@ SCHOLAR_ADD = [
 ]
 SCHOLAR_GUIDE = {}
 DISCIPLINE = {"english": "English", "economics": "Economics", "history": "History", "mathematics": "Mathematics", "physics": "Physics",
-              "chemistry": "Chemistry", "botany-biotechnology": "Botany and Biotechnology", "zoology": "Zoology", "commerce": "Commerce"}
+              "chemistry": "Chemistry", "botany": "Botany", "biotechnology": "Biotechnology", "statistics": "Statistics", "zoology": "Zoology", "commerce": "Commerce"}
 
 # Photos for clubs and units (from @newman_ncc and @newman_nss on Instagram, and the college website)
 CLUB_PHOTOS = {
@@ -723,7 +723,7 @@ OFFICIAL_FACULTY_ORDER = {
   "Dr. Anu Mary Joseph",
   "Dr. Robina Antony"
  ],
- "botany-biotechnology": [
+ "botany": [
   "Dr. Jaiby Cyriac",
   "Dr. Anju T. R.",
   "Dr. Sr. Mariat George",
@@ -804,8 +804,8 @@ SUCCESSION = {
     ],
 }
 # Former faculty added on request (25 November 2026)
-FORMER_ADD = {"chemistry": ["Dr. Bejoy Thomas †"], "botany-biotechnology": ["Prof. Dr. Saju Abraham"], "physical-education": ["Dr. Thomson Joseph"]}
-FORMER_GROUPS = {"mathematics": [("Statistics", ["Prof. Dr. Jane A. Luke", "Sr. Vincent Mary", "Dr. K. J. John"])]}
+FORMER_ADD = {"chemistry": ["Dr. Bejoy Thomas †"], "botany": ["Prof. Dr. Saju Abraham"], "physical-education": ["Dr. Thomson Joseph"]}
+FORMER_GROUPS = {}   # Statistics, once listed within Mathematics, is a department of its own (12 December 2026)
 RETIRED_ADD = {"Botany": ["Prof. Dr. Saju Abraham"], "Physical Education": ["Dr. Thomson Joseph"], "Statistics": ["Prof. Dr. Jane A. Luke", "Dr. K. J. John"]}
 
 # ---------------------------------------------------------------- University rank holders
@@ -814,22 +814,22 @@ RETIRED_ADD = {"Botany": ["Prof. Dr. Saju Abraham"], "Physical Education": ["Dr.
 # (level, year of the examination, rank, name, programme, department slug, score)
 # 2026: the college's rank-holder posters. 2009–2024: "Facets of History", Handbook & Calendar 2024–25, pp. 135–144.
 RANK_HOLDERS = [
-    ("UG", "2026", 2, "Anjaly Krishna", "BSc Botany", "botany-biotechnology", "CCPA 8.89"),
-    ("UG", "2026", 4, "Krishnapriya Biju", "BSc Botany", "botany-biotechnology", "CCPA 8.25"),
+    ("UG", "2026", 2, "Anjaly Krishna", "BSc Botany", "botany", "CCPA 8.89"),
+    ("UG", "2026", 4, "Krishnapriya Biju", "BSc Botany", "botany", "CCPA 8.25"),
     ("UG", "2026", 4, "Divya Sasi", "BSc Mathematics", "mathematics", "CCPA 9.37"),
     ("UG", "2026", 4, "Hannamol Sabu", "BSc Physics", "physics", "CCPA 9.36"),
-    ("UG", "2026", 5, "Akshara Rajan", "BSc Botany", "botany-biotechnology", "CCPA 8.06"),
+    ("UG", "2026", 5, "Akshara Rajan", "BSc Botany", "botany", "CCPA 8.06"),
     ("UG", "2026", 5, "Anand S. Chundattu", "BCom Computer Applications", "commerce-self-financing", "CCPA 7.89"),
     ("UG", "2026", 6, "Devika Sasi", "BSc Mathematics", "mathematics", "CCPA 9.32"),
     ("UG", "2026", 6, "Mariya Abraham", "BA English Language and Literature", "english", "CCPA 8.78"),
     ("UG", "2026", 6, "Amrutha Biju", "BSc Mathematics", "mathematics", "CCPA 9.32"),
-    ("UG", "2026", 7, "Devika Pavitran", "BSc Botany", "botany-biotechnology", "CCPA 7.88"),
+    ("UG", "2026", 7, "Devika Pavitran", "BSc Botany", "botany", "CCPA 7.88"),
     ("UG", "2026", 7, "Devika Santhosh", "BA Malayalam Language and Literature", "malayalam", "CCPA 8.62"),
-    ("UG", "2026", 8, "Abhijith P. K.", "BSc Botany", "botany-biotechnology", "CCPA 7.82"),
-    ("UG", "2026", 9, "Asha Vincent", "BSc Botany", "botany-biotechnology", "CCPA 7.79"),
+    ("UG", "2026", 8, "Abhijith P. K.", "BSc Botany", "botany", "CCPA 7.82"),
+    ("UG", "2026", 9, "Asha Vincent", "BSc Botany", "botany", "CCPA 7.79"),
     ("UG", "2026", 9, "Krupa Joseph", "BA History", "history", "CCPA 8.49"),
     ("UG", "2026", 10, "Bismi Naushad", "BA Economics", "economics", "CCPA 9.17"),
-    ("UG", "2026", 10, "Asna Fathima Kabeer", "BSc Botany", "botany-biotechnology", "CCPA 7.76"),
+    ("UG", "2026", 10, "Asna Fathima Kabeer", "BSc Botany", "botany", "CCPA 7.76"),
     ("UG", "2026", 10, "Rose Mary N. Antony", "BSc Mathematics", "mathematics", "CCPA 9.25"),
     ("UG", "2026", 10, "T. M. Sofia", "BA Malayalam Language and Literature", "malayalam", "CCPA 8.29"),
     ("UG", "2026", 10, "Nandhakishore J.", "BCom Computer Applications", "commerce-self-financing", "CCPA 7.49"),
@@ -846,27 +846,27 @@ RANK_HOLDERS = [
     ("PG", "2024", 1, "Krishnedu A.", "MSc Physics", "physics", ""),
     ("UG", "2024", 1, "Arya P. K.", "BCom Co-operation", "commerce-self-financing", ""),
     ("UG", "2024", 2, "Ameena K. S.", "BSc Zoology", "zoology", ""),
-    ("UG", "2024", 2, "Nandana Rajesh", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2024", 3, "Krishna T. K.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2024", 2, "Nandana Rajesh", "BSc Botany", "botany", ""),
+    ("UG", "2024", 3, "Krishna T. K.", "BSc Botany", "botany", ""),
     ("UG", "2024", 3, "Sajna Salim", "BSc Psychology", "psychology", ""),
     ("UG", "2024", 4, "Asna Navas", "BSc Chemistry", "chemistry", ""),
     ("UG", "2024", 5, "Pranav S. Narayan", "BSc Physics", "physics", ""),
     ("UG", "2023", 1, "Anjana John", "BCom Co-operation", "commerce-self-financing", ""),
-    ("UG", "2023", 2, "Vyshnavi Shaji", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2023", 3, "Sheethal Sugathan", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2023", 5, "Anjana P. S.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2023", 2, "Vyshnavi Shaji", "BSc Botany", "botany", ""),
+    ("UG", "2023", 3, "Sheethal Sugathan", "BSc Botany", "botany", ""),
+    ("UG", "2023", 5, "Anjana P. S.", "BSc Botany", "botany", ""),
     ("PG", "2022", 1, "Aleena Raju", "MSc Physics", "physics", ""),
     ("PG", "2022", 3, "Ammu V. Shaji", "MA Economics", "economics", ""),
     ("PG", "2022", 5, "Arya S.", "MSc Mathematics", "mathematics", ""),
     ("PG", "2022", 5, "Aneena Binoy", "MSc Physics", "physics", ""),
     ("PG", "2022", 5, "Don P. Thankachan *", "MA Economics", "economics", ""),
     ("PG", "2022", 8, "Anjaly P. Ashokan *", "MA Economics", "economics", ""),
-    ("UG", "2022", 1, "Aparna Anil", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2022", 2, "Varsha Benny", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2022", 3, "Hari Vijay", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2022", 4, "Ashmi Shyjan", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2022", 4, "Karthika Vijayan", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2022", 5, "Saranya Ravindran", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2022", 1, "Aparna Anil", "BSc Botany", "botany", ""),
+    ("UG", "2022", 2, "Varsha Benny", "BSc Botany", "botany", ""),
+    ("UG", "2022", 3, "Hari Vijay", "BSc Botany", "botany", ""),
+    ("UG", "2022", 4, "Ashmi Shyjan", "BSc Botany", "botany", ""),
+    ("UG", "2022", 4, "Karthika Vijayan", "BSc Botany", "botany", ""),
+    ("UG", "2022", 5, "Saranya Ravindran", "BSc Botany", "botany", ""),
     ("UG", "2022", 6, "Angel Mary Soy *", "BA Economics", "economics", ""),
     ("PG", "2021", 1, "Minziya K. S.", "MA Economics", "economics", ""),
     ("PG", "2020", 2, "Neenu Jose", "MSc Mathematics", "mathematics", ""),   # 2020, confirmed 28 November 2026
@@ -874,33 +874,33 @@ RANK_HOLDERS = [
     ("PG", "2021", 4, "Nimmy Ojus", "MCom", "commerce", ""),
     ("PG", "2021", 4, "Gopika R.", "MSc Physics", "physics", ""),
     ("PG", "2021", 5, "Dinta Baby", "MCom", "commerce", ""),
-    ("UG", "2021", 1, "Adheena Shiji", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2021", 2, "K. R. Poornima", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2021", 1, "Adheena Shiji", "BSc Botany", "botany", ""),
+    ("UG", "2021", 2, "K. R. Poornima", "BSc Botany", "botany", ""),
     ("UG", "2021", 2, "Aleena John", "BCom Computer Applications", "commerce-self-financing", ""),
     ("UG", "2021", 2, "Aiswaria Babu", "BCom Finance and Taxation", "commerce", ""),
-    ("UG", "2021", 3, "Elseena Thomas", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2021", 3, "Elseena Thomas", "BSc Botany", "botany", ""),
     ("UG", "2021", 3, "Kavya Saji", "BCom Finance and Taxation", "commerce", ""),
-    ("UG", "2021", 4, "Aswathy Francis", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2021", 4, "Aswathy Francis", "BSc Botany", "botany", ""),
     ("UG", "2021", 4, "Abin Jolly", "BA History", "history", ""),
     ("UG", "2021", 4, "Anu Benny", "BCom Computer Applications", "commerce-self-financing", ""),
-    ("UG", "2021", 5, "Vishnu K. B.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2021", 5, "Vishnu K. B.", "BSc Botany", "botany", ""),
     ("UG", "2021", 5, "Amala Rose Abraham", "BCom Finance and Taxation", "commerce", ""),
-    ("UG", "2020", 1, "Moncy Mol Issac", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2020", 2, "Sandra Suguthan", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2020", 3, "Aneena Joseph", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2020", 1, "Moncy Mol Issac", "BSc Botany", "botany", ""),
+    ("UG", "2020", 2, "Sandra Suguthan", "BSc Botany", "botany", ""),
+    ("UG", "2020", 3, "Aneena Joseph", "BSc Botany", "botany", ""),
     ("UG", "2020", 3, "Neol Graceson", "BA English Literature and Communication Studies", "", ""),
-    ("UG", "2020", 4, "Shamila K. S.", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2020", 5, "Rose Mary Jose", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2020", 4, "Shamila K. S.", "BSc Botany", "botany", ""),
+    ("UG", "2020", 5, "Rose Mary Jose", "BSc Botany", "botany", ""),
     ("PG", "2019", 1, "Ann Maria Roy", "MSc Physics", "physics", ""),
     ("PG", "2019", 4, "Sr. Jennifer Jose", "MSc Physics", "physics", ""),
     ("PG", "2019", 10, "Laya Maria Jaison *", "MA Economics", "economics", ""),
     ("UG", "2019", 1, "Vishnu Satheesh", "BCom", "commerce", ""),
     ("UG", "2019", 1, "Unnimaya R.", "BSc Physics", "physics", ""),
     ("UG", "2019", 1, "Bismi Nizar", "BA English Literature and Communication Studies", "", ""),
-    ("UG", "2019", 1, "Veena Vinod", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2019", 2, "Ashna Shaji", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2019", 2, "Neethu Gopal", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2019", 4, "Ansiya Jabbar", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2019", 1, "Veena Vinod", "BSc Botany", "botany", ""),
+    ("UG", "2019", 2, "Ashna Shaji", "BSc Botany", "botany", ""),
+    ("UG", "2019", 2, "Neethu Gopal", "BSc Botany", "botany", ""),
+    ("UG", "2019", 4, "Ansiya Jabbar", "BSc Botany", "botany", ""),
     ("PG", "2018", 1, "Akhila G.", "MA Economics", "economics", ""),
     ("PG", "2018", 1, "Leena James", "MA English", "english", ""),
     ("PG", "2018", 3, "Ashina Nazeer", "MA Economics", "economics", ""),
@@ -909,13 +909,13 @@ RANK_HOLDERS = [
     ("PG", "2018", 5, "Sreemol Rajan", "MSc Mathematics", "mathematics", ""),
     ("PG", "2018", 6, "Jimy Joy *", "MA Economics", "economics", ""),
     ("PG", "2018", 7, "Teenumol Tomy *", "MA Economics", "economics", ""),
-    ("UG", "2018", 1, "Krishna Haridas", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2018", 2, "Nithin Joseph", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2018", 2, "Riya Rose George", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2018", 1, "Krishna Haridas", "BSc Botany", "botany", ""),
+    ("UG", "2018", 2, "Nithin Joseph", "BSc Botany", "botany", ""),
+    ("UG", "2018", 2, "Riya Rose George", "BSc Botany", "botany", ""),
     ("UG", "2018", 2, "Bismi Ibrahim", "BA Malayalam", "malayalam", ""),
     ("PG", "2017", 3, "Jipsa Joseph", "MSc Chemistry", "chemistry", ""),
     ("PG", "2017", 5, "Sudeesh T. P.", "MSc Physics", "physics", ""),
-    ("UG", "2017", 1, "Gopika M.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2017", 1, "Gopika M.", "BSc Botany", "botany", ""),
     ("UG", "2017", 3, "Bibina Vimala Babu", "BSc Zoology", "zoology", ""),
     ("UG", "2017", 4, "Anju Treesa Jose", "BSc Chemistry", "chemistry", ""),
     ("UG", "2017", 4, "Navya Biju", "BSc Physics", "physics", ""),
@@ -925,7 +925,7 @@ RANK_HOLDERS = [
     ("PG", "2012", 3, "Rubiya K. A.", "MA English", "english", ""),
     ("PG", "2012", 4, "Fathima Begam", "MA English", "english", ""),
     ("UG", "2011", 1, "Minu Mary Joe", "BSc Mathematics", "mathematics", ""),
-    ("UG", "2011", 3, "Aswathy Udayan", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2011", 3, "Aswathy Udayan", "BSc Botany", "botany", ""),
     ("UG", "2010", 2, "Asha Chandran T. C.", "BSc Mathematics", "mathematics", ""),
     ("PG", "2009", 2, "Jeena Joy", "MSc Mathematics", "mathematics", ""),
 ]
@@ -938,7 +938,7 @@ def _nf(slug, name, desig, qual, sl):
 NEW_FACULTY += [
     _nf("chemistry", "Dr. Sr. Nitha T. V.", "Assistant Professor on Contract", "MSc, PhD (Chemistry)", "dr-sr-nitha-t-v"),
     _nf("zoology", "Ms. Alison Shaji Jacob", "Assistant Professor on Contract", "MSc, NET", "alison-shaji-jacob"),
-    _nf("botany-biotechnology", "Ms. Veena Vinod", "Assistant Professor on Contract", "MSc, NET", "veena-vinod"),
+    _nf("botany", "Ms. Veena Vinod", "Assistant Professor on Contract", "MSc, NET", "veena-vinod"),
     _nf("history", "Mr. Sandeep Sabu", "Assistant Professor on Contract", "MA, BEd, SET", "sandeep-sabu"),
     _nf("commerce-self-financing", "Ms. Rose Mary Paul", "Assistant Professor on Contract", "MCom, BEd, SET", "rose-mary-paul"),
     _nf("commerce-self-financing", "Ms. Geethumol Suren", "Assistant Professor on Contract", "MA", "geethumol-suren"),
@@ -1047,7 +1047,7 @@ for _k, _n in (("managers", "Rev. Msgr. Mathew Vellankal"), ("bursars", "Rev. Fr
 FAC_PHOTOS = {"Botanical garden": ("site/botanical-garden.jpg", "Entrance to the botanical garden")}   # lab and computer-lab photos removed (4 December 2026)
 for _g in FAC_GROUPS:
     if _g[0] == "green":
-        _g[2][:0] = [("Botanical garden", ["A botanical garden with labelled plants, used for teaching and field study by the Department of Botany.", "Coordinator: Dr. Jaiby Cyriac. Joint Convener: Dr. Sr. Mariat George."], "departments/botany-biotechnology.html"),
+        _g[2][:0] = [("Botanical garden", ["A botanical garden with labelled plants, used for teaching and field study by the Department of Botany.", "Coordinator: Dr. Jaiby Cyriac. Joint Convener: Dr. Sr. Mariat George."], "departments/botany.html"),
                      ("Pachathuruthu (green islet)", ["A Pachathuruthu, a small patch of native vegetation planted under the Haritha Kerala Mission.", "Native trees and plants that give shelter to birds, insects and other small wildlife.", "Received the Best Pachathuruthu Award of the Haritha Kerala Mission, Government of Kerala, on 16 September 2025.", "Coordinator: Dr. Jaiby Cyriac, with Dr. Sr. Bincy C. J., Dr. Sr. Mariat George and Dr. Ratheesh E. R."], "")]
         _g[2].extend([("Solar power and rainwater recharging", ["Solar power system on campus.", "Rainwater recharging to replenish groundwater.", "Both are coordinated by Fr. Benson N. Antony."], ""),
                       ("Waste management", ["Waste is sorted and managed on campus, coordinated by Dr. Cintil Jose Chirayil.", "A plastic shredding unit, coordinated by Dr. Alex Joseph.", "Vermicomposting, coordinated by Dr. Bany Joy."], ""),
@@ -1064,12 +1064,12 @@ PLACEMENTS = [
 
 # 2025 ranks: Handbook & Calendar 2026–27, "Facets of History" (ranks I–V), and the college's Instagram posts
 RANK_HOLDERS += [
-    ("UG", "2025", 1, "Anamika Shine", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2025", 1, "Anamika Shine", "BSc Botany", "botany", ""),
     ("UG", "2025", 1, "Sana Fathima", "BSc Chemistry", "chemistry", ""),
-    ("UG", "2025", 2, "Induja R.", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2025", 2, "Bhagyasree Lakshmanan", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2025", 2, "Induja R.", "BSc Botany", "botany", ""),
+    ("UG", "2025", 2, "Bhagyasree Lakshmanan", "BSc Botany", "botany", ""),
     ("UG", "2025", 3, "Anjaly Anil", "BSc Chemistry", "chemistry", ""),
-    ("UG", "2025", 4, "Lakshmiprabha P. S.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2025", 4, "Lakshmiprabha P. S.", "BSc Botany", "botany", ""),
     ("UG", "2025", 4, "Dhanyasree S.", "BCom Co-operation", "commerce-self-financing", ""),
     ("UG", "2025", 5, "Austin Jose", "BSc Physics", "physics", ""),
     ("PG", "2025", 7, "Aiswarya V. Suresh", "MA Economics", "economics", ""),
@@ -1092,16 +1092,16 @@ INSTA_PUBS += [
     ("Xavier Kurian P., Divya James, Beena Deepthi Louis, Deepa Abraham, Sandhyamol V. S.", "Chapter in the edited book Climate Change and Public Health", "", "2026", "economics", "Dak3GU1viQI", ["Dr. Xavier Kurian P.", "Dr. Divya James", "Dr. Beena Deepthi Louis", "Ms. Deepa Abraham", "Ms. Sandhya Mol V. S."], "2026-07-09"),
     ("Georgekutty K. K. and co-authors", "Article in a Springer journal (Q1, Scopus-indexed)", "Springer", "2026", "psychology", "DZ4MZPOPVz5", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2026-06-22"),
     ("Robina Antony and co-authors", "Research article in a peer-reviewed journal", "", "2026", "chemistry", "DZ2jN_lPFoR", ["Dr. Robina Antony"], "2026-06-21"),
-    ("Mariat George and co-authors", "Article in a Springer publication", "Springer", "2026", "botany-biotechnology", "DZ2jPqwv66u", ["Dr. Sr. Mariat George"], "2026-06-21"),
+    ("Mariat George and co-authors", "Article in a Springer publication", "Springer", "2026", "botany", "DZ2jPqwv66u", ["Dr. Sr. Mariat George"], "2026-06-21"),
     ("Biji M. P.", "Popular article", "Sathyadeepam", "2026", "malayalam", "DZrFnlevKqo", ["Prof. Dr. Sr. Biji M. P."], "2026-06-17"),
     ("Biju Peter, Cintil Jose Chirayil and co-authors", "Surface modification techniques for nanocellulose from synthesis to high-performance composites (Chapter 10, Processing of Nanocellulose and Nanocellulose-Based Composites)", "Elsevier", "2026", "chemistry", "DZKKX0GP0io", ["Mr. Biju Peter", "Dr. Cintil Jose Chirayil"], "2026-06-04"),
-    ("Anju T. R. and co-authors", "Anti-microbial activities through nanostructures", "Springer", "2026", "botany-biotechnology", "DZKPBjvPIYu", ["Dr. Anju T. R."], "2026-06-04"),
+    ("Anju T. R. and co-authors", "Anti-microbial activities through nanostructures", "Springer", "2026", "biotechnology", "DZKPBjvPIYu", ["Dr. Anju T. R."], "2026-06-04"),
     ("Neerada Maria Kurian", "Article in a peer-reviewed journal (Hindi)", "", "2026", "hindi", "DZKKL6VPV0e", ["Dr. Neerada Maria Kurian"], "2026-06-04"),
     ("Roshny Roy, Alex Joseph and co-authors", "Chemically modified MoS2–Ag nanocomposite for electrochemical sensing of acetaminophen", "Journal of Cluster Science", "2026", "chemistry", "DWDfrwiD3AA", ["Dr. Alex Joseph"], "2026-03-19"),
     ("Sandeep Sabu", "Digital history and AI: revolutionising historiography for the modern age", "Journal of South Indian History (UGC-CARE)", "2026", "history", "DVyWTJsj5p3", ["Mr. Sandeep Sabu"], "2026-03-12"),
     ("Alex Joseph and co-authors", "Two research papers in peer-reviewed journals", "", "2026", "chemistry", "DVyb2jLj8rp", ["Dr. Alex Joseph"], "2026-03-12"),
     ("Tony George", "Politics, policy, and environmental justice: post-independence India's trajectory of environmental governance", "Peer-reviewed journal", "2026", "political-science", "DVs0RmZDyat", ["Mr. Tony George"], "2026-03-10"),
-    ("Anju T. R., Rosemary Jose", "Bio-synthesis of silver nanoparticles using Azadirachta indica leaf extract and its effects on plant and microbial growth", "Elsevier", "2026", "botany-biotechnology", "DViAfmYD_Dy", ["Dr. Anju T. R."], "2026-03-06"),
+    ("Anju T. R., Rosemary Jose", "Bio-synthesis of silver nanoparticles using Azadirachta indica leaf extract and its effects on plant and microbial growth", "Elsevier", "2026", "biotechnology", "DViAfmYD_Dy", ["Dr. Anju T. R."], "2026-03-06"),
     ("Simi N. J., Jeen Maria Mathews and co-authors", "Research article in an Elsevier journal", "Elsevier", "2026", "physics", "DVdR065DzVN", ["Dr. Sr. Simi N. J.", "Dr. Jeen Maria Mathews"], "2026-03-04"),
     ("Alex Joseph and co-authors", "Research article in a peer-reviewed international journal", "", "2026", "chemistry", "DVGp2cRj4T6", ["Dr. Alex Joseph"], "2026-02-23"),
     ("Subin Jose and co-authors", "Article in an international journal", "", "2026", "physics", "DU93unYD2ho", ["Dr. Subin Jose"], "2026-02-20"),
@@ -1116,20 +1116,20 @@ INSTA_PUBS += [
     ("Georgekutty K. K. and co-authors", "Article in a Q1 international journal", "", "2026", "psychology", "DTe2Aobj1Pm", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2026-01-14"),
     ("Jerome K. Jose", "Article in the International Journal of Multicultural Literature", "International Journal of Multicultural Literature", "2026", "english", "DTHE7-zj8KC", ["Dr. Jerome K. Jose"], "2026-01-05"),
     ("Ratheesh E. R.", "Research article on rural economic studies in an international peer-reviewed journal (Web of Science)", "", "2025", "economics", "DRgkvgeD4tj", ["Dr. Ratheesh E. R."], "2025-11-26"),
-    ("Anju T. R., Simi N. J. and co-authors", "Research article in a Q1 journal (impact factor 5.1)", "", "2025", "botany-biotechnology", "DRd8eROj0gx", ["Dr. Anju T. R.", "Dr. Sr. Simi N. J."], "2025-11-25"),
+    ("Anju T. R., Simi N. J. and co-authors", "Research article in a Q1 journal (impact factor 5.1)", "", "2025", "biotechnology", "DRd8eROj0gx", ["Dr. Anju T. R.", "Dr. Sr. Simi N. J."], "2025-11-25"),
     ("Georgekutty K. K. and co-authors", "Article in the Journal of Psychiatric Research", "Journal of Psychiatric Research (Elsevier, Q1)", "2025", "psychology", "DRUIuR0D2ib", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2025-11-21"),
-    ("Jaiby Cyriac, Merin Jose, Sudheesh T. P., Indu Sebastian, Simi N. J., Anju T. R.", "Articles in journals including Springer", "Springer and other publishers", "2025", "botany-biotechnology", "DQzDmB2Dz38", ["Dr. Jaiby Cyriac", "Dr. Indu Sebastian", "Dr. Sr. Simi N. J.", "Dr. Anju T. R."], "2025-11-08"),
+    ("Jaiby Cyriac, Merin Jose, Sudheesh T. P., Indu Sebastian, Simi N. J., Anju T. R.", "Articles in journals including Springer", "Springer and other publishers", "2025", "botany", "DQzDmB2Dz38", ["Dr. Jaiby Cyriac", "Dr. Indu Sebastian", "Dr. Sr. Simi N. J.", "Dr. Anju T. R."], "2025-11-08"),
     ("Georgekutty K. K. and co-authors", "Eco-anxiety without borders", "Scopus-indexed journal", "2025", "psychology", "DP0lKcDD-pR", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2025-10-15"),
-    ("Saju Abraham and co-authors", "Traditional herbal remedies for jaundice among tribal communities in Idukki district of Kerala state in India", "", "2025", "botany-biotechnology", "DP0XYI2D2Zt", [], "2025-10-15"),
-    ("Anju T. R. and co-authors", "Chapter in Harnessing Quorum Quenching for Disease Management", "", "2025", "botany-biotechnology", "DP0Jsp5DxYw", ["Dr. Anju T. R."], "2025-10-15"),
-    ("Jaiby Cyriac and co-authors", "Waste-derived biopolymer-based nanoparticle application in agriculture", "", "2025", "botany-biotechnology", "DPz_TUdjwIX", ["Dr. Jaiby Cyriac"], "2025-10-15"),
-    ("Anju T. R. (editor), Jaiby Cyriac, Mariat George", "Chapters in a Springer book edited by Dr. Anju T. R.", "Springer", "2025", "botany-biotechnology", "DOx3CdwkoYN", ["Dr. Anju T. R.", "Dr. Jaiby Cyriac", "Dr. Sr. Mariat George"], "2025-09-19"),
-    ("Anju T. R., Rosemary Jose", "Scholarly article", "Cambridge Scholars Publishing", "2025", "botany-biotechnology", "DOvd-5BD_k3", ["Dr. Anju T. R."], "2025-09-18"),
+    ("Saju Abraham and co-authors", "Traditional herbal remedies for jaundice among tribal communities in Idukki district of Kerala state in India", "", "2025", "botany", "DP0XYI2D2Zt", [], "2025-10-15"),
+    ("Anju T. R. and co-authors", "Chapter in Harnessing Quorum Quenching for Disease Management", "", "2025", "biotechnology", "DP0Jsp5DxYw", ["Dr. Anju T. R."], "2025-10-15"),
+    ("Jaiby Cyriac and co-authors", "Waste-derived biopolymer-based nanoparticle application in agriculture", "", "2025", "botany", "DPz_TUdjwIX", ["Dr. Jaiby Cyriac"], "2025-10-15"),
+    ("Anju T. R. (editor), Jaiby Cyriac, Mariat George", "Chapters in a Springer book edited by Dr. Anju T. R.", "Springer", "2025", "botany", "DOx3CdwkoYN", ["Dr. Anju T. R.", "Dr. Jaiby Cyriac", "Dr. Sr. Mariat George"], "2025-09-19"),
+    ("Anju T. R., Rosemary Jose", "Scholarly article", "Cambridge Scholars Publishing", "2025", "biotechnology", "DOvd-5BD_k3", ["Dr. Anju T. R."], "2025-09-18"),
     ("Subin Jose and co-authors", "Research article in Atmospheric Research", "Atmospheric Research (Elsevier)", "2025", "physics", "DOVF79KDP18", ["Dr. Subin Jose"], "2025-09-08"),
-    ("Anju T. R. (editor); chapters by Cintil Jose Chirayil, Alex Joseph, Cincy George, Anu Mary Joseph and others", "Green Nanotechnology Applications for Ecosystem Sustainability (edited book)", "Springer", "2025", "botany-biotechnology", "DOU9OEUj6gl", ["Dr. Anju T. R.", "Dr. Cintil Jose Chirayil", "Dr. Alex Joseph", "Dr. Cincy George", "Dr. Anu Mary Joseph"], "2025-09-08"),
+    ("Anju T. R. (editor); chapters by Cintil Jose Chirayil, Alex Joseph, Cincy George, Anu Mary Joseph and others", "Green Nanotechnology Applications for Ecosystem Sustainability (edited book)", "Springer", "2025", "biotechnology", "DOU9OEUj6gl", ["Dr. Anju T. R.", "Dr. Cintil Jose Chirayil", "Dr. Alex Joseph", "Dr. Cincy George", "Dr. Anu Mary Joseph"], "2025-09-08"),
     ("Georgekutty K. K. and co-authors", "Exploring the triad of cyberloafing, creativity, and stress", "Scopus-indexed journal", "2025", "psychology", "DM2zRu8PfLN", ["Dr. Fr. Georgekutty Kochuchakkalackal"], "2025-08-02"),
-    ("Anju T. R. and co-authors", "Research article in Archives of Microbiology", "Archives of Microbiology (Springer)", "2025", "botany-biotechnology", "DM2y6Lyv2WW", ["Dr. Anju T. R."], "2025-08-02"),
-    ("Anju T. R., Cintil Jose Chirayil and co-authors", "Research article in an Elsevier journal", "Elsevier", "2025", "botany-biotechnology", "DK1DeC8PLGe", ["Dr. Anju T. R.", "Dr. Cintil Jose Chirayil"], "2025-06-13"),
+    ("Anju T. R. and co-authors", "Research article in Archives of Microbiology", "Archives of Microbiology (Springer)", "2025", "biotechnology", "DM2y6Lyv2WW", ["Dr. Anju T. R."], "2025-08-02"),
+    ("Anju T. R., Cintil Jose Chirayil and co-authors", "Research article in an Elsevier journal", "Elsevier", "2025", "biotechnology", "DK1DeC8PLGe", ["Dr. Anju T. R.", "Dr. Cintil Jose Chirayil"], "2025-06-13"),
 ]
 # Patents by Dr. Souji S. (Department of Zoology), from the college's Instagram posts
 SOUJI_PATENTS = [
@@ -1164,13 +1164,13 @@ RANK_HOLDERS += [
     ("UG", "2025", 6, "Manikandan V. M.", "BSc Physics", "physics", ""),
     ("UG", "2025", 6, "Aayisha Fathima M. N.", "BCom Finance and Taxation", "commerce", ""),
     ("UG", "2025", 7, "Gifty Francis", "BSc Physics", "physics", ""),
-    ("UG", "2025", 7, "Hasna Sulphikar", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2025", 7, "Hasna Sulphikar", "BSc Botany", "botany", ""),
     ("UG", "2025", 7, "Jisna Jose", "BSc Chemistry", "chemistry", ""),
     ("UG", "2025", 8, "Sr. Anju Sunny", "BA Malayalam", "malayalam", ""),
     ("UG", "2025", 8, "Liya Maria Seby", "BCom Finance and Taxation", "commerce", ""),
-    ("UG", "2025", 8, "Nayana E. S.", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2025", 8, "Anupama Sajeevan", "BSc Botany", "botany-biotechnology", ""),
-    ("UG", "2025", 9, "Gopika J. K.", "BSc Botany", "botany-biotechnology", ""),
+    ("UG", "2025", 8, "Nayana E. S.", "BSc Botany", "botany", ""),
+    ("UG", "2025", 8, "Anupama Sajeevan", "BSc Botany", "botany", ""),
+    ("UG", "2025", 9, "Gopika J. K.", "BSc Botany", "botany", ""),
     ("UG", "2025", 9, "Fidha Fathima E. S.", "BSc Mathematics", "mathematics", ""),
 ]
 
@@ -1254,7 +1254,7 @@ FAC_PHOTOS.update({
 CLUB_PHOTOS["nss"].append(("assets/photos/site/nss-house-keys", "NSS volunteers at the handing over of the keys of a house", ""))
 # Photographs on a department page (Activities & facilities > Gallery): (path without .jpg, caption)
 DEPT_PHOTOS = {
-    "botany-biotechnology": [("assets/photos/site/botanical-garden-path", "A path through the college botanical garden"),
+    "botany": [("assets/photos/site/botanical-garden-path", "A path through the college botanical garden"),
                              ("assets/photos/site/flora-book", "Copies of the book The Flora: Newman Campus Flora")],
 }
 # Captioned photographs at the top of the photo gallery
@@ -1418,7 +1418,7 @@ DEPT_HIGHLIGHTS_ADD.setdefault("mathematics", []).append("Chief Minister's Vidya
 for _s, _h in [
     ("physics", "INSPIRE Scholarship for Higher Education (SHE), ₹3 lakh (2026): Nasrin Fathima (II BSc Physics Honours)."),
     ("physics", "Chief Minister's Vidyarthi Prathibha Puraskaram 2025–26 (₹1 lakh): Amrutha Money (BSc Physics, 2020–23)."),
-    ("botany-biotechnology", "Chief Minister's Vidyarthi Prathibha Puraskaram 2025–26 (₹1 lakh): Lakshmi T. S. (BSc Botany, 2020–23)."),
+    ("botany", "Chief Minister's Vidyarthi Prathibha Puraskaram 2025–26 (₹1 lakh): Lakshmi T. S. (BSc Botany, 2020–23)."),
     ("english", "Chief Minister's Vidyarthi Prathibha Puraskaram 2025–26 (₹1 lakh): Mariatte Mathew and Riya Raigin (BA English, 2020–23) and Srinath Suresh (BA English, 2021–24)."),
     ("english", "Chief Minister's Research Fellowship for Minorities, ₹7,20,000 each (2026): Fathima Begum and Jerin Jose, PhD scholars guided by Dr. Bijimol Thomas."),
     ("commerce", "Chief Minister's Vidyarthi Prathibha Puraskaram 2025–26 (₹1 lakh): Krishnendhu P. Raj, Aiswarya Babu, Renju Rajan and Deena Benny (BCom Finance and Taxation, 2020–23)."),
@@ -1443,15 +1443,15 @@ INSTA_PUBS += [
     ("Saju Abraham, Princy Jacob, Krishnakumar M. V., Xavier Kurian P., Bany Joy, Deepa Abraham, Ratheesh E. R., Sandhyamol V. S., Sandeep Sabu",
      "Articles in Navigating the Future: Integrating Ecology, Sustainable Development and Global Economic Growth (edited by Dr. Krishnakumar M. V., Mr. Xavier Kurian P. and Dr. Bany Joy)",
      "", "2026", "economics", "DUalYHoD_Oo", ["Dr. Princy Jacob", "Dr. Krishnakumar M. V.", "Dr. Xavier Kurian P.", "Dr. Bany Joy", "Ms. Deepa Abraham", "Dr. Ratheesh E. R.", "Ms. Sandhya Mol V. S.", "Mr. Sandeep Sabu"], "2026-02-06"),
-    ("Jaiby Cyriac (editor)", "Edited textbook for the fourth-semester elective course of the FYUGP BSc Botany (Honours)", "", "2025", "botany-biotechnology", "DRylwznj1_V", ["Dr. Jaiby Cyriac"], "2025-12-03"),
+    ("Jaiby Cyriac (editor)", "Edited textbook for the fourth-semester elective course of the FYUGP BSc Botany (Honours)", "", "2025", "botany", "DRylwznj1_V", ["Dr. Jaiby Cyriac"], "2025-12-03"),
 ]
 
 # Patents
 IPR["achievements"] = [("Patent awarded to Dr. Sr. Mariat George, Department of Botany & Biotechnology, for “An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control” (February 2026)."
                         if x.startswith("Patent secured by Dr. Sr. Mariat George") else x) for x in IPR["achievements"]] + [
     "Indian patent by Dr. Sr. Simi N. J., Department of Physics, “Multifunctional UV-protective fluorescent nanocomposite coating for automotive interior surfaces”, published and registered (July 2026)."]
-FAC_UPDATES[:] = [((n, f, "Patent awarded for “An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control” (February 2026).")
-                   if (n, f, t) == ("Dr. Sr. Mariat George", "awards", "Patent secured (February 2026).") else (n, f, t)) for n, f, t in FAC_UPDATES]
+FAC_UPDATES[:] = [((n, f, "Patent “An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control” published (February 2026).")
+                   if (n, f, t) == ("Dr. Sr. Mariat George", "awards", "Patent published (February 2026).") else (n, f, t)) for n, f, t in FAC_UPDATES]
 FAC_UPDATES += [
     ("Dr. Sr. Simi N. J.", "awards", "Indian patent “Multifunctional UV-protective fluorescent nanocomposite coating for automotive interior surfaces”, published and registered (July 2026)."),
     ("Dr. Beena Deepthi Louis", "awards", "Awarded the PhD (viva voce, July 2026)."),
@@ -1472,7 +1472,7 @@ INSTA_MORE += [
     ("2026-11-27", "senior-national-tug-of-war-gold-palghar", "Gold at the Senior National Tug of War Championships, Palghar",
      "Eight Newman students were in the team that won the gold medal at the 39th Senior Tug of War National Championships (Outdoor and Beach, for men and women), the Pt. Gautam Kaul Cup 2026–27, held at Palghar, Maharashtra, from 25 to 28 November 2026: Devika Biju, Ajina K. K., Angel Paul, Reshma T. B. and Anishma Manoj (first-year BA History), Ashmi Theresa Shaji (third-year BSc Psychology), Sara Nazrin K. A. (third-year BA History) and Alfiya C. S. (third-year BA Economics).", "achievements", "DgPwor_v-yk", "history"),
     ("2026-11-26", "capacity-building-biology-teachers", "Two-day capacity building programme for higher secondary biology teachers",
-     "The Department of Botany and Biotechnology held a two-day capacity building programme for higher secondary school biology teachers on 26 and 27 November 2026, with the support of the National Academy of Sciences, India (Kerala Chapter). V. Rev. Msgr. Dr. Pius Malekandathil, Manager, inaugurated it, and Rev. Fr. Mathew M. Mundackal, Secretary of the Corporate Educational Agency, Diocese of Kothamangalam, gave the keynote address. Sessions were held in Pannakkottil Hall and the Biotechnology and Cell and Molecular Biology laboratories.", "events", "DgMN8JOvHUa", "botany-biotechnology"),
+     "The Department of Botany and Biotechnology held a two-day capacity building programme for higher secondary school biology teachers on 26 and 27 November 2026, with the support of the National Academy of Sciences, India (Kerala Chapter). V. Rev. Msgr. Dr. Pius Malekandathil, Manager, inaugurated it, and Rev. Fr. Mathew M. Mundackal, Secretary of the Corporate Educational Agency, Diocese of Kothamangalam, gave the keynote address. Sessions were held in Pannakkottil Hall and the Biotechnology and Cell and Molecular Biology laboratories.", "events", "DgMN8JOvHUa", "botany"),
     ("2026-11-24", "idukki-oral-history-repository", "Idukki Oral History Repository inaugurated",
      "Hon. Minister Adv. Sunny Joseph inaugurated the Idukki Oral History Repository at Newman College. The repository will document, preserve and share the stories, lived experiences and historical memories of Idukki for future generations.", "events", "DgHMXwMvGsh", "history"),
     ("2026-11-24", "psychology-interaction-with-professionals", "The Psychology Beyond Theories: an interaction with professionals",
@@ -1510,7 +1510,7 @@ INSTA_MORE += [
     ("2026-02-26", "biju-peter-mgu-academic-council", "Prof. Biju Peter elected to the MG University Academic Council",
      "Prof. Biju Peter, Vice-Principal and Head of the Department of Chemistry, was elected to the Academic Council of Mahatma Gandhi University.", "achievements", "DVOmpwUj7Xj", "chemistry"),
     ("2026-02-23", "rose-mary-jose-oral-presentation-prize", "Second prize for best oral presentation at AOSMC",
-     "Rose Mary Jose of the Department of Biotechnology won second prize for the best oral presentation at the International e-Conference on Advances in Organic Synthesis and Medicinal Chemistry (AOSMC), mentored by Dr. Anju T. R.", "achievements", "DVFyub6j5k9", "botany-biotechnology"),
+     "Rose Mary Jose of the Department of Biotechnology won second prize for the best oral presentation at the International e-Conference on Advances in Organic Synthesis and Medicinal Chemistry (AOSMC), mentored by Dr. Anju T. R.", "achievements", "DVFyub6j5k9", "biotechnology"),
     ("2026-02-16", "phd-defence-rubiah-m-h", "PhD open defence: Rubiah M. H. (Chemistry)",
      "Rubiah M. H., research scholar in Chemistry, completed her PhD open defence. She is the first scholar of her guide, Dr. Bejoy Thomas, and the second doctoral candidate of the Research Department of Chemistry.", "research", "DU0w9x7jwLN", "chemistry"),
     ("2026-02-11", "cm-research-fellowship-minorities", "Chief Minister's Research Fellowship for Minorities for three PhD scholars",
@@ -1528,7 +1528,7 @@ INSTA_MORE += [
     ("2025-12-17", "csm-handwritten-bible", "CSM handwritten Bible published",
      "Bishop Mar George Madathikandathil published the complete handwritten Bible, the work of 449 members of Newman College (121 teachers and administrative staff, and 328 students), undertaken by the Catholic Students Movement (CSM), on 17 December 2025.", "events", "DSZM9Pbj0Rd", ""),
     ("2025-12-01", "anju-best-innovation-ambassador", "Dr. Anju T. R. named Best Innovation Ambassador",
-     "Dr. Anju T. R. was named Best Innovation Ambassador at the IIC Meet of AICTE, Ministry of Education, Government of India.", "achievements", "DRtPj2xj4nm", "botany-biotechnology"),
+     "Dr. Anju T. R. was named Best Innovation Ambassador at the IIC Meet of AICTE, Ministry of Education, Government of India.", "achievements", "DRtPj2xj4nm", "biotechnology"),
 ]
 ACH_KIND.update({
     "mgu-taekwondo-silver-bronze": "sports", "senior-national-tug-of-war-gold-palghar": "sports", "phd-xavier-kurian": "faculty",
@@ -1575,7 +1575,7 @@ MGU_SYLLABUS = {
     "mathematics": [("BSc (Hons) Mathematics", _MS + "21_06_24_11_03_16.pdf"), ("BSc (Hons) Statistics", _MS + "21_06_24_11_06_05.pdf")],
     "physics": [("BSc (Hons) Physics", _MS + "22_06_24_11_11_47.pdf")],
     "chemistry": [("BSc (Hons) Chemistry", _MS + "21_06_24_11_04_55.pdf")],
-    "botany-biotechnology": [("BSc (Hons) Botany", _MS + "22_06_24_11_10_49.pdf")],
+    "botany": [("BSc (Hons) Botany", _MS + "22_06_24_11_10_49.pdf")],
     "zoology": [("BSc (Hons) Zoology", _MS + "21_06_24_11_02_31.pdf")],
     "psychology": [("BSc (Hons) Psychology", _MS + "03_06_24_11_21_28.pdf")],
     "commerce": [("BCom (Hons)", _MS + "22_06_24_11_10_28.pdf")],
@@ -1585,3 +1585,110 @@ MGU_SYLLABUS = {
 
 # BSc Statistics syllabus removed (30 November 2026)
 MGU_SYLLABUS["mathematics"] = [x for x in MGU_SYLLABUS["mathematics"] if "Statistics" not in x[0]]
+
+
+# ------------------------------------------------------------------ Patents
+# One list for the Research page, the Innovation page (IPR Cell) and each department's Research tab, in two groups
+# (college, 12 December 2026): patents granted, and patents published (applications published in the Patent Office
+# Journal). Only Dr. Anu Mary Joseph's patent has been granted so far; the others are published.
+# To add a patent, add one line: status "granted" or "published", the teacher, the department, the title, the patent or
+# application number (or ""), and the month and year.
+PATENTS = [
+    ("granted", "Dr. Anu Mary Joseph", "chemistry", "Stable free-radical-assisted devulcanisation of rubber", "Indian Patent No. 370393", ""),
+    ("published", "Dr. Sr. Mariat George", "botany", "An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control", "", "February 2026"),
+    ("published", "Dr. Sr. Simi N. J.", "physics", "Multifunctional UV-protective fluorescent nanocomposite coating for automotive interior surfaces", "", "July 2026"),
+] + [("published", "Dr. Souji S.", "zoology", t, no, f"{_MON[d[5:7]]} {d[:4]}") for d, t, st, no, c in sorted(SOUJI_PATENTS)]
+# Granted patents still to be added, when the college sends their details:
+#   ("granted", "Dr. Bany Joy", "zoology", "<title>", "<patent number>", "<month year>"),
+#   ("granted", "Dr. Jaiby Cyriac", "botany", "<title>", "<patent number>", "<month year>"),
+IPR["achievements"] = [x for x in IPR["achievements"] if "atent" not in x]   # the patents are listed from PATENTS
+
+
+# ------------------------------------------------------------------ The college's policies
+# Newman College Policies (June 2022, revised): one PDF of 39 policies, sent by the college on 12 December 2026 (the
+# same document as the copy already on the site). Its own page numbers, from its index; the PDF has six front pages, so
+# a policy on page n of the document is on page n + 6 of the PDF.
+POLICIES_PDF = "assets/uploads/2023/12/Newman-College-Policies.pdf"
+POLICIES_FRONT_PAGES = 6
+POLICIES = [
+    ("Governance Policy", 1), ("Welfare Policy", 11), ("Finance Policy", 14), ("Human Resource (HR) Policy", 17),
+    ("E-Governance Policy", 21), ("Professional Development Grant for Faculty", 24), ("Policy on Quality Assurance", 27),
+    ("Code of Conduct Policy", 31), ("Anti-Ragging Policy", 42), ("Policy on Prevention of Sexual Harassment", 48),
+    ("Policy on Grievance Redressal Mechanism", 54), ("Divyangjan Policy", 59), ("Gender Equality Policy", 62),
+    ("Safety and Security Policy", 64), ("Student Support Policy", 68), ("Scholarships and Freeships Policy", 72),
+    ("Library Policy", 85), ("Mentoring Policy", 90), ("Remedial Coaching Policy", 95),
+    ("Certificate/Value Added/Skill Based Courses Policy", 96), ("Outcome Based Education (OBE) Policy", 99),
+    ("Assessment and Evaluation Policy", 102), ("Career Guidance and Placement Policy", 105), ("Research Policy", 107),
+    ("Extension and Outreach Policy", 110), ("Consultancy Policy", 113), ("Corporate and Industry Collaboration Policy", 117),
+    ("Green Campus and Environment Policy", 119), ("Policy on Ban on Single-Use Plastics", 122),
+    ("Policy on Restricted Entry of Automobiles", 123), ("Policy on Use of Bicycles/Electric/Shared Vehicles", 124),
+    ("Environmental and Energy Policy", 125), ("Water Management Policy", 127), ("Waste Management Policy", 129),
+    ("Food Management Policy", 131), ("Health and Fitness Policy", 133), ("Alumni Relations Policy", 135),
+    ("Infrastructure Policy", 137), ("Information Technology (IT) Policy", 141),
+]
+# The Research Policy (document pages 107–109), shown on the Research page as written, with the spelling of the
+# college's name and a few typing slips put right.
+RESEARCH_POLICY = {
+    "preface": "One among the best colleges in Kerala, Newman College Thodupuzha serves students from the rural district of "
+               "Idukki, many of whom come from agrarian societies. The college's mission is to create a space where faculty "
+               "and students are free to pursue their own research interests, and is one of the first to do so in the field "
+               "of higher education. The College is dedicated to advancing Research Culture by providing a learning "
+               "environment that fully safeguards students' rights to freedom of inquiry, thought, expression, and "
+               "publication. The college uses a research-based pedagogical teaching approach at the undergraduate and "
+               "graduate levels in an effort to foster a culture of inquiry based learning across the institution.",
+    "policy": "The most important goal of Newman College's Research Policy is to foster an environment that is conducive to "
+              "productive academic research among the teaching staff, researchers, and even graduate and undergraduate "
+              "students. The college has made it a priority to encourage a culture of research among its teaching staff and "
+              "student body because fundamental, long-term research lays the groundwork for the Institution's and the "
+              "country's overall continued growth. The college's research policy seeks to pinpoint inquiry fields that "
+              "matter conceptually, practically, and socially. With this in mind, the research policy has been crafted to "
+              "dissect and make sense of any and all obstacles encountered on the path to high-quality investigation. "
+              "Academic excellence and meaningful contributions to society's growth are fostered by research activities "
+              "that uphold the integrity of scholarly inquiry and benefit both faculty and students.",
+    "aims": "The research policy aims to create and support a research culture among its staff and students and leverage it "
+            "for enriching and enhancing the professional competence. The overall purpose of the policy is to provide a "
+            "framework for the governance and conduct of both basic and applied research, as well as, promote the "
+            "positioning of research as a priority pursuit in the College. The specific objectives are:",
+    "objectives": [
+        "Streamline research activities in the college campus",
+        "Developing and promoting scientific temper and research aptitudes of all learners",
+        "Create an enabling environment for the smooth and free conduct of research",
+        "Adopting a research code to educate all researchers on the ethical and legal norms and principles to be followed in "
+        "the conduct of research is an effective way to improve research management and coordination.",
+        "Improve research culture and practice in the campus, even including the undergraduate students",
+        "Mobilize and manage funds for quality research and innovations across every discipline",
+        "Improve the profitability of the college's research efforts in order to raise the institution's identity on the "
+        "international research scene and bring in more personnel and financial backing.",
+        "Encourage and help enable the timely publication of the research works in reputable academic international or "
+        "national journals, and also help facilitate the presentation of the research work through academic events such as "
+        "workshops, seminars, symposia, and conferences, among other things.",
+        "Identify and establish linkages with national and international research organizations in a variety of fields, "
+        "including memorandums of understanding (MOUs) with National/International/Govt/Non-Govt/Industry/Research "
+        "organizations and Local agencies to benefit from the activities and programmes conducted by those organisations "
+        "for widening the scope of the research opportunities, obtaining sponsorships and funding options available, and "
+        "to foster long-term relationships that will broaden the scope of research opportunities that are available to "
+        "college instructors and students.",
+        "Realising the vision and mission of the college and facilitating their participation in research and related "
+        "activities, and create awareness about patents and intellectual property rights and assists them in applying for them",
+        "Developing Standard Operating Procedures (SOPs), practices, and guidelines for granting research support to "
+        "students, instituting awards, and supporting all other research-related activities in the campus.",
+        "The college's research policy provides the teaching staff with the greatest possible support and direction in order "
+        "to facilitate the efficient incorporation of research endeavours into the ongoing implementation of the curriculum "
+        "as well as various enrichment activities.",
+    ],
+}
+
+# ------------------------------------------------------------------ Courses offered to students of other programmes
+# Each department's "Courses offered" tab (college, 12 December 2026): the courses it teaches under MGU-UGP to students
+# of other programmes, as cards, with who may choose them, so that students coming for admission can see their options.
+# To be filled from the college's list. One entry per course or minor:
+#   {"type": "Minor" | "MDC" | "AEC" | "SEC" | "VAC" | "DSE", "title": "...", "semesters": "1, 2, 3", "credits": 4,
+#    "open_to": ["BSc (Hons) Physics", ...] (or ["All UG programmes"]), "courses": [("Sem 1", "code", "title", credits), ...]
+#    (the courses of a minor, optional), "syllabus": "https://... or assets/uploads/...pdf" (optional)}
+COURSES_OFFERED = {}
+COURSE_TYPES = [("Minor", "Minor courses", "A minor is a set of courses in a second subject, taken alongside the major."),
+                ("MDC", "Multidisciplinary courses (MDC)", "Courses from another discipline, in the first three semesters."),
+                ("AEC", "Ability enhancement courses (AEC)", "Language courses: English and an additional language."),
+                ("SEC", "Skill enhancement courses (SEC)", ""),
+                ("VAC", "Value-added courses (VAC)", ""),
+                ("DSE", "Discipline-specific electives (DSE)", "")]

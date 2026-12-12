@@ -37,7 +37,91 @@ def _load():
     return snap
 
 
-SNAP = _load()
+# ------------------------------------------------------------------ Botany, Biotechnology, Mathematics, Statistics
+# On 12 December 2026 the college asked for Biotechnology and Statistics to be departments of their own (as Political
+# Science and Hindi are), and for the Department of Botany & Biotechnology to become the Department of Botany. The
+# database is changed by admin/db/023_split_departments.sql. Until that has been run, a snapshot still has the old
+# department: this makes it read as the new ones, so the website is right whichever comes first.
+OLD_DEPT = "botany-biotechnology"
+MOVED_TEACHERS = {"anju t. r.": "biotechnology", "bijosh m. g.": "biotechnology",
+                  "anju j. b.": "statistics", "alby joseph": "statistics"}
+TEXT_FIXES = {
+    # the texts saved in the admin for the old departments, as 023 changes them
+    "dept.botany.overview": [("The Department of Botany & Biotechnology offers BSc (Hons) Botany, combining plant science with biotechnology.",
+                              "The Department of Botany offers the BSc (Hons) Botany programme."),
+                             (" Faculty serve as approved research guides in Biotechnology.", "")],
+    "dept.botany.hod_message": [("The Department of Botany & Biotechnology offers", "The Department of Botany offers")],
+    "dept.botany.history": [("renamed the Department of Botany & Biotechnology.", "renamed the Department of Botany & Biotechnology. Botany and Biotechnology are now separate departments."),
+                            ("In February 2026 Dr. Sr. Mariat George secured a patent.", "In February 2026 a patent by Dr. Sr. Mariat George was published.")],
+    "dept.botany.milestones": [("Patent secured by Dr. Sr. Mariat George (February).", "Patent by Dr. Sr. Mariat George published (February).")],
+    "dept.mathematics.overview": [("The Department of Mathematics & Statistics offers", "The Department of Mathematics offers")],
+    "dept.mathematics.hod_message": [("The Department of Mathematics & Statistics offers", "The Department of Mathematics offers"),
+                                     ("how mathematics and statistics shape", "how mathematics shapes")],
+    "dept.mathematics.history": [(" Statistics is part of the department.", "")],
+    "dept.mathematics.mission": [("applications of mathematical and statistical theory", "applications of mathematical theory")],
+    "college.story": [(" — the highest in Kerala under the revised framework and the only A++ college in Idukki district.", ", its highest grade so far.")],
+}
+
+
+def _teacher_key(name):
+    return re.sub(r"^(?:(?:prof|dr|fr|sr|rev|mr|ms|mrs)\.?\s+)+", "", str(name or "").strip().lower())
+
+
+def _fix_text(v, fixes):
+    if isinstance(v, str):
+        for a, b in fixes:
+            v = v.replace(a, b)
+        return v
+    if isinstance(v, list):
+        return [_fix_text(x, fixes) for x in v]
+    if isinstance(v, dict):
+        return {k: _fix_text(x, fixes) for k, x in v.items()}
+    return v
+
+
+def split_departments(snap):
+    """Read a snapshot made before 023_split_departments.sql as if 023 had been run. Changes nothing once it has."""
+    if not snap or any(isinstance(o, dict) and o.get("type") == "department" and o.get("tag") == "biotechnology"
+                       for o in snap.get("tag_options") or []):
+        return snap
+    for p in snap.get("people") or []:
+        if not isinstance(p, dict):
+            continue
+        moved = MOVED_TEACHERS.get(_teacher_key(p.get("name")))
+        if p.get("department") == OLD_DEPT:
+            p["department"] = "botany"
+        if moved and p.get("department") in ("botany", "mathematics") and p.get("kind") == "faculty":
+            p["department"] = moved
+            p["is_head"] = bool(p.get("is_head")) or "& head" in str(p.get("designation") or "").lower()
+        if p.get("department") in ("botany", "biotechnology", "statistics"):
+            p["designation"] = re.sub(r",\s*(Botany|Biotechnology|Statistics)\b", "", str(p.get("designation") or ""))
+            if p.get("subgroup") in ("Botany", "Biotechnology", "Statistics"):
+                p["subgroup"] = None
+    for it in snap.get("items") or []:
+        for t in (it.get("tags") or []) if isinstance(it, dict) else []:
+            if isinstance(t, dict) and t.get("type") == "department" and t.get("tag") == OLD_DEPT:
+                t["tag"] = "botany"
+    texts = snap.get("texts")
+    if isinstance(texts, dict):
+        for k in [k for k in texts if k.startswith("dept." + OLD_DEPT + ".")]:
+            texts["dept.botany." + k.split(".", 2)[2]] = texts.pop(k)
+        for k, fixes in TEXT_FIXES.items():
+            if k in texts:
+                texts[k] = _fix_text(texts[k], fixes)
+    for b in snap.get("bodies") or []:
+        if not isinstance(b, dict):
+            continue
+        if b.get("slug") == "bos-botany-and-biotechnology":
+            b.update(slug="bos-botany", department="botany", subject="Botany", title="Board of Studies in Botany")
+        elif b.get("slug") == "bos-statistics":
+            b["department"] = "statistics"
+    for x in snap.get("scholars") or []:
+        if isinstance(x, dict) and x.get("department") == OLD_DEPT:
+            x["department"] = "biotechnology" if _teacher_key(x.get("guide")) == "anju t. r." else "botany"
+    return snap
+
+
+SNAP = split_departments(_load())
 
 
 def enabled():

@@ -4,6 +4,7 @@ Muvattupuzha), admissions, cells, innovation, scholarships, portals, gallery, re
 and rebuilt administration, academics, IQAC, campus life, library and alumni pages.
 Run:  python3 pages_v4.py   (builds the whole site)"""
 import build as B
+import data_pages as _DP
 import pages_legal as L
 import pages_gov as G
 from build import *
@@ -162,7 +163,7 @@ def build_notices():
 NEWS_TEXT = {
     "economics-department-elevated-as-research-centre": "The Department of Economics has been recognised as a Research Centre of Mahatma Gandhi University, the college's sixth. Research areas include ecotourism, financial economics, applied econometrics and public policy.",
     "newman-college-excels-in-kirf-ranking": "Newman College, Thodupuzha secured the 21st rank in the Kerala Institutional Ranking Framework (KIRF) 2025, reflecting its commitment to quality education, academic excellence and holistic growth.",
-    "congratulations-to-dr-sr-mariat-george-for-securing-patent": "Dr. Sr. Mariat George of the Department of Botany & Biotechnology was awarded a patent for “An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control” (February 2026).",
+    "congratulations-to-dr-sr-mariat-george-for-securing-patent": "A patent by Dr. Sr. Mariat George of the Department of Botany & Biotechnology, “An AI-Driven System for Real-Time Vehicular Horn Detection and Urban Noise Control”, was published (February 2026).",
     "congratulations-to-our-pg-rank-holders": "Students of the 2026 postgraduate batch won ranks in the MG University examinations. Names, programmes and ranks should be listed here with photographs.",
     "congratulations-to-our-ug-rank-holders": "Students of the 2026 undergraduate batch won ranks in the MG University examinations. Names, programmes and ranks should be listed here with photographs.",
     "e-newsletter": "Newman News, the college e-newsletter, is out. Read the latest issue online as a flipbook: news of the departments, achievements and events.",
@@ -507,7 +508,7 @@ def build_internal_evaluation():
 <h2 style="margin-top:30px">How internal examinations are run</h2>{ticks(ie["process"])}
 <h2 style="margin-top:30px">Services of the examination office</h2><ul class="ticks">{"".join(f"<li><strong>{e(a)}:</strong> {e(b)}</li>" for a, b in ie["services"])}</ul>
 <h2 style="margin-top:30px" id="grievance">Grievances about evaluation</h2><p>Students can raise concerns with tutors and mentors, Heads of Departments, the Principal's office, complaint boxes on campus, or the grievance option in the college software.</p><div class="mem">{gr}</div>
-<h2 style="margin-top:30px">Outcome-based education</h2>{ticks(ie["obe"])}
+<h2 style="margin-top:30px">Outcome-based education</h2>{ticks(ie["obe"])}{B.policy_ref("Outcome Based Education (OBE) Policy", "Assessment and Evaluation Policy")}
 <p style="margin-top:20px">Internal examination calendars and timetables: <a href="{{R}}exam-calendar.html">Exam calendar</a></p>'''
     exam_page("internal-evaluation.html", "Internal evaluation", "How the college assesses students continuously: components, process, grievances and outcome-based education.", content,
               "internal evaluation internal assessment continuous evaluation A form B form grievance OBE")
@@ -791,6 +792,10 @@ def build_cells():
                           f'<span class="cnt"><b data-count>0</b> shown</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:52px">No.</th><th data-sort>Name</th><th data-sort>Programme</th><th data-sort>Company</th><th data-sort>Year</th></tr></thead>'
                           f'<tbody>{trs}<tr class="empty"><td colspan="5">Nothing matches this selection.</td></tr></tbody></table></div></div>'
                           + todo("Placements of the 2024 batch, and any 2025 and 2026 placements not yet listed."))
+        _pol = {"icc": ("Policy on Prevention of Sexual Harassment",), "grievance": ("Policy on Grievance Redressal Mechanism",),
+                "anti-ragging": ("Anti-Ragging Policy",), "placement": ("Career Guidance and Placement Policy",),
+                "women": ("Gender Equality Policy",)}.get(k)
+        if _pol: html_ += B.policy_ref(*_pol)
         tag = '<span class="pill gold">Statutory</span> ' if k in CELLS_STATUTORY else ""
         panels += f'<div class="panel" id="{k}">{tag}<h2 style="margin-top:10px">{e(name)}</h2>{html_}</div>'
     body = page_hero("Cells and committees", ['<a href="{R}campus-life.html">Campus Life</a>', "Cells and committees"], "Statutory cells and student-support committees: who is on them, what they do and how to reach them.") + f'''
@@ -804,7 +809,7 @@ def build_innovation():
 <div><h3>Focus</h3>{ticks(IIC["focus"])}<h3 style="margin-top:20px">Functions</h3>{ticks(IIC["functions"])}<h3 style="margin-top:20px">Members, 2026–27</h3><p>{tf_lines("Institutional Innovation Council (IIC)")}</p>{todo("IIC activities with dates.")}</div></div></section>
 <section class="section soft" id="iedc"><div class="wrap split"><div><div class="eyebrow">IEDC</div><h2>IEDC and Entrepreneur Development Club</h2><p>{e(IEDC["intro"])}</p><p>{e(IEDC["edc"])}</p></div>
 <div><h3>Entrepreneur Development Club</h3>{ticks(CLUBS_FULL[2][1])}<p>{tf_lines("E.D. Club")}</p><h3 style="margin-top:20px">Startup and IEDC (Kerala Startup Mission), 2026–27</h3><p>{tf_lines("Startup & IEDC (Kerala Startup Mission)")}</p></div></div></section>
-<section class="section" id="ipr"><div class="wrap split"><div><div class="eyebrow">IPR</div><h2>IPR Cell</h2><p class="lead">{e(IPR["intro"])}</p></div><div><h3>Patents and recognition</h3>{ticks(IPR["achievements"])}<h3 style="margin-top:20px">Members, 2026–27</h3><p>{tf_lines("IPR Cell")}</p>{todo("Objectives, and a full list of patents (title, inventors, number, status).")}</div></div></section>'''
+<section class="section" id="ipr"><div class="wrap split"><div><div class="eyebrow">IPR</div><h2>IPR Cell</h2><p class="lead">{e(IPR["intro"])}</p></div><div><h3>Recognition</h3>{ticks(IPR["achievements"])}{B.patents_html()}<h3 style="margin-top:20px">Members, 2026–27</h3><p>{tf_lines("IPR Cell")}</p>{todo("Objectives, and a full list of patents (title, inventors, number, status).")}</div></div></section>'''
     layout("innovation.html", "Innovation and entrepreneurship", body, "research", search_text="Innovation IIC IEDC entrepreneur development club IPR patents ARIIA")
 
 def _win_links(code):
@@ -841,7 +846,7 @@ def build_scholarships():
     general = next(a for g, a in SCH.ENDOWMENT_AWARDS if g == "general")
     # The order of the department tiles: they fill three columns top to bottom, so Commerce follows Mathematics in the
     # first column, to the left of Zoology (asked for on 9 December 2026); any other department comes after these.
-    AWARD_ORDER = ["english", "mathematics", "commerce", "physics", "chemistry", "zoology", "botany-biotechnology", "economics", "history"]
+    AWARD_ORDER = ["english", "mathematics", "commerce", "physics", "chemistry", "zoology", "botany", "economics", "history"]
     dept_cards = "".join(
         f'<div class="card award-dept"><h3><a href="{{R}}departments/{g}.html#awards">{e(DEPARTMENTS[g]["name"])}</a></h3>'
         + "".join(f'<div class="award"><b>{e(a)}</b><span>{e(f)}</span><span class="meta">Instituted by {e(by)}</span></div>' for a, f, by in aw) + "</div>"
@@ -873,7 +878,7 @@ def build_scholarships():
 <p class="note">Amounts and limits change from year to year: check each scheme's portal for the current rules before applying.</p>
 {docs([("List of government scholarships", SCHOLARSHIP_PDF)])}
 <p class="meta" style="margin-top:12px">Contact: {plink("Mr. Mohammed Sinan C. C.")}, Coordinator, Scholarships and Grants{_sinan_phone()}.</p></div>
-<div class="panel" id="concessions"><h2>Fee concessions, stipends and student aid</h2>{ticks(SCH.FEE_CONCESSIONS)}
+<div class="panel" id="concessions"><h2>Fee concessions, stipends and student aid</h2>{ticks(SCH.FEE_CONCESSIONS)}{B.policy_ref("Scholarships and Freeships Policy")}
 <p style="margin-top:14px">Help for SC/ST, OBC and minority students: <a href="{{R}}cells.html#sc-st">SC/ST Cell</a>, <a href="{{R}}cells.html#obc">OBC Cell</a>, <a href="{{R}}cells.html#minority">Minority Cell</a></p></div>
 <div class="panel" id="winners">{winners_html(bare=True)}</div>
 </div></section>
@@ -972,10 +977,13 @@ def build_iqac():
 <p>The IQAC works to ensure and improve the quality of teaching and of the college's processes. It builds ways to assess, monitor and improve academic programmes and administration continuously, with students, parents, teachers and employers.</p>
 <p><strong>Vision:</strong> a culture of continuous improvement and excellence, supported by internal and external stakeholders.</p>
 <p><strong>Coordinator:</strong> {plink("Dr. Anju T. R.")}. <a href="{{R}}governance/iqac.html">IQAC members</a></p></div>
-<div class="card"><h3>NAAC A++ in the fourth cycle</h3>{naac}<p class="meta" style="margin-top:12px">CGPA 3.71 in 2024; the only A++ college in Idukki district.</p></div></div></div>
+<div class="card"><h3>NAAC A++ in the fourth cycle</h3>{naac}<p class="meta" style="margin-top:12px">CGPA 3.71 in 2024, the highest grade in the college’s history.</p></div></div></div>
 <div class="panel" id="initiatives"><div class="eyebrow">Initiatives</div><h2>What the IQAC does</h2><ul class="ticks" style="columns:2 320px">{"".join(f"<li>{e(x)}</li>" for x in IQAC_INITIATIVES)}</ul>{todo("Strategic plan, audit reports (academic, administrative, gender and green audits) and institutional distinctiveness. These pages on the current website are empty.")}</div>
 <div class="panel" id="minutes"><div class="eyebrow">Meetings</div><h2>Minutes and action taken reports</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Year</th><th>Minutes</th><th>Action taken report</th></tr></thead><tbody>{mrows}</tbody></table></div></div>
-<div class="panel" id="policies"><div class="eyebrow">Policies</div><h2>Policies and best practices</h2>{docs(IQAC_POLICIES + BEST_PRACTICES)}{todo("A one-paragraph summary of each best practice, so readers need not open the PDFs.")}</div>
+<div class="panel" id="policies"><div class="eyebrow">Policies</div><h2>Policies and best practices</h2>
+<p>All the college's policies are in one document, <a href="{{R}}{_DP.POLICIES_PDF}" target="_blank" rel="noopener">Newman College Policies</a> <span class="ftype">PDF</span> (June 2022, revised). Each policy below opens the document at its page.</p>
+<ol class="policy-list">{"".join(f'<li><a href="{B.policy_url(pg)}" target="_blank" rel="noopener">{e(t)}</a> <span class="meta">page {pg}</span></li>' for t, pg in _DP.POLICIES)}</ol>
+<h3 style="margin-top:22px">Best practices</h3>{docs(BEST_PRACTICES)}{todo("A one-paragraph summary of each best practice, so readers need not open the PDFs.")}</div>
 <div class="panel" id="feedback"><div class="eyebrow">Feedback</div><h2>Stakeholder feedback</h2>{ticks(FEEDBACK_PROCESS)}
 <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Feedback analysis</h3>{docs(FEEDBACK_ANALYSIS)}</div><div class="card"><h3>IQAC action taken reports</h3>{docs(FEEDBACK_ATR)}</div>
 <div class="card"><h3>Department action taken reports</h3>{docs(FEEDBACK_DEPT_ATR)}</div><div class="card"><h3>Sample feedback forms</h3>{docs(FEEDBACK_SAMPLES)}</div></div>
@@ -1004,7 +1012,7 @@ def build_campus():
     body = page_hero("Campus life", ["Campus Life"], "NCC, NSS, sports, clubs, student support and a 26-acre campus in the Western Ghats.", U + "2024/02/DSC03072-2.jpg") + f'''
 <section class="section" id="ncc"><div class="wrap split"><div><div class="eyebrow">National Cadet Corps</div><h2>NCC unit, since {NCC["est"]}</h2><p><strong>Strength:</strong> {NCC["strength"]}. <strong>Officer:</strong> {e(NCC["officer"])}</p><h3>Achievements</h3>{ticks(NCC["achievements"] + ["The NCC band (women's and men's teams) performed in New Delhi at the Republic Day celebrations of 2025 and 2026."])}<div class="btn-row"><a class="btn" href="{{R}}clubs/ncc.html">NCC page and the band</a></div></div>
 <div>{B.club_photo(*CLUB_PHOTOS["ncc"][0])}<h3 style="margin-top:20px">Community service</h3>{ticks(NCC["activities"])}</div></div></section>
-<section class="section soft" id="nss"><div class="wrap split"><div><div class="eyebrow">National Service Scheme</div><h2>NSS</h2><p>{e(NSS["intro"])}</p>{ticks(NSS["facts"])}{B.club_photo(*CLUB_PHOTOS["nss"][0])}<p style="margin-top:14px"><a href="{{R}}clubs/nss.html">NSS page: news and activities</a></p></div>
+<section class="section soft" id="nss"><div class="wrap split"><div><div class="eyebrow">National Service Scheme</div><h2>NSS</h2><p>{e(NSS["intro"])}</p>{ticks(NSS["facts"])}{B.club_photo(*CLUB_PHOTOS["nss"][0])}<p style="margin-top:14px"><a href="{{R}}clubs/nss.html">NSS page: news and activities</a></p>{B.policy_ref("Extension and Outreach Policy")}</div>
 <div><div class="eyebrow">Student research</div><h2>UGC STRIDE</h2><p>100 undergraduate research fellows took part in the college's UGC STRIDE project on sustainability in the Western Ghats.</p><a href="{{R}}research.html#stride">About the project</a></div></div></section>
 <section class="section" id="clubs"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Clubs and forums</div><h2>Clubs, forums and the student union</h2></div><a href="{{R}}cells.html">Cells and committees</a></div>{clubs}</div></section>
 <section class="section soft" id="placement"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Careers</div><h2>Placement cell</h2><p>{e(CELLS_FULL[-1][2])}</p></div><a class="btn ghost" href="{{R}}cells.html#placement">Placement cell</a></div>
@@ -1022,7 +1030,7 @@ def build_library():
 <div class="btn-row"><a class="btn" href="{COLLEGE["opac"]}" target="_blank" rel="noopener">Search the catalogue ↗</a><a class="btn ghost" href="{COLLEGE["digital_library"]}" target="_blank" rel="noopener">Digital library ↗</a></div></div></section>
 <section class="section soft"><div class="wrap split"><div><div class="eyebrow">Collection and sections</div><h2>Sections</h2>{ticks(L["sections"])}<h3 style="margin-top:20px">Automation</h3>{ticks(L["automation"])}</div>
 <div><div class="eyebrow">Digital</div><h2>E-resources</h2><ul class="ticks">{er}</ul><h3 style="margin-top:20px">Theses and catalogues</h3><ul class="ticks">{links}</ul></div></div></section>
-<section class="section"><div class="wrap split"><div><div class="eyebrow">Services</div><h2>Library services</h2>{ticks(L["services"])}</div><div><h2>Staff</h2><p><strong>Librarian:</strong> {e(L["librarian"])}</p>{todo("Working hours and seating capacity.")}</div></div></section>'''
+<section class="section"><div class="wrap split"><div><div class="eyebrow">Services</div><h2>Library services</h2>{ticks(L["services"])}{B.policy_ref("Library Policy")}</div><div><h2>Staff</h2><p><strong>Librarian:</strong> {e(L["librarian"])}</p>{todo("Working hours and seating capacity.")}</div></div></section>'''
     layout("library.html", "Library", body, "campus", search_text="Library books journals LIBSOFT OPAC N-LIST DELNET e-resources Shodhganga librarian")
 
 def build_alumni():
@@ -1030,7 +1038,7 @@ def build_alumni():
     body = page_hero("Alumni: Newmanites", ["Alumni"], "The Newman College Alumni Association, inaugurated on 9 February 2002 by Dr. D. Babu Paul IAS.") + f'''
 <section class="section"><div class="wrap split"><div><div class="eyebrow">Association</div><h2>Newmanites around the world</h2><p>The Alumni Association carries Newman's legacy of unity and service, with members across the world.</p>
 <div id="portal" class="card" style="margin-top:20px"><h3>Alumni portal</h3><p class="meta">Registration and login for alumni.</p>
-{todo("Connect the alumni registration and login, and add office bearers of the association.")}<p style="margin-top:12px">{xa(U + "2023/09/alumni-newsletter.pdf", "Alumni newsletter")}</p></div></div>
+{todo("Connect the alumni registration and login, and add office bearers of the association.")}<p style="margin-top:12px">{xa(U + "2023/09/alumni-newsletter.pdf", "Alumni newsletter")}</p></div>{B.policy_ref("Alumni Relations Policy")}</div>
 <div><h3>Alumni news</h3>{B.ach_list([a for a in B.ACHIEVEMENTS if a["kind"] == "alumni"])}<div style="margin-top:18px">{todo("Prominent alumni with photographs and positions.")}</div><h3 style="margin-top:22px">Voices from our community</h3><div class="grid g2">{voices}</div></div></div></section>'''
     layout("alumni.html", "Alumni", body, "about")
 
@@ -1080,7 +1088,7 @@ def build_achievements():
     fac = [a for a in A if a["kind"] == "faculty"]
     inst = [a for a in A if a["kind"] == "institutional"]
     alu = [a for a in A if a["kind"] == "alumni"]
-    recog = '<h3 style="margin-top:26px">Recognition</h3>' + ticks(["NAAC A++ with CGPA 3.71 in the fourth cycle (2024); the only A++ college in Idukki district.", "UGC Sections 2(f) and 12(B); DBT Star College; UGC Paramarsh mentor institution; DST-FIST; RUSA; UGC STRIDE.", "Best NCC unit, Kerala & Lakshadweep Directorate (2018, 2019)."])
+    recog = '<h3 style="margin-top:26px">Recognition</h3>' + ticks(["NAAC A++ with CGPA 3.71 in the fourth cycle (2024).", "UGC Sections 2(f) and 12(B); DBT Star College; UGC Paramarsh mentor institution; DST-FIST; RUSA; UGC STRIDE.", "Best NCC unit, Kerala & Lakshadweep Directorate (2018, 2019)."])
     tabs = [("students", f"Students ({len(stu)})"), ("faculty", f"Faculty ({len(fac)})"), ("institutional", "Institutional"), ("alumni", "Alumni")]
     body = page_hero("Achievements", ['<a href="{R}about.html">About</a>', "Achievements"], "Prizes, ranks, medals, PhDs, patents and awards won by Newman students and teachers. Search, filter by department or category, and sort.") + f'''
 {tabbar(tabs)}<section class="section"><div class="wrap">

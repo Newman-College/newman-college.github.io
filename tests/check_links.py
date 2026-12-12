@@ -27,7 +27,7 @@ for dp, dn, fns in os.walk(root):
             base = root if href.startswith("/") else dp
             full=target(os.path.normpath(os.path.join(base,href.lstrip("/").split("#")[0].split("?")[0])))
             if not os.path.exists(full): bad.append((path,href)); continue
-            if "#" in href and f'id="{href.split("#")[1]}"' not in open(full,encoding="utf-8").read(): bad.append((path,href))
+            if "#" in href and full.endswith(".html") and f'id="{href.split("#")[1]}"' not in open(full,encoding="utf-8").read(): bad.append((path,href))
 print("broken links:", len(set(bad)), sorted(set(bad))[:15])
 if off: print("links to pages on the old website:", len(off))
 

@@ -39,7 +39,7 @@ ENDOWMENT_AWARDS = [
     ("zoology", [
         ("Prof. Kochuthressia Joseph Award", "The top scorer in BSc Zoology (final)", "Prof. Kochuthressia Joseph"),
     ]),
-    ("botany-biotechnology", [
+    ("botany", [
         ("Prof. K. J. John Award", "The top scorer in BSc Botany (final)", "Prof. K. J. John"),
         ("Sr. Lissieux Award", "The top scorer in BSc Botany (final)", "Prof. Biniamma Abraham"),
     ]),

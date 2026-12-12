@@ -162,7 +162,7 @@ def build_governance_pages():
                          + " ".join(c for s, gs in COMMITTEES for g, cs in gs for c, ms in cs) + " " + " ".join(dict.fromkeys(canon(n)[0] for n in all_names())))
 
     # ---- code of conduct (moved here from Administration and Disclosures)
-    conduct = '<div class="acc">' + "".join(f"<details><summary>{e(t)}</summary><div>{ticks(x)}</div></details>" for t, x in CODE_OF_CONDUCT) + "</div>"
+    conduct = '<div class="acc">' + "".join(f"<details><summary>{e(t)}</summary><div>{ticks(x)}</div></details>" for t, x in CODE_OF_CONDUCT) + "</div>" + B.policy_ref("Code of Conduct Policy")
     gov_page("governance/code-of-conduct.html", "Code of conduct", "Conduct expected of students, teachers and non-teaching staff.", conduct,
              search_text="code of conduct students teachers staff discipline rules " + " ".join(t for t, x in CODE_OF_CONDUCT))
 

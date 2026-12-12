@@ -8,6 +8,7 @@ longer exists.
 """
 
 OLD_ADDRESSES = {
+    "/departments/botany-biotechnology/": "/departments/botany/",   # the new site's own address before Botany and Biotechnology became two departments (12 December 2026)
     "/about-naac/": "/iqac/#naac",
     "/about-nirf/": "/nirf/",
     "/about-us/": "/about/",
@@ -61,7 +62,7 @@ OLD_ADDRESSES = {
     "/rusa/": "/facilities/#rusa",
     "/department-labs/": "/facilities/#learning",
     "/departments-faculty/": "/departments/",
-    "/departments-faculty/botany-biotechnology/": "/departments/botany-biotechnology/",
+    "/departments-faculty/botany-biotechnology/": "/departments/botany/",
     "/departments-faculty/chemistry/": "/departments/chemistry/",
     "/departments-faculty/commerce/": "/departments/commerce/",
     "/departments-faculty/economics/": "/departments/economics/",
@@ -189,7 +190,7 @@ OLD_ADDRESSES = {
     "/under-graduate-courses/": "/academics/#ug",
     "/videocenter/": "/facilities/",
     "/women-cell/": "/cells/#women",
-    "/wp_department/botany-biotechnology/": "/departments/botany-biotechnology/",
+    "/wp_department/botany-biotechnology/": "/departments/botany/",
     "/wp_department/chemistry/": "/departments/chemistry/",
     "/wp_department/commerce-self-financing/": "/departments/commerce-self-financing/",
     "/wp_department/commerce/": "/departments/commerce/",

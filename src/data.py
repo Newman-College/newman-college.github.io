@@ -68,7 +68,7 @@ ANNOUNCEMENTS = [
     ("2026-04-30", "CM-Prathibha Scholarship winners", "/news-events/congratulations-to-the-cm-prathibha-scholarship-winners/"),
     ("2026-03-31", "Department of Economics elevated as Research Centre", "/news-events/economics-department-elevated-as-research-centre/"),
     ("2026-03-02", "Newman College excels in KIRF ranking", "/news-events/newman-college-excels-in-kirf-ranking/"),
-    ("2026-02-22", "Dr. Sr. Mariat George secures patent", "/news-events/congratulations-to-dr-sr-mariat-george-for-securing-patent/"),
+    ("2026-02-22", "Patent by Dr. Sr. Mariat George published", "/news-events/congratulations-to-dr-sr-mariat-george-for-securing-patent/"),
     ("2025-12-19", "AIST 2025", "/news-events/aist-2025/"),
     ("2025-12-03", "E-Newsletter", "/news-events/e-newsletter/"),
 ]
@@ -85,8 +85,7 @@ ABOUT_PARAS = [
     "ranges, and admits students of all communities without discrimination. Its 26-acre campus sits at the doorstep of "
     "Idukki district in the Western Ghats.",
     "Newman was first accredited by NAAC in 2000 with Three Star status, re-accredited with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
-    "with A++ and a CGPA of 3.71 — the highest in Kerala under the revised framework and the only A++ college in Idukki "
-    "district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
+    "with A++ and a CGPA of 3.71, its highest grade so far. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
     "UGC STRIDE and KSCSTE-SARD.",
 ]
 
@@ -159,7 +158,7 @@ UG = [
     ("BSc (Hons) Mathematics", "mathematics", ""),
     ("BSc (Hons) Physics", "physics", ""),
     ("BSc (Hons) Chemistry", "chemistry", ""),
-    ("BSc (Hons) Botany", "botany-biotechnology", ""),
+    ("BSc (Hons) Botany", "botany", ""),
     ("BSc (Hons) Zoology", "zoology", ""),
     ("BCom (Hons) Finance and Taxation with Financial Markets", "commerce", ""),
     ("BCom (Hons) Finance and Taxation with Co-operation", "commerce-self-financing", "SF"),
@@ -189,8 +188,8 @@ PHD = [
 SCHOOLS = [
     ("School of Languages and Literature (SLL)", "Languages & Literature", ["english", "malayalam", "hindi"]),
     ("School of Social Sciences (SSS)", "Social Sciences", ["economics", "history", "political-science"]),
-    ("School of Physical and Mathematical Sciences (SPMS)", "Physical & Mathematical Sciences", ["mathematics", "physics", "chemistry"]),
-    ("School of Life and Behavioural Sciences (SLBS)", "Life & Behavioural Sciences", ["botany-biotechnology", "zoology", "psychology"]),
+    ("School of Physical and Mathematical Sciences (SPMS)", "Physical & Mathematical Sciences", ["mathematics", "physics", "chemistry", "statistics"]),
+    ("School of Life and Behavioural Sciences (SLBS)", "Life & Behavioural Sciences", ["botany", "zoology", "psychology", "biotechnology"]),
     ("School of Commerce (SCOM)", "Commerce", ["commerce", "commerce-self-financing"]),
     ("School of Physical Education (SPE)", "Physical Education", ["physical-education"]),
 ]
@@ -210,16 +209,15 @@ def F(name, desig, qual, photo="", email="", head=False):
 DEPARTMENTS = {}
 
 DEPARTMENTS["mathematics"] = {
-    "name": "Mathematics & Statistics",
-    "title": "Department of Mathematics & Statistics",
+    "name": "Mathematics",
+    "title": "Department of Mathematics",
     "badge": "PG & Research Department",
     "est": "1964",
     "icon": "∑",
     "hero": "",
     "about": [
         "The department began in 1964 with the Pre-Degree programme. It gained First Grade status with affiliation for "
-        "BSc Mathematics in 1967, and its first BSc batch graduated in 1970. MSc Mathematics was launched in 1984. "
-        "Statistics is part of the department.",
+        "BSc Mathematics in 1967, and its first BSc batch graduated in 1970. MSc Mathematics was launched in 1984.",
         "On 21 October 2025 Mahatma Gandhi University recognised the department as a Research Centre. Current research "
         "covers graph theory and its applications, and algebraic coding theory and its connections with abstract "
         "algebra. The department was one of the four departments supported under the DBT Star College scheme (2021–2025).",
@@ -227,7 +225,7 @@ DEPARTMENTS["mathematics"] = {
         "initiatives, and alumni of the department work in many fields around the world.",
     ],
     "vision": "To provide educational outreach and community engagement that builds advanced knowledge across mathematics and supports progress in science and technology.",
-    "mission": ["To identify, mentor and nurture mathematically inclined students in a supportive setting that encourages collaborative research and applications of mathematical and statistical theory."],
+    "mission": ["To identify, mentor and nurture mathematically inclined students in a supportive setting that encourages collaborative research and applications of mathematical theory."],
     "milestones": [
         ("1964", "Department begins with the Pre-Degree programme."),
         ("1967", "First Grade status with affiliation for BSc Mathematics."),
@@ -246,10 +244,8 @@ DEPARTMENTS["mathematics"] = {
         F("Ms. Dary John", "Assistant Professor", "MSc, BEd, NET", "2025/10/DSC2039-scaled_150x150_acf_cropped.jpg"),
         F("Dr. Fr. Eldho K. Thomas", "Assistant Professor · Research Guide", "MSc, PhD, PDF", "2025/10/DSC2120-scaled_150x150_acf_cropped.jpg", "fr.dr.eldhokthomas@newmancollege.ac.in"),
         F("Mr. Mohammed Sinan C. C.", "Assistant Professor", "MSc, NET", "2025/03/WhatsApp-Image-2025-10-07-at-14.49.37.jpeg", "sinan@newmancollege.ac.in"),
-        F("Dr. Anju J. B.", "Assistant Professor & Head, Statistics", "MSc, PhD", "2026/10/Anju-j-b-photo-2026-july.jpg_150x150_acf_cropped.jpeg", "anjujb@newmancollege.ac.in"),
         F("Dr. Visakh Narayanan", "Assistant Professor on Contract", "BSMS, PhD, PDF", "2026/06/WhatsApp-Image-2026-06-08-at-16.12.30.jpeg"),
         F("Ms. Amrutha Venugopal", "Assistant Professor on Contract", "MSc, BEd", "2025/10/WhatsApp-Image-2025-10-08-at-12.50.28.jpeg"),
-        F("Ms. Alby Joseph", "Assistant Professor on Contract, Statistics", "MSc, BEd", "2024/11/WhatsApp-Image-2025-10-07-at-15.27.31.jpeg", "albyjoseph@newmancollege.ac.in"),
     ],
     "research": {
         "centre": "Research Centre of Mahatma Gandhi University",
@@ -270,20 +266,11 @@ DEPARTMENTS["mathematics"] = {
     },
     "publications": [
         ("Sona Jose, Germina K. A.", "On the distance pattern distinguishing number of a graph", "Journal of Applied Mathematics (Hindawi)", "2014"),
-        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Comparison between two process capability indices using generalized confidence intervals", "International Journal of Advanced Manufacturing Technology, 69, 2793–2798", "2013"),
-        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Comparing two process capability indices under balanced one-way random effect model", "Quality and Reliability Engineering International, 29, 165–172", "2013"),
-        ("Prof. Dr. Jane A. Luke, Dais George", "Sampling distributions of the estimators of Pareto distribution", "Vimala International Research Journal (Pure & Applied Sciences), Vol. I", "2013"),
-        ("Prof. Dr. Jane A. Luke, Dais George", "Fuzzy process capability indices", "Proc. National Seminar on Process Capability Studies, 15–26", "2013"),
-        ("Prof. Dr. Jane A. Luke, Dais George", "Lower confidence limits for process capability indices", "Catholicate Journal of Studies and Research, 4(1&2), 25–32", "2015"),
-        ("Prof. Dr. Jane A. Luke, K. K. Jose", "On confidence intervals for process capability indices in one-way random model", "Communications in Statistics: Simulation and Computation, 41(10), 1805–1815", "2012"),
-        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Confidence intervals for process capability indices for the unbalanced one-way random effect ANOVA model", "Quality and Reliability Engineering International, 28, 371–375", "2012"),
         ("Germina K. A., Sona Jose", "A creative review on distance pattern distinguishing sets in a graph", "Journal of Combinatorics, Information and System Sciences, 35, 219–228", "2012"),
         ("Germina K. A., Sona Jose", "Distance neighbourhood pattern matrices of trees", "International Mathematical Forum, 6(12), 591–604", "2011"),
         ("Germina K. A., Sona Jose", "Identifying graph automorphisms using dpd-sets", "Proc. International Conference on Algebra and its Applications (ICOAA 2011)", "2011"),
-        ("Prof. Dr. Jane A. Luke", "Confidence intervals for process capability index Cpk", "Proc. UGC National Seminar on Discrete Mathematics & Computational Statistics, 41–53", "2011"),
         ("Alphy Joseph, Germina K. A., Sona Jose", "Distance neighbourhood pattern matrices in graphs", "European Journal of Pure and Applied Mathematics, 3(4), 748–764", "2010"),
         ("Sona Jose, Germina K. A., Alphy Joseph", "Characterization of distance pattern distinguishing trees using matrices", "Proc. First International Conference on Mathematics and Statistics (AUS-ICMS'10)", "2010"),
-        ("Prof. Dr. Jane A. Luke", "Generalized confidence intervals for variance components in two-way random effect model with balanced data", "Proc. UGC–KSCSTE Seminar on New Trends in Applied Statistical Methodology, 59–72", "2010"),
     ],
     "highlights": [
         "A Research Centre of MG University.",
@@ -292,14 +279,13 @@ DEPARTMENTS["mathematics"] = {
         "UGC-funded minor research projects by faculty in differential equations and Hopf algebras.",
     ],
     "activities": [
-        "Career orientation seminar in Statistics (June 2026).",
         "Student participation in NSS and NCC programmes and community initiatives.",
     ],
     "facilities": [],
     "former": ["T. S. Chacko", "P. K. Joseph Panjikaran", "P. V. Joseph", "K. Bhaskaran Nair", "George Joson", "Sr. Mary Jacob",
-               "Thomas Paily", "M. M. George", "Sr. Vincent Mary", "Sr. Gracy Joseph", "Sr. Gracy Sebastian", "Aney Joseph",
-               "Marykutty Thomas", "M. C. Thomas", "Rani John", "Baby Joseph", "Geetha Joseph", "Dr. K. J. John",
-               "Dr. K. V. Alice", "Prof. Dr. Jane A. Luke", "Prof. Nancy Jacob", "Pratheesh Mathew"],
+               "Thomas Paily", "M. M. George", "Sr. Gracy Joseph", "Sr. Gracy Sebastian", "Aney Joseph",
+               "Marykutty Thomas", "M. C. Thomas", "Rani John", "Baby Joseph", "Geetha Joseph",
+               "Dr. K. V. Alice", "Prof. Nancy Jacob", "Pratheesh Mathew"],
     "src": SITE + "/departments-faculty/mathematics/",
 }
 
@@ -391,7 +377,7 @@ DEPARTMENTS["chemistry"] = {
     "title": "Department of Chemistry",
     "badge": "PG & Research Department",
     "est": "1964",
-    "icon": "⚗",
+    "icon": "❋",
     "hero": U + "2018/01/chemistry-cover_1445x346_acf_cropped.jpg",
     "about": [
         "The department began academic work in 1964 teaching intermediate chemistry, set up its pre-degree laboratory in "
@@ -635,7 +621,6 @@ DEPARTMENTS["economics"] = {
         ("UG", "BA (Hons) Economics", "Honours programme, 3–4 years (MGU-UGP)"),
         ("PG", "MA Economics", "Postgraduate programme since 2013"),
         ("PhD", "PhD in Economics", "Research Centre of MG University"),
-        ("Certificate", "Human Resource Management", "Certificate course"),
     ],
     "faculty": [
         F("Prof. Dr. Jenni K. Alex", "Principal & Professor · Research Guide", "MA (Economics), MA (Sociology), BEd, PhD", "2024/06/jenni-sir_2326x1797_acf_cropped_2326x1797_acf_cropped-e1791221384513.jpg"),
@@ -1011,9 +996,9 @@ DEPARTMENTS["hindi"] = {
     "src": SITE + "/departments-faculty/hindi/",
 }
 
-DEPARTMENTS["botany-biotechnology"] = {
-    "name": "Botany & Biotechnology",
-    "title": "Department of Botany & Biotechnology",
+DEPARTMENTS["botany"] = {
+    "name": "Botany",
+    "title": "Department of Botany",
     "badge": "UG Department",
     "est": "1964",
     "icon": "❦",
@@ -1022,11 +1007,11 @@ DEPARTMENTS["botany-biotechnology"] = {
         "The department traces its roots to the founding of the college in 1964, when it taught Botany to pre-degree "
         "science students. It became a full department in 1999 with a BSc Botany programme (Model II) under Mahatma "
         "Gandhi University, pairing core Botany with Plant Biotechnology as a vocational subject, and was later renamed "
-        "the Department of Botany & Biotechnology.",
+        "the Department of Botany & Biotechnology. Botany and Biotechnology are now separate departments.",
         "Students learn through field trips, nature camps, one-month on-job training and research projects, and are "
         "selected for UGC STRIDE trans-disciplinary research. The department has DST-FIST supported laboratories, a "
         "botanical garden and a museum of preserved specimens, and was supported under the DBT Star College scheme "
-        "from 2021 to 2025. Faculty serve as approved research guides in Biotechnology.",
+        "from 2021 to 2025.",
     ],
     "vision": "To produce graduates with strong theoretical knowledge and practical skills in plant science and technology, while promoting scientific research and community service.",
     "mission": ["To combine comprehensive academic study with practical training and exposure to nature, preparing students for productive research with a strong commitment to nature and community."],
@@ -1036,7 +1021,7 @@ DEPARTMENTS["botany-biotechnology"] = {
         ("1999", "Full department with BSc Botany (Model II) and Plant Biotechnology vocational."),
         ("2015", "UGC add-on course in Plant Tissue Culture (to 2021)."),
         ("2021", "Supported under the DBT Star College scheme."),
-        ("2026", "Patent secured by Dr. Sr. Mariat George (February)."),
+        ("2026", "Patent by Dr. Sr. Mariat George published (February)."),
     ],
     "programmes": [
         ("UG", "BSc (Hons) Botany", "Honours programme, 3–4 years (MGU-UGP)"),
@@ -1044,21 +1029,18 @@ DEPARTMENTS["botany-biotechnology"] = {
         ("Certificate", "Fundamentals of Microbial Techniques (2019–20) · Floriculture Management (2020–21) · Ecologically Friendly Tourism and Ecosystem Conservation (2021–22)", "Skill-oriented certificate courses"),
     ],
     "faculty": [
-        F("Dr. Jaiby Cyriac", "Assistant Professor & Head, Botany", "MSc, BEd, PhD", "2026/08/DSC7055-scaled_150x150_acf_cropped.jpg", "jaiby.cyriac@newmancollege.ac.in", True),
-        F("Dr. Anju T. R.", "Assistant Professor & Head, Biotechnology", "MSc, PhD", "2018/07/Dr-Anju-T-R-photo_150x150_acf_cropped.jpg"),
+        F("Dr. Jaiby Cyriac", "Assistant Professor & Head", "MSc, BEd, PhD", "2026/08/DSC7055-scaled_150x150_acf_cropped.jpg", "jaiby.cyriac@newmancollege.ac.in", True),
         F("Dr. Sr. Mariat George", "Assistant Professor", "MSc, PhD", "2026/08/WhatsApp-Image-2026-02-24-at-15.52.54_150x150_acf_cropped.jpeg", "mariatgeorge@newmancollege.ac.in"),
         F("Ms. Devika Vijayan", "Assistant Professor on Contract", "MSc, NET", "2026/08/WhatsApp-Image-2026-08-02-at-22.37.47_150x150_acf_cropped.jpeg"),
-        F("Dr. Bijosh M. G.", "Assistant Professor on Contract", "MSc, NET, PhD", "2026/08/WhatsApp-Image-2026-08-02-at-22.38.08_150x150_acf_cropped.jpeg"),
     ],
     "research": {
         "centre": "",
         "areas": [],
         "guides": [],
-        "guides_note": "Faculty serve as approved research guides in Biotechnology (Research Highlights page); names to be listed.",
+        "guides_note": "",
         "scholars": [],
         "phds": [],
         "projects": [],
-        "patents": ["Patent secured by Dr. Sr. Mariat George (announced 22 February 2026)."],
     },
     "publications": [],
     "pub_note": "",
@@ -1066,16 +1048,94 @@ DEPARTMENTS["botany-biotechnology"] = {
         "DBT Star College scheme support, 2021–2025.",
         "Students selected for UGC STRIDE trans-disciplinary research.",
         "DST-FIST supported laboratories; RUSA infrastructure augmentation.",
-        "Dr. Anju T. R. led the IQAC during the 2024 NAAC A++ accreditation.",
     ],
     "activities": [
         "Field trips, nature camps and one-month on-job training.",
         "Student research projects and extension activities.",
     ],
-    "facilities": ["DST-FIST supported Botany and Biotechnology laboratories", "Biotechnology Laboratory", "Botanical garden", "Museum of preserved botanical specimens"],
+    "facilities": ["DST-FIST supported Botany laboratory", "Botanical garden", "Museum of preserved botanical specimens"],
     "former": ["Prof. Rev. Sr. Lisieux", "Prof. Rev. Sr. Bertha", "Prof. Cicily Sebastian", "Prof. K. J. John", "Prof. Mary V. D.",
                "Prof. Louis Ninan", "Prof. Biniamma Abraham", "Prof. Philomina T. V.", "Dr. Leena John", "Dr. Stephen Joseph"],
     "src": SITE + "/departments-faculty/botany-biotechnology/",
+}
+
+# Biotechnology and Statistics were taught within the departments of Botany and of Mathematics; on the website they are
+# separate departments, as Political Science and Hindi are (decided by the college, 12 December 2026). They offer no
+# programme of their own: their pages list the minor courses they offer (to be added by the college).
+DEPARTMENTS["biotechnology"] = {
+    "name": "Biotechnology",
+    "title": "Department of Biotechnology",
+    "badge": "Department",
+    "est": "1999",
+    "icon": "✲",
+    "hero": "",
+    "about": [
+        "Biotechnology has been taught at Newman College since 1999, when the BSc Botany programme (Model II) began with "
+        "Plant Biotechnology as its vocational subject. It was part of the Department of Botany & Biotechnology and is now "
+        "a department of its own.",
+    ],
+    "vision": "",
+    "mission": [],
+    "milestones": [
+        ("1999", "Plant Biotechnology taught as the vocational subject of BSc Botany (Model II)."),
+        ("2021", "Supported, with Botany, under the DBT Star College scheme (2021–2025)."),
+    ],
+    "programmes": [],
+    "faculty": [
+        F("Dr. Anju T. R.", "Assistant Professor & Head", "MSc, PhD", "2018/07/Dr-Anju-T-R-photo_150x150_acf_cropped.jpg", "", True),
+        F("Dr. Bijosh M. G.", "Assistant Professor on Contract", "MSc, NET, PhD", "2026/08/WhatsApp-Image-2026-08-02-at-22.38.08_150x150_acf_cropped.jpeg"),
+    ],
+    "research": None,
+    "publications": [],
+    "pub_note": "",
+    "highlights": [
+        "Dr. Anju T. R. was the Programme Coordinator of the DBT Star College scheme (2021–2025).",
+        "Dr. Anju T. R. led the IQAC during the 2024 NAAC A++ accreditation.",
+    ],
+    "activities": [],
+    "facilities": ["DST-FIST supported Biotechnology laboratory"],
+    "former": [],
+    "src": SITE + "/departments-faculty/botany-biotechnology/",
+}
+
+DEPARTMENTS["statistics"] = {
+    "name": "Statistics",
+    "title": "Department of Statistics",
+    "badge": "Department",
+    "est": "",
+    "icon": "σ",
+    "hero": "",
+    "about": [
+        "Statistics was taught at Newman College within the Department of Mathematics and is now a department of its own.",
+    ],
+    "vision": "",
+    "mission": [],
+    "milestones": [],
+    "programmes": [],
+    "faculty": [
+        F("Dr. Anju J. B.", "Assistant Professor & Head", "MSc, PhD", "2026/10/Anju-j-b-photo-2026-july.jpg_150x150_acf_cropped.jpeg", "anjujb@newmancollege.ac.in", True),
+        F("Ms. Alby Joseph", "Assistant Professor on Contract", "MSc, BEd", "2024/11/WhatsApp-Image-2025-10-07-at-15.27.31.jpeg", "albyjoseph@newmancollege.ac.in"),
+    ],
+    "research": None,
+    "publications": [
+        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Comparison between two process capability indices using generalized confidence intervals", "International Journal of Advanced Manufacturing Technology, 69, 2793–2798", "2013"),
+        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Comparing two process capability indices under balanced one-way random effect model", "Quality and Reliability Engineering International, 29, 165–172", "2013"),
+        ("Prof. Dr. Jane A. Luke, Dais George", "Sampling distributions of the estimators of Pareto distribution", "Vimala International Research Journal (Pure & Applied Sciences), Vol. I", "2013"),
+        ("Prof. Dr. Jane A. Luke, Dais George", "Fuzzy process capability indices", "Proc. National Seminar on Process Capability Studies, 15–26", "2013"),
+        ("Prof. Dr. Jane A. Luke, Dais George", "Lower confidence limits for process capability indices", "Catholicate Journal of Studies and Research, 4(1&2), 25–32", "2015"),
+        ("Prof. Dr. Jane A. Luke, K. K. Jose", "On confidence intervals for process capability indices in one-way random model", "Communications in Statistics: Simulation and Computation, 41(10), 1805–1815", "2012"),
+        ("Prof. Dr. Jane A. Luke, K. K. Jose", "Confidence intervals for process capability indices for the unbalanced one-way random effect ANOVA model", "Quality and Reliability Engineering International, 28, 371–375", "2012"),
+        ("Prof. Dr. Jane A. Luke", "Confidence intervals for process capability index Cpk", "Proc. UGC National Seminar on Discrete Mathematics & Computational Statistics, 41–53", "2011"),
+        ("Prof. Dr. Jane A. Luke", "Generalized confidence intervals for variance components in two-way random effect model with balanced data", "Proc. UGC–KSCSTE Seminar on New Trends in Applied Statistical Methodology, 59–72", "2010"),
+    ],
+    "pub_note": "",
+    "highlights": [],
+    "activities": [
+        "Career orientation seminar in Statistics (June 2026).",
+    ],
+    "facilities": [],
+    "former": ["Sr. Vincent Mary", "Dr. K. J. John", "Prof. Dr. Jane A. Luke"],
+    "src": SITE + "/departments-faculty/mathematics/",
 }
 
 DEPARTMENTS["zoology"] = {
@@ -1229,7 +1289,7 @@ DEPARTMENTS["physical-education"] = {
 }
 
 ORDER = ["english", "malayalam", "hindi", "economics", "history", "political-science",
-         "mathematics", "physics", "chemistry", "botany-biotechnology", "zoology", "psychology",
+         "mathematics", "physics", "chemistry", "statistics", "botany", "zoology", "psychology", "biotechnology",
          "commerce", "commerce-self-financing", "physical-education"]
 
 # --------------------------------------------------------------------------
