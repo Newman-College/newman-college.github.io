@@ -1575,7 +1575,6 @@ MGU_SYLLABUS = {
     "malayalam": [("BA (Hons) Malayalam", _MS + "24_06_24_06_03_57.pdf")],
     "economics": [("BA (Hons) Economics", _MS + "24_06_24_06_01_24.pdf")],
     "history": [("BA (Hons) History", _MS + "18_06_24_04_34_17.pdf")],
-    "political-science": [("BA (Hons) Political Science", _MS + "16_06_24_03_12_16.pdf")],
     "mathematics": [("BSc (Hons) Mathematics", _MS + "21_06_24_11_03_16.pdf"), ("BSc (Hons) Statistics", _MS + "21_06_24_11_06_05.pdf")],
     "physics": [("BSc (Hons) Physics", _MS + "22_06_24_11_11_47.pdf")],
     "chemistry": [("BSc (Hons) Chemistry", _MS + "21_06_24_11_04_55.pdf")],
