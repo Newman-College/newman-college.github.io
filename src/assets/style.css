@@ -672,8 +672,9 @@ mark{background:var(--lamp-soft);color:inherit;padding:0 2px;border-radius:3px}
 .welcome-side{display:flex;flex-direction:column;gap:18px;align-self:stretch}
 .welcome-side .feature-img{flex:1 1 auto}
 .welcome .welcome-fig{margin-top:0}
-.welcome .welcome-fig img{aspect-ratio:2.14/1;object-position:center 60%}
+.welcome .welcome-fig img{aspect-ratio:2.14/1;object-position:center 62%}
 .welcome .welcome-fig figcaption{font-family:inherit;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.welcome .welcome-fig .credit{font-size:.62rem;opacity:.75;letter-spacing:.01em}
 
 /* Home banner: the main gate */
 .hero.has-photo{background:linear-gradient(100deg,rgba(10,40,110,.50) 0%,rgba(10,70,120,.34) 38%,rgba(14,110,90,.16) 64%,rgba(14,110,90,.04) 100%),linear-gradient(0deg,rgba(6,30,60,.30) 0%,rgba(6,30,60,0) 30%),url("photos/front-gate.jpg") center 58%/cover no-repeat,#123a6e}
