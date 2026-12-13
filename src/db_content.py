@@ -59,7 +59,8 @@ TEXT_FIXES = {
                                      ("how mathematics and statistics shape", "how mathematics shapes")],
     "dept.mathematics.history": [(" Statistics is part of the department.", "")],
     "dept.mathematics.mission": [("applications of mathematical and statistical theory", "applications of mathematical theory")],
-    "college.story": [(" — the highest in Kerala under the revised framework and the only A++ college in Idukki district.", ", its highest grade so far.")],
+    "college.story": [(" — the highest in Kerala under the revised framework and the only A++ college in Idukki district.", ", the highest grade in Idukki district."),
+                      (", its highest grade so far.", ", the highest grade in Idukki district.")],
 }
 
 

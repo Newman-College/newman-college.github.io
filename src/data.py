@@ -85,7 +85,7 @@ ABOUT_PARAS = [
     "ranges, and admits students of all communities without discrimination. Its 26-acre campus sits at the doorstep of "
     "Idukki district in the Western Ghats.",
     "Newman was first accredited by NAAC in 2000 with Three Star status, re-accredited with an 'A' grade in 2007 and in 2016 (CGPA 3.32), and in the fourth cycle (2024) "
-    "with A++ and a CGPA of 3.71, its highest grade so far. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
+    "with A++ and a CGPA of 3.71, the highest grade in Idukki district. It was a DBT Star College (2021–2025), is a UGC Paramarsh mentor institution, and has received support from DST-FIST, RUSA, "
     "UGC STRIDE and KSCSTE-SARD.",
 ]
 

@@ -1004,7 +1004,7 @@ def build_iqac():
 <p>The IQAC works to ensure and improve the quality of teaching and of the college's processes. It builds ways to assess, monitor and improve academic programmes and administration continuously, with students, parents, teachers and employers.</p>
 <p><strong>Vision:</strong> a culture of continuous improvement and excellence, supported by internal and external stakeholders.</p>
 <p><strong>Coordinator:</strong> {plink("Dr. Anju T. R.")}. <a href="{{R}}governance/iqac.html">IQAC members</a></p></div>
-<div class="card"><h3>NAAC A++ in the fourth cycle</h3>{naac}<p class="meta" style="margin-top:12px">CGPA 3.71 in 2024, the highest grade in the college’s history.</p></div></div></div>
+<div class="card"><h3>NAAC A++ in the fourth cycle</h3>{naac}<p class="meta" style="margin-top:12px">CGPA 3.71 in 2024, the highest grade in Idukki district.</p></div></div></div>
 <div class="panel" id="initiatives"><div class="eyebrow">Initiatives</div><h2>What the IQAC does</h2><ul class="ticks" style="columns:2 320px">{"".join(f"<li>{e(x)}</li>" for x in IQAC_INITIATIVES)}</ul>{todo("Strategic plan, audit reports (academic, administrative, gender and green audits) and institutional distinctiveness. These pages on the current website are empty.")}</div>
 <div class="panel" id="minutes"><div class="eyebrow">Meetings</div><h2>Minutes and action taken reports</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Year</th><th>Minutes</th><th>Action taken report</th></tr></thead><tbody>{mrows}</tbody></table></div></div>
 <div class="panel" id="policies"><div class="eyebrow">Policies</div><h2>Policies and best practices</h2>
