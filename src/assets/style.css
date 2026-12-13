@@ -673,7 +673,7 @@ mark{background:var(--lamp-soft);color:inherit;padding:0 2px;border-radius:3px}
 .welcome-side .feature-img{flex:1 1 auto}
 .welcome .welcome-fig{margin-top:0}
 .welcome .welcome-fig img{aspect-ratio:2.14/1;object-position:center 62%}
-.welcome .welcome-fig figcaption{font-family:inherit;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.welcome .welcome-fig figcaption{font-family:inherit;font-size:.88rem;line-height:1.45;color:#3d4a3f;background:#e4f0df;border-top:1px solid #cfe2c8}
 .welcome .welcome-fig .credit{font-size:.62rem;opacity:.75;letter-spacing:.01em}
 
 /* Home banner: the main gate */
