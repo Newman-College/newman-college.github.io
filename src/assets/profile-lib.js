@@ -1201,12 +1201,26 @@ export function formatPub(p) {
   return citeJoin([v('authors') && piece(v('authors')), v('title') && piece(v('title'), true), v('venue') && piece(v('venue')),
     v('volume') && piece(`Vol. ${v('volume')}`), v('year') && piece(v('year'))].filter(Boolean));
 }
+// A title typed in quotes inside the event ("Refresher course on the theme “One Health”") becomes the title, in italics;
+// if the same title was also typed as the title, the quoted copy is dropped. Other quotes become single quotes.
+// (profile_format.split_quoted_event on the website does the same.)
+const QUOTED_IN_EVENT = /\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“"]([^”"]+)[”"]\s*$/i;
+export function splitQuotedEvent(ev, ti) {
+  const m = QUOTED_IN_EVENT.exec(ev);
+  if (m && ev.slice(0, m.index).trim()) {
+    const q = m[1].trim();
+    if (!ti) return [ev.slice(0, m.index).trim(), q];
+    if (q.toLowerCase() === ti.toLowerCase()) return [ev.slice(0, m.index).trim(), ti];
+  }
+  return [ev.replace(/[“"]([^”"]*)[”"]/g, '‘$1’'), ti];
+}
 export function formatTalk(t) {
   const v = (k) => String(t?.[k] ?? '').trim();
   const kind = TALK_LABEL[v('type')] ?? v('type');
-  const note = kindNote(v('event'), v('kind'));
-  const event = v('event') && (note ? `${v('event')} (${note})` : v('event'));
-  return citeJoin([event && piece(event), v('title') && piece(v('title'), true), kind && piece(kind),
+  const [ev, title] = splitQuotedEvent(v('event'), v('title'));
+  const note = kindNote(ev, v('kind'));
+  const event = ev && (note ? `${ev} (${note})` : ev);
+  return citeJoin([event && piece(event), title && piece(title, true), kind && piece(kind),
     (v('year') || v('date')) && piece(v('year') || v('date'))].filter(Boolean));
 }
 

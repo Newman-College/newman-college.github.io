@@ -139,10 +139,26 @@ def kind_note(event, kind):
     return k if re.match(r"^[A-Z]{2,}\b", k) else k[0].lower() + k[1:]
 
 
+# A title typed in quotes inside the event ("Refresher course on the theme “One Health”") becomes the title, in italics;
+# if the same title was also typed as the title, the quoted copy is dropped. Other quotes become single quotes.
+QUOTED_IN_EVENT = re.compile(r"\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“\"]([^”\"]+)[”\"]\s*$", re.I)
+
+
+def split_quoted_event(ev, ti):
+    m = QUOTED_IN_EVENT.search(ev)
+    if m and ev[:m.start()].strip():
+        q = m.group(1).strip()
+        if not ti:
+            return ev[:m.start()].strip(), q
+        if q.lower() == ti.lower():
+            return ev[:m.start()].strip(), ti
+    return re.sub(r"[“\"]([^”\"]*)[”\"]", r"‘\1’", ev), ti
+
+
 def talk_parts(t):
-    ev = _s(t.get("event"))
+    ev, ti = split_quoted_event(_s(t.get("event")), _s(t.get("title")))
     note = kind_note(ev, t.get("kind"))
-    return (f"{ev} ({note})" if ev and note else ev), _s(t.get("title")), talk_label(t.get("type")), _s(t.get("year") or t.get("date"))
+    return (f"{ev} ({note})" if ev and note else ev), ti, talk_label(t.get("type")), _s(t.get("year") or t.get("date"))
 
 
 def talk_html(t):
