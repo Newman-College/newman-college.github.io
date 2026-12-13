@@ -404,15 +404,36 @@ BOS_FUNCTIONS = [
     "Suggest panels of examiners and question-paper setters to the Controller of Examinations.",
     "Coordinate the department's teaching, research and extension activities.",
 ]
+# Each of these Boards of Studies also has, by default, all the teachers of its sister department (college,
+# 13 December 2026): Statistics and Mathematics, Botany and Biotechnology, History and Political Science.
+BOS_SISTERS = {"Statistics": "mathematics", "Mathematics": "statistics", "Botany": "biotechnology",
+               "Biotechnology": "botany", "History": "political-science", "Political Science": "history"}
+
+
+def _with_sisters(boards):
+    out = []
+    for subj, lst, chair in boards:
+        sis = BOS_SISTERS.get(subj)
+        if sis in DEPARTMENTS:
+            lst = list(lst) + [dict(f, bos_from=DEPARTMENTS[sis]["name"]) for f in dept_order(sis, DEPARTMENTS[sis]["faculty"])
+                               if f["name"] not in {x["name"] for x in lst}]
+        out.append((subj, lst, chair))
+    return out
+
+
 def bos_boards(slug):
     """Boards of Studies shown on a department page: (subject, teachers, chairperson's name or None)."""
+    return _with_sisters(_bos_boards(slug))
+
+
+def _bos_boards(slug):
     groups = FACULTY_GROUPS.get(slug) if slug not in FACULTY_GROUPS_PAGE_ONLY else None
     out = []
     if groups:
         for gname, gdept, members, ghead in groups:
             src = dept_order(gdept, DEPARTMENTS[gdept]["faculty"])
             lst = [f for f in src if (members is None and not any(f["name"] in (m or []) for _, _, m, _ in groups if m)) or (members and f["name"] in members)]
-            out.append((gname, lst, ghead))
+            out.append((gname, lst, ghead or next((f["name"] for f in lst if f.get("head")), None)))
         return out
     d = DEPARTMENTS[slug]
     subj = re.sub(r"^Department of ", "", d["name"]).replace(" & ", " and ")
@@ -460,7 +481,7 @@ def bos_table(subject, teachers, chair):
         rows.append(("Chairperson (Head of the Department)", who(chair) if chair else '<span class="todo-inline">To be added</span>', e(cf["desig"]) if cf else ""))
         for f in teachers:
             if f["name"] == chair: continue
-            rows.append(("Faculty member", who(f["name"]), e(f["desig"])))
+            rows.append((f'Faculty member, Department of {e(f["bos_from"])}' if f.get("bos_from") else "Faculty member", who(f["name"]), e(f["desig"])))
     if body_rec:
         rows += [body_member_cells(m) for m in body_rec.get("members") or []]
     else:
@@ -474,7 +495,7 @@ def bos_table(subject, teachers, chair):
         extra += f'<p class="meta" style="margin:-6px 0 12px">Term: {e(body_rec["term"].strip())}</p>'
     if body_rec and str(body_rec.get("about") or "").strip():
         extra += "".join(f"<p>{e(p.strip())}</p>" for p in re.split(r"\n\s*\n", body_rec["about"]) if p.strip())
-    return f'''<h3 class="fac-group">Board of Studies in {e(subject)}</h3><p class="meta" style="margin:-6px 0 12px">All teachers of the subject, with external members</p>{extra}
+    return f'''<h3 class="fac-group">Board of Studies in {e(subject)}</h3><p class="meta" style="margin:-6px 0 12px">{f"All teachers of {e(subject)} and of {e(DEPARTMENTS[BOS_SISTERS[subject]]['name'])}, with external members" if BOS_SISTERS.get(subject) in DEPARTMENTS else "All teachers of the subject, with external members"}</p>{extra}
 <div class="tbl-wrap"><table class="tbl bos-tbl"><thead><tr><th style="width:48px">No.</th><th>Category</th><th>Name</th><th>Designation and institution</th></tr></thead><tbody>{body}</tbody></table></div>'''
 def bos_panel(slug):
     boards = bos_boards(slug)

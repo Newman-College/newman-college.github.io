@@ -199,7 +199,7 @@ def build_governance_pages():
             for s in ORDER if s != "political-science" for subj, t, ch in bos_boards(s)]
     ext = "".join(f"<li>{e(c)}{f' ({k})' if k > 1 else ''}</li>" for c, k in BOS_EXTERNAL)
     gov_page("governance/boards-of-studies.html", "Boards of Studies", "One Board for each subject, chaired by the Head of the Department.",
-             f'''<span class="pill gold">Proposed</span><div class="split" style="margin-top:18px"><div><h2>Members of each Board</h2><p>The Head of the Department (Chairperson), all teachers of the subject, and these external members:</p><ul class="ticks">{ext}</ul></div>
+             f'''<span class="pill gold">Proposed</span><div class="split" style="margin-top:18px"><div><h2>Members of each Board</h2><p>The Head of the Department (Chairperson), all teachers of the subject, and these external members. The Boards in Mathematics and Statistics, in Botany and Biotechnology, and in History and Political Science also include all the teachers of the other department of each pair.</p><ul class="ticks">{ext}</ul></div>
 <div><h2>What a Board does</h2>{ticks(BOS_FUNCTIONS)}</div></div>
 <h2 style="margin-top:34px">Boards</h2>{table(["Board of Studies in", "Chairperson", "External members"], rows)}<p class="note" style="margin-top:10px">Each department's page lists its full Board.</p>''',
              current="governance/autonomy.html", crumbs_extra=['<a href="{R}governance/autonomy.html">Bodies for autonomy</a>'],
