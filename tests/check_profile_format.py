@@ -10,7 +10,12 @@ import build                      # noqa: E402
 import profile_format as PF       # noqa: E402
 
 BAD = re.compile(r",,|\.\.(?!\.)|\s,|,\.|\.,\S|;\.|\s\.$|\?\.$|,\s*$|\s{2,}")
+# Two kinds of problem. A line as typed by a teacher that does not read cleanly (content) is reported, shown in the
+# admin panel (site/assets/format-problems.json) and published anyway, so that one entry does not stop the website from
+# updating (college, 13 December 2026); anything else (the tidying itself, the admin preview disagreeing with the
+# website) stops the build. NEWMAN_STRICT_FORMAT=1 makes content problems stop it too.
 problems, pubs, talks = [], [], []
+content = []          # (where: a faculty slug or a page, the line)
 for slug, p in build.FPROF.items():
     for x in p.get("pubs", []):
         doi = build.PUB_DOI.get((slug, build._tkey(x[1]))) or build.DOI_BY_TITLE.get(build._tkey(x[1]))
@@ -31,7 +36,7 @@ for slug, p in build.FPROF.items():
     for line in [PF.pub_text(x) for x in pubs[-len(p.get("pubs", [])):]] + [PF.talk_text(x) for x in t] + o:
         plain = line.replace("*", "")
         if BAD.search(plain) or not plain.endswith((".", "?", "!")):
-            problems.append(f"{slug}: {line}")
+            content.append((slug, line))
 
 # Extra cases for the kinds of programme and research supervision: every kind, with and without its word in the name,
 # a kind typed under Other, and supervision as points (each teacher's, an older paragraph, notes said once or each)
@@ -137,7 +142,7 @@ def _check_line(where, text, italic):
     seen_lines += 1
     if not re.search(r"(\.|[?!]\*?)$", text) or BAD.search(text.replace("*", "")) or re.search(r"\band co-authors\b|[“”]", text) \
             or text.count("*") != (2 if italic else text.count("*")):
-        problems.append(f"{where}: {text}")
+        content.append((where, text))
 if os.path.isdir(SITE):
     # the pages themselves (faculty/x/index.html; faculty/x.html when built without tools/clean_urls.py), not the
     # small pages left at old addresses
@@ -160,9 +165,31 @@ if os.path.isdir(SITE):
             cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
             seen_lines += 1
             if not re.match(r"\s*<i>", cells[1]) or "<i>" in cells[4] or re.search(r"\band co-authors\b", _plain(cells[2])):
-                problems.append(f"publications.html: {_plain(cells[1])} | {_plain(cells[4])}")
+                content.append(("publications.html", f"{_plain(cells[1])} | {_plain(cells[4])}"))
     parity += f"; {seen_lines} lines on the built pages checked"
 
+# The content problems, one per line, under the teacher whose entry it is (from the faculty page, or the slug)
+_names = {v: k for k, v in build.SLUG_BY_NAME.items()}
+report, _seen = [], set()
+for where, line in sorted(content, key=lambda x: (not str(x[0]).startswith("faculty/"), str(x[0]))):
+    m = re.match(r"faculty/([^/.]+)", str(where))
+    slug = m.group(1) if m else (where if where in _names else "")
+    key = re.sub(r"\W+", "", line.lower())
+    if key in _seen:
+        continue
+    _seen.add(key)
+    report.append({"person": _names.get(slug, ""), "page": (f"faculty/{slug}/" if slug else str(where).replace("index.html", "")), "line": line})
+if os.path.isdir(SITE):
+    os.makedirs(os.path.join(SITE, "assets"), exist_ok=True)
+    with open(os.path.join(SITE, "assets", "format-problems.json"), "w", encoding="utf-8") as f:
+        json.dump({"problems": report}, f, ensure_ascii=False, indent=1)
+if report:
+    print(f"Publications and talks: {len(report)} line{'s' if len(report) != 1 else ''} as typed need{'s' if len(report) == 1 else ''} correcting "
+          f"(published anyway, and listed in the admin panel):")
+    for x in report[:40]:
+        print(f"  {x['person'] or x['page']}: {x['line']}")
+    if os.environ.get("NEWMAN_STRICT_FORMAT") == "1":
+        sys.exit(1)
 if problems:
     print("Publications and talks: problems found")
     for x in problems[:40]:
