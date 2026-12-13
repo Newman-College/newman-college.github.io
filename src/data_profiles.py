@@ -32,16 +32,16 @@ HISTORY = {
         "research on process capability indices and confidence intervals appeared in journals such as Quality and "
         "Reliability Engineering International and Communications in Statistics.",
         "Dr. Anju J. B., who holds a PhD in Statistics from Manonmaniam Sundaranar University, heads the department, with "
-        "Ms. Alby Joseph. Statistics is now a department of its own, teaching Statistics to students of other programmes.",
+        "Ms. Alby Joseph. The department offers various minor courses in Statistics.",
     ],
     "biotechnology": [
         "Biotechnology came to Newman College in 1999, when the Department of Botany began its BSc Botany programme (Model "
-        "II) with Plant Biotechnology as the vocational subject. The department was later renamed the Department of Botany "
-        "& Biotechnology, and its laboratories were supported under DST-FIST.",
+        "II) with Plant Biotechnology as the vocational subject. The Biotechnology laboratory was later supported under DST-FIST.",
         "Dr. Anju T. R., who holds a PhD in Neurobiology from Cochin University of Science and Technology, joined in 2018 "
         "and heads the department. She was the Programme Coordinator of the DBT Star College scheme (2021–2025), led the "
         "IQAC during the 2024 NAAC A++ accreditation, and guides PhD research in Biotechnology at other research centres "
-        "of Mahatma Gandhi University. Dr. Bijosh M. G. teaches with her. Biotechnology is now a department of its own.",
+        "of Mahatma Gandhi University. Dr. Bijosh M. G. teaches with her. The department offers various minor courses in "
+        "Biotechnology.",
     ],
     "mathematics": [
         "The department began in 1964 with the Pre-Degree programme. It gained First Grade status with affiliation for BSc Mathematics in 1967, and its first BSc batch graduated in 1970. MSc Mathematics was launched in 1984. Statistics is part of the department.",
