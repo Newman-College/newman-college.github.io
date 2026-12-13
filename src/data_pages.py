@@ -1573,7 +1573,6 @@ _MS = "https://cap.mgu.ac.in/SYLLABUS/FILEuofile"
 MGU_SYLLABUS = {
     "english": [("BA (Hons) English", _MS + "20_06_24_08_17_49.pdf")],
     "malayalam": [("BA (Hons) Malayalam", _MS + "24_06_24_06_03_57.pdf")],
-    "hindi": [("BA (Hons) Hindi", _MS + "24_06_24_06_00_09.pdf")],
     "economics": [("BA (Hons) Economics", _MS + "24_06_24_06_01_24.pdf")],
     "history": [("BA (Hons) History", _MS + "18_06_24_04_34_17.pdf")],
     "political-science": [("BA (Hons) Political Science", _MS + "16_06_24_03_12_16.pdf")],
@@ -1639,7 +1638,10 @@ POLICIES = [
 #   {"type": "Minor" | "MDC" | "AEC" | "SEC" | "VAC" | "DSE", "title": "...", "semesters": "1, 2, 3", "credits": 4,
 #    "open_to": ["BSc (Hons) Physics", ...] (or ["All UG programmes"]), "courses": [("Sem 1", "code", "title", credits), ...]
 #    (the courses of a minor, optional), "syllabus": "https://... or assets/uploads/...pdf" (optional)}
-COURSES_OFFERED = {}
+COURSES_OFFERED = {
+    "hindi": [{"type": "AEC", "title": "Hindi as an additional language",
+               "open_to": ["Undergraduate students who choose Hindi as their additional language"]}],
+}
 COURSE_TYPES = [("Minor", "Minor courses", "A minor is a set of courses in a second subject, taken alongside the major."),
                 ("MDC", "Multidisciplinary courses (MDC)", "Courses from another discipline, in the first three semesters."),
                 ("AEC", "Ability enhancement courses (AEC)", "Language courses: English and an additional language."),

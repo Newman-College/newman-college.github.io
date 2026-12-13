@@ -978,9 +978,7 @@ DEPARTMENTS["hindi"] = {
         ("2000", "Dr. Elsy Augustine becomes Head."),
         ("2018", "Dr. Neerada Maria Kurian becomes Head (March)."),
     ],
-    "programmes": [
-        ("Language", "Hindi (additional language)", "For UG programmes"),
-    ],
+    "programmes": [],        # Hindi as an additional language: under Courses offered (data_pages.COURSES_OFFERED)
     "faculty": [
         F("Dr. Neerada Maria Kurian", "Assistant Professor & Head", "MA, BEd, PhD", "2024/02/DSC1893-scaled_150x150_acf_cropped.jpg", head=True),
         F("Ms. Thara Benny", "Assistant Professor on Contract", "MA", ""),
