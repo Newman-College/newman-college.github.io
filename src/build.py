@@ -1225,7 +1225,7 @@ def build_home():
     <div class="btn-row"><a class="btn" href="{{R}}about.html">Read our story</a><a class="btn ghost" href="#alumnus-voice">Hear from our alumnus</a></div>
   </div>
   <div class="welcome-side">
-  <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in the college’s history</span></div></div></div>
+  <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in Idukki district</span></div></div></div>
   <figure class="gate-fig idukki-fig welcome-fig"><picture><source type="image/webp" srcset="{{R}}assets/photos/idukki/tea-lake-hills-1000.webp 1000w, {{R}}assets/photos/idukki/tea-lake-hills.webp 1920w" sizes="(max-width:900px) 100vw, 600px"><img src="{{R}}assets/photos/idukki/tea-lake-hills.jpg" srcset="{{R}}assets/photos/idukki/tea-lake-hills-1000.jpg 1000w, {{R}}assets/photos/idukki/tea-lake-hills.jpg 1920w" sizes="(max-width:900px) 100vw, 600px" alt="Tea gardens sloping down to a reservoir, with forested hills and mountains of Idukki behind" loading="lazy"></picture><figcaption>The Western Ghats of Idukki, the focus of the college’s STRIDE research on sustainable development <span class="credit">Photo: stillzonwheelz, Pexels</span></figcaption></figure>
   </div>
 </div>
