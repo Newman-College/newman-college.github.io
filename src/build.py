@@ -1657,8 +1657,8 @@ def build_faculty_profile(f, dslug):
         pl = "".join(items[:SHOW])
         more = f'<details class="more-pubs"><summary>View more ({len(items) - SHOW})</summary><ul class="pub" style="counter-reset:p {SHOW}">{"".join(items[SHOW:])}</ul></details>' if len(items) > SHOW else ""
         tot = p.get("pubs_total")
-        note = f'<p class="note" style="margin-top:10px">Showing {len(items)} of {tot} publications.</p>' if tot and tot > len(items) else ""
-        pubs = f'<p class="meta" style="margin:-4px 0 12px">Latest first.</p><ul class="pub">{pl}</ul>{more}{note}'
+        note = ""   # no "Showing 9 of 11 publications." note (college, 13 December 2026)
+        pubs = f'<ul class="pub">{pl}</ul>{more}{note}'
     croles = ticks(p["college_roles"]) if p.get("college_roles") else ""
     proj = table(["Project", "Agency", "Amount", "Period"], [(e(t), e(a), e(m), e(y)) for t, a, m, y in latest_first(p["projects"], lambda x: x[3])]) if p.get("projects") else ""
     # Research scholars: the college's list (Research page, admin's Research scholars) when it names any for this
@@ -1708,9 +1708,8 @@ def build_faculty_profile(f, dslug):
             + sec("projects", "Projects and grants", proj) + sec("supervision", "Research supervision", guid)
             + sec("awards", "Awards and recognition", awards) + sec("roles", "Academic roles and memberships", roles)
             + sec("activities", "Talks, training and other activities", other))
-    pnote = ("The phone number shown is the official contact number of this office. Personal e-mail addresses are not shown." if phone
-             else "Personal phone numbers and personal e-mail addresses are not shown.")
-    body = head + f'<div class="wrap prof"><div>{main}<p class="note">{pnote}</p></div>{side}</div>'
+    # No notes on what is not shown, or on the order of publications (college, 13 December 2026)
+    body = head + f'<div class="wrap prof"><div>{main}</div>{side}</div>'
     st = " ".join([f["name"], f["desig"], f["qual"], d["name"]] + p.get("interests", []) + [x[1] for x in p.get("pubs", [])])
     body = PF.open_years(body)                       # "2020–" reads "2020–present"
     layout(f"faculty/{slug}.html", f["name"], body, "academics", desc=about[:155], search_text=st, kind="person", sub=f'{f["desig"]}, {d["name"]}')
