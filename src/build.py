@@ -1891,7 +1891,7 @@ def dept_page(slug):
     _nret = sum(len(RETIRED.get(k, [])) for k, v in RET_SLUG.items() if v == slug)
     former += f'<p class="note" style="margin-top:8px">{"† Deceased. " if "†" in former else ""}' + (f'<a href="{{R}}retired.html#teachers">All retired teachers and staff</a>' if _nret else "") + '</p>'
     history = f'''<div class="panel" id="history"><h2>History of the department</h2>{hist}
-<section><h3>Milestones</h3>{ms}</section>
+{f"<section><h3>Milestones</h3>{ms}</section>" if d["milestones"] else ""}
 <section><h3>Retired and former faculty</h3>{former}</section></div>'''
 
     # ---------- Programmes ----------
@@ -2076,7 +2076,7 @@ def build_faculty():
     layout("faculty.html", "Faculty directory", body, "academics", search_text=st)
 
 def build_research():
-    from data_pages import RESEARCH_POLICY as _RP
+    from data_pages import POLICIES_PDF
     def tally(s):   # guides, and the scholars and PhDs of a centre, counted from its lists
         r = DEPARTMENTS[s].get("research") or {}
         sc = r.get("scholars", [])
@@ -2143,9 +2143,9 @@ def build_research():
 <div><h3>Departments supported</h3><ul class="ticks">{"".join(f'<li><a href="{{R}}{u}">{e(n)}</a></li>' for n, u in DBT_STAR["departments"])}</ul></div></div></section>
 <section class="section" id="committee"><div class="wrap"><div class="eyebrow">Research Promotion Committee</div><h2>Research Promotion Committee</h2><p style="max-width:760px">The committee promotes pure, applied, interdisciplinary and socially relevant research, and supports teachers in obtaining funding from national and state agencies.</p>
 {research_committee_html()}</div></section>
-<section class="section soft" id="policy"><div class="wrap split"><div><div class="eyebrow">Policy</div><h2>Research policy</h2>{"".join(f"<p>{e(x)}</p>" for x in (_RP["preface"], _RP["policy"]))}
-<p class="meta">From the Research Policy, page 107 of <a href="{policy_url(107)}" target="_blank" rel="noopener">Newman College Policies</a> <span class="ftype">PDF</span>.</p></div>
-<div><h3>Aims and objectives</h3><p>{e(_RP["aims"])}</p>{ticks(_RP["objectives"])}</div></div></section>
+<section class="section soft" id="policy"><div class="wrap"><div class="eyebrow">Policy</div><h2>Research policy</h2>
+<p style="max-width:72ch">The college's Research Policy sets out its aims for research by teachers and students: an environment for free and ethical inquiry, research funds, publication, collaboration with research organisations, and awareness of patents and intellectual property rights.</p>
+<p><a class="btn" href="{policy_url(107)}" target="_blank" rel="noopener">Read the Research Policy</a> <span class="meta">page 107 of <a href="{{R}}{POLICIES_PDF}" target="_blank" rel="noopener">Newman College Policies</a> <span class="ftype">PDF</span></span></p></div></section>
 '''
     layout("research.html", "Research", body, "research")
 

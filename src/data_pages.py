@@ -149,7 +149,7 @@ RESEARCH_COMMITTEE = ["Dr. George Sebastian", "Dr. Alex Joseph", "Dr. Beena Mary
 IIC = {
     "intro": "The Institution's Innovation Council is a Ministry of Education initiative to build an innovation ecosystem on campus. Newman College set up its IIC in July 2021.",
     "achievements": ["BIIC Institutional Innovation Leadership Award 2026 from Mahatma Gandhi University.", "3.5-star rating in the IIC 4.0 calendar year.", "IIC certificates for 2020–21 and 2021–22."],
-    "focus": ["A lively innovation ecosystem on campus", "Start-up and entrepreneurship support", "Preparing for the Atal Ranking of Institutions on Innovation Achievements (ARIIA)",
+    "focus": ["A lively innovation ecosystem on campus", "Start-up and entrepreneurship support", "Taking part in the Atal Ranking of Institutions on Innovation Achievements (ARIIA, 2021–22) and the NIRF Innovation category",
               "Pre-incubation, ideation and mentoring", "Critical thinking among students"],
     "functions": ["Run the innovation and entrepreneurship activities set by the Ministry's Innovation Cell", "Create awareness of IPR and help with patents and copyrights",
                   "Promote internships", "Identify and reward innovations and share success stories",
@@ -168,11 +168,14 @@ LEARNING_OUTCOMES = [("Programme outcomes", "/uploads/2023/11/Programme-Outcomes
 
 SSR = [("Self Study Report 2023 (fourth cycle)", "/uploads/2024/03/SSR-2023.pdf"), ("Self Study Report 2015 (third cycle)", "/uploads/2017/09/SSR2015.pdf")]
 NIRF = [("2025–26", "College", "/uploads/2026/03/Newman-College20260224-1-3.pdf"), ("2025–26", "College (overall)", "/uploads/2026/03/Newman-College-overall-1-3.pdf"),
-        ("2025–26", "SDG institution", "/uploads/2026/03/Newman-CollegeSDG-1-4.pdf"), ("2026", "Innovation (ARIIA)", "/uploads/2026/04/NIRF-Innovation-ARIIA-2023.pdf"),
+        ("2025–26", "SDG institution", "/uploads/2026/03/Newman-CollegeSDG-1-4.pdf"), ("2021–22", "Innovation (ARIIA)", "/uploads/2026/04/NIRF-Innovation-ARIIA-2023.pdf"),
         ("2023–24", "College", "/uploads/2025/01/Newman-College-NIRF-2023-24.pdf"), ("2023–24", "SDG institution", "/uploads/2025/01/Newman-NIRF_-SDG.pdf"),
         ("2023", "College", "/uploads/2023/09/NIRF-2022-23-COLLEGE.pdf"), ("2023", "College (overall)", "/uploads/2023/09/NIRF-2022-23-COLLEGE-OVERALL.pdf"),
         ("2021–22", "College", "/uploads/2020/01/NIRF-REPORT-2021-2022.pdf"), ("2020–21", "College", "/uploads/2020/01/Newman-College20210308-.pdf"),
         ("2017–18", "College", "/uploads/2020/01/NIRF-REPORT-2017-18-1.pdf")]
+# NIRF results, with the certificates (sent by the college, 13 December 2026)
+NIRF_RESULTS = [("India Rankings 2019", "Ranked 78 in the College category", "assets/photos/certificates/nirf-2019.jpg"),
+                ("India Rankings 2023", "Participated in the Innovation category", "assets/photos/certificates/nirf-2023.jpg")]
 NIRF_NOTE = "On the current page the 2018–19 and 2019–20 links open the 2017–18 report, and the 2022–23 college report is listed twice."
 TENDERS = [("February 2026", "Sealed tenders invited for the purchase of chemicals, glassware and laboratory equipment", "/uploads/2026/02/Newman_College_PD_Head__Tender_February_2026.pdf")]
 ORGANOGRAM_IMG = "/uploads/2023/11/organogram-new-scaled.jpg"
@@ -1626,57 +1629,6 @@ POLICIES = [
     ("Food Management Policy", 131), ("Health and Fitness Policy", 133), ("Alumni Relations Policy", 135),
     ("Infrastructure Policy", 137), ("Information Technology (IT) Policy", 141),
 ]
-# The Research Policy (document pages 107–109), shown on the Research page as written, with the spelling of the
-# college's name and a few typing slips put right.
-RESEARCH_POLICY = {
-    "preface": "One among the best colleges in Kerala, Newman College Thodupuzha serves students from the rural district of "
-               "Idukki, many of whom come from agrarian societies. The college's mission is to create a space where faculty "
-               "and students are free to pursue their own research interests, and is one of the first to do so in the field "
-               "of higher education. The College is dedicated to advancing Research Culture by providing a learning "
-               "environment that fully safeguards students' rights to freedom of inquiry, thought, expression, and "
-               "publication. The college uses a research-based pedagogical teaching approach at the undergraduate and "
-               "graduate levels in an effort to foster a culture of inquiry based learning across the institution.",
-    "policy": "The most important goal of Newman College's Research Policy is to foster an environment that is conducive to "
-              "productive academic research among the teaching staff, researchers, and even graduate and undergraduate "
-              "students. The college has made it a priority to encourage a culture of research among its teaching staff and "
-              "student body because fundamental, long-term research lays the groundwork for the Institution's and the "
-              "country's overall continued growth. The college's research policy seeks to pinpoint inquiry fields that "
-              "matter conceptually, practically, and socially. With this in mind, the research policy has been crafted to "
-              "dissect and make sense of any and all obstacles encountered on the path to high-quality investigation. "
-              "Academic excellence and meaningful contributions to society's growth are fostered by research activities "
-              "that uphold the integrity of scholarly inquiry and benefit both faculty and students.",
-    "aims": "The research policy aims to create and support a research culture among its staff and students and leverage it "
-            "for enriching and enhancing the professional competence. The overall purpose of the policy is to provide a "
-            "framework for the governance and conduct of both basic and applied research, as well as, promote the "
-            "positioning of research as a priority pursuit in the College. The specific objectives are:",
-    "objectives": [
-        "Streamline research activities in the college campus",
-        "Developing and promoting scientific temper and research aptitudes of all learners",
-        "Create an enabling environment for the smooth and free conduct of research",
-        "Adopting a research code to educate all researchers on the ethical and legal norms and principles to be followed in "
-        "the conduct of research is an effective way to improve research management and coordination.",
-        "Improve research culture and practice in the campus, even including the undergraduate students",
-        "Mobilize and manage funds for quality research and innovations across every discipline",
-        "Improve the profitability of the college's research efforts in order to raise the institution's identity on the "
-        "international research scene and bring in more personnel and financial backing.",
-        "Encourage and help enable the timely publication of the research works in reputable academic international or "
-        "national journals, and also help facilitate the presentation of the research work through academic events such as "
-        "workshops, seminars, symposia, and conferences, among other things.",
-        "Identify and establish linkages with national and international research organizations in a variety of fields, "
-        "including memorandums of understanding (MOUs) with National/International/Govt/Non-Govt/Industry/Research "
-        "organizations and Local agencies to benefit from the activities and programmes conducted by those organisations "
-        "for widening the scope of the research opportunities, obtaining sponsorships and funding options available, and "
-        "to foster long-term relationships that will broaden the scope of research opportunities that are available to "
-        "college instructors and students.",
-        "Realising the vision and mission of the college and facilitating their participation in research and related "
-        "activities, and create awareness about patents and intellectual property rights and assists them in applying for them",
-        "Developing Standard Operating Procedures (SOPs), practices, and guidelines for granting research support to "
-        "students, instituting awards, and supporting all other research-related activities in the campus.",
-        "The college's research policy provides the teaching staff with the greatest possible support and direction in order "
-        "to facilitate the efficient incorporation of research endeavours into the ongoing implementation of the curriculum "
-        "as well as various enrichment activities.",
-    ],
-}
 
 # ------------------------------------------------------------------ Courses offered to students of other programmes
 # Each department's "Courses offered" tab (college, 12 December 2026): the courses it teaches under MGU-UGP to students

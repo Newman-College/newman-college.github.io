@@ -1070,14 +1070,14 @@ DEPARTMENTS["biotechnology"] = {
     "icon": "✲",
     "hero": "",
     "about": [
-        "Biotechnology has been taught at Newman College since 1999, when the BSc Botany programme (Model II) began with "
-        "Plant Biotechnology as its vocational subject. It was part of the Department of Botany & Biotechnology and is now "
-        "a department of its own.",
+        "The Department of Biotechnology teaches Biotechnology to students of other programmes, and its teachers guide PhD "
+        "research in Biotechnology. Biotechnology has been taught at Newman College since 1999.",
     ],
     "vision": "",
     "mission": [],
     "milestones": [
         ("1999", "Plant Biotechnology taught as the vocational subject of BSc Botany (Model II)."),
+        ("2018", "Dr. Anju T. R. joins the department."),
         ("2021", "Supported, with Botany, under the DBT Star College scheme (2021–2025)."),
     ],
     "programmes": [],
@@ -1106,7 +1106,8 @@ DEPARTMENTS["statistics"] = {
     "icon": "σ",
     "hero": "",
     "about": [
-        "Statistics was taught at Newman College within the Department of Mathematics and is now a department of its own.",
+        "The Department of Statistics teaches Statistics to students of other programmes. Statistics was long taught within "
+        "the Department of Mathematics.",
     ],
     "vision": "",
     "mission": [],

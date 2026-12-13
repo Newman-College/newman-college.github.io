@@ -994,7 +994,7 @@ def build_iqac():
 <div class="panel" id="ssr"><div class="eyebrow">Self study</div><h2>Self Study Reports</h2>{docs(SSR)}</div>
 <div class="panel" id="aqar"><div class="eyebrow">Annual reports</div><h2>Annual Quality Assurance Reports</h2>{todo("AQARs for each year.")}</div>
 <div class="panel" id="rankings"><div class="eyebrow">Rankings</div><h2>Rankings</h2><div class="grid g2">
-<div class="card"><h3>NIRF</h3><p class="meta">Data reports submitted each year to the National Institutional Ranking Framework.</p><a class="btn" href="{{R}}nirf.html">NIRF reports</a></div>
+<div class="card"><h3>NIRF 2019: 78th rank</h3><p class="meta">College category, India Rankings 2019 of the National Institutional Ranking Framework. In India Rankings 2023 the college took part in the Innovation category.</p><a class="btn" href="{{R}}nirf.html">NIRF results and reports</a></div>
 <div class="card"><h3>KIRF 2025: 21st rank</h3><p class="meta" style="margin:0">Kerala Institutional Ranking Framework, announced in March 2026.</p></div></div></div>
 </div></section>'''
     layout("iqac.html", "IQAC, NAAC and rankings", body, "iqac", search_text="IQAC NAAC A++ AQAR SSR NIRF KIRF minutes action taken report feedback best practices policies initiatives")

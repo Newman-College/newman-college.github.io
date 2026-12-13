@@ -5,7 +5,7 @@ import build as B
 from build import (e, page_hero, todo, ticks, layout, table, gov_card, fac_slug, xa, _nk, DEPARTMENTS, ORDER,
                    MANAGING_COUNCIL, MANAGING_BOARD, COLLEGE_COUNCIL, IQAC_MEMBERS, BOS_EXTERNAL, BOS_FUNCTIONS, bos_boards,
                    COLLEGE, U)
-from data_pages import CODE_OF_CONDUCT, RTI, NIRF, TENDERS
+from data_pages import CODE_OF_CONDUCT, RTI, NIRF, NIRF_RESULTS, TENDERS
 from committees_2627 import COMMITTEES
 from committees_view import canon, mem_rows, all_names, split_note
 
@@ -236,9 +236,10 @@ def build_nirf():
                         for yy, c, u in NIRF if yy == y)
         blocks += f'<div class="card nirf-year"><h3>{e(y)}</h3><ul class="dl-list">{items}</ul></div>'
     content = f'''<p class="lead" style="max-width:72ch">The data Newman College submits each year to the National Institutional Ranking Framework (NIRF) of the Ministry of Education.</p>
-<h2 style="margin-top:26px">Reports by year</h2>
+<h2 style="margin-top:26px">Results</h2>
+<div class="grid g2 nirf-certs" style="margin-top:14px">{"".join(f'<figure class="card cert"><a href="{{R}}{img}" target="_blank" rel="noopener"><img src="{{R}}{img}" alt="NIRF {e(t)} certificate: Newman College, {e(r).lower()}" loading="lazy"></a><figcaption><b>{e(t)}</b><br>{e(r)}.</figcaption></figure>' for t, r, img in NIRF_RESULTS)}</div>
+<h2 style="margin-top:30px">Reports by year</h2>
 <div class="grid g3" style="margin-top:14px">{blocks}</div>
-{todo("NIRF band or rank for each year.")}
 <p style="margin-top:18px"><a href="https://www.nirfindia.org/" target="_blank" rel="noopener">NIRF website ↗</a> · <a href="{{R}}iqac.html#rankings">KIRF and other rankings</a></p>'''
     body = page_hero("NIRF", ['<a href="{R}iqac.html">IQAC</a>', "NIRF"], "Reports submitted to the National Institutional Ranking Framework.") + f'<section class="section"><div class="wrap">{content}</div></section>'
     layout("nirf.html", "NIRF reports", body, "iqac", desc="NIRF data reports of Newman College, Thodupuzha, year by year, to download.",
