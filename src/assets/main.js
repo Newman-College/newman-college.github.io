@@ -220,7 +220,8 @@
       rows.forEach(function (r) {
         var ok = true;
         if (tabAttr && tabVal && r.dataset[tabAttr] !== tabVal) ok = false;
-        fs.forEach(function (s) { if (s.value && r.dataset[s.dataset.f] !== s.value) ok = false; });
+        // a row may belong to several values, joined by | (an examination for UG and PG: data-level="UG|PG")
+        fs.forEach(function (s) { if (s.value && (r.dataset[s.dataset.f] || '').split('|').indexOf(s.value) < 0) ok = false; });
         if (ok && qq && r.textContent.toLowerCase().indexOf(qq) < 0) ok = false;
         r.style.display = ok ? '' : 'none';
         if (ok) { n++; var sn = r.querySelector('.sn'); if (sn) sn.textContent = n; }

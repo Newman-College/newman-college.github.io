@@ -228,6 +228,25 @@ def _text_with_details(it):
     return txt or it["title"]
 
 
+_PG = re.compile(r"\b(PG|MSc|MA|MCom|M\.Sc|M\.A|M\.Com|postgraduate)\b", re.I)
+_UG = re.compile(r"\b(UG|FYUGP|MGU-UGP|BSc|BA|BCom|B\.Sc|B\.A|B\.Com|undergraduate|honours)\b", re.I)
+
+
+def exam_items(kind):
+    """Exam notifications, time tables or results added in the admin, for the Examinations pages, newest first
+    (college, 13 December 2026). The level is the one chosen in the admin, or read from the title."""
+    out = []
+    for it in items(kind):
+        lvl = _x(it, "level")
+        if not lvl:
+            ug, pg = bool(_UG.search(it["title"])), bool(_PG.search(it["title"]))
+            lvl = "UG and PG" if ug == pg else ("PG" if pg else "UG")
+        out.append({"date": item_date(it), "title": it["title"], "level": lvl, "type": _x(it, "exam_type"),
+                    "programme": _x(it, "programme"), "semester": _x(it, "semester"), "session": _x(it, "session"),
+                    "file": item_link(it), "page": item_page(it)})
+    return sorted(out, key=lambda x: x["date"], reverse=True)
+
+
 def notices(departments=()):
     """Items shown as notices, in the shape of content/notices.csv rows (content_notices.load adds them)."""
     out = []

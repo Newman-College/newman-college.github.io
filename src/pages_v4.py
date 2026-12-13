@@ -390,6 +390,17 @@ def build_exams():
     exam_page("examinations.html", "Examinations", "The Office of the Controller of Examinations: notifications, calendar, time tables, fees, forms and results in one place.", content,
               "Examinations Controller of Examinations CoE office exam office Chief Superintendent of Examinations Xavier Kurian results result notification revaluation rank holders result analysis grade card")
 
+def _exam_file(x):
+    """The file of an exam item from the admin: its PDF, else its page on the site."""
+    if x["file"]:
+        return f'<a href="{e(x["file"])}" target="_blank" rel="noopener">PDF</a>'
+    return f'<a href="{{R}}{x["page"]}">Open</a>' if x["page"] else '<span class="meta">—</span>'
+
+
+def _lvl_attr(lvl):
+    return "UG|PG" if lvl == "UG and PG" else lvl
+
+
 def build_exam_notifications():
     rows = ""
     extra = [] if PRODUCTION else [("2027-02-10", "exams", "Exam notification: Semester II MGU-UGP (Honours) regular examination, April 2027", ""),
@@ -400,11 +411,17 @@ def build_exam_notifications():
         typ = "Regular and supplementary" if "supplementary" in t else "Regular"
         dd, mm = fmt_date(d)
         rows += f'<tr data-level="{lvl}" data-kind="{typ}" data-d="{d}"><td class="sn"></td><td style="white-space:nowrap">{dd} {mm}</td><td>{e(t)}{SAMPLE()}</td><td>{lvl}</td><td>{typ}</td><td><span class="meta">PDF to be uploaded</span></td></tr>'
+    real = ""
+    for x in db_content.exam_items("exam"):          # added in the admin (kind: Exam notification)
+        dd, mm = fmt_date(x["date"])
+        typ = x["type"] or ("Supplementary" if "supplementary" in x["title"].lower() else "")
+        real += f'<tr data-level="{_lvl_attr(x["level"])}" data-kind="{e(typ)}" data-d="{x["date"]}"><td class="sn"></td><td style="white-space:nowrap">{dd} {mm}</td><td>{e(x["title"])}</td><td>{e(x["level"])}</td><td>{e(typ) or "—"}</td><td>{_exam_file(x)}</td></tr>'
+    rows = real + rows
     content = CURRENT + f'''
 <h2 style="margin-top:30px">Exam notifications</h2>
 <div class="ftable"><div class="tools"><input type="search" data-q placeholder="Search notifications" aria-label="Search notifications">
 <select data-f="level" aria-label="Level"><option value="">UG and PG</option><option>UG</option><option>PG</option></select>
-<select data-f="kind" aria-label="Type"><option value="">All types</option><option>Regular</option><option>Regular and supplementary</option></select><span class="cnt"><b data-count>0</b> shown</span></div>
+<select data-f="kind" aria-label="Type"><option value="">All types</option><option>Regular</option><option>Regular and supplementary</option><option>Supplementary</option><option>Improvement</option></select><span class="cnt"><b data-count>0</b> shown</span></div>
 {LEGEND}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>No.</th><th data-sort data-date>Date</th><th data-sort>Notification</th><th data-sort>Level</th><th data-sort>Type</th><th>File</th></tr></thead><tbody>{rows}<tr class="empty" data-none="No examination notifications have been published yet. They will appear here as soon as the examination office issues them."><td colspan="6">No notifications match.</td></tr></tbody></table></div></div>
 <h3 style="margin-top:28px">University examinations now</h3><p>Until autonomy, notifications for end-semester examinations are issued by MG University. The examination office tells students the registration deadlines and procedure.</p>
 <p><a class="btn ghost" href="https://www.mgu.ac.in/" target="_blank" rel="noopener">MG University website ↗</a></p>'''
@@ -436,9 +453,16 @@ def build_timetables():
                                 ("MCom Finance and Taxation", "I and III", "November 2027", "Afternoon"), ("Practical examinations, science programmes", "I", "December 2027", "As scheduled")]):
         lvl = "PG" if prog.startswith("M") and not prog.startswith("MGU") else "UG"
         rows += f'<tr data-level="{lvl}"><td class="sn"></td><td>{e(prog)}{SAMPLE()}</td><td>{sem}</td><td>{ex}</td><td>{sess}</td><td><span class="meta">PDF to be uploaded</span></td></tr>'
-    content = f'''<h2>Time tables</h2><div class="ftable"><div class="tools"><input type="search" data-q placeholder="Search programme" aria-label="Search time tables">
+    real = ""
+    for x in db_content.exam_items("timetable"):     # added in the admin (kind: Time table)
+        dd, mm = fmt_date(x["date"])
+        real += (f'<tr data-level="{_lvl_attr(x["level"])}" data-d="{x["date"]}"><td class="sn"></td><td>{e(x["title"])}'
+                 + (f'<br><span class="meta">{e(x["programme"])}</span>' if x["programme"] else "")
+                 + f'</td><td>{e(x["semester"]) or "—"}</td><td style="white-space:nowrap">{dd} {mm}</td><td>{e(x["session"]) or "—"}</td><td>{_exam_file(x)}</td></tr>')
+    rows = real + rows
+    content = f'''<h2>Time tables</h2><div class="ftable"><div class="tools"><input type="search" data-q placeholder="Search time tables" aria-label="Search time tables">
 <select data-f="level" aria-label="Level"><option value="">UG and PG</option><option>UG</option><option>PG</option></select><span class="cnt"><b data-count>0</b> shown</span></div>
-{LEGEND}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>No.</th><th data-sort>Programme</th><th>Semester</th><th data-sort>Examination</th><th>Session</th><th>File</th></tr></thead><tbody>{rows}<tr class="empty" data-none="No examination time tables have been published yet."><td colspan="6">No time tables match.</td></tr></tbody></table></div></div>
+{LEGEND}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>No.</th><th data-sort>Time table</th><th>Semester</th><th data-sort data-date>Published</th><th>Session</th><th>File</th></tr></thead><tbody>{rows}<tr class="empty" data-none="No examination time tables have been published yet."><td colspan="6">No time tables match.</td></tr></tbody></table></div></div>
 <p class="note" style="margin-top:12px">Each time table would be published as text (readable on phones) with a PDF for printing, and seating plans shown before each examination.</p>'''
     exam_page("timetables.html", "Time tables", "Examination time tables by programme and semester.", content, "time table timetable examination schedule")
 
@@ -466,6 +490,9 @@ def build_exam_applications():
 
 def results_content():
     rows = ""
+    for x in db_content.exam_items("result"):        # added in the admin (kind: Result)
+        dd, mm = fmt_date(x["date"])
+        rows += f'<tr data-d="{x["date"]}"><td class="sn"></td><td style="white-space:nowrap">{dd} {mm}</td><td>{e(x["title"])}</td><td>{_exam_file(x)}</td></tr>'
     for d, c, t, u in [x for x in SAMPLES if x[1] == "results"]:
         dd, mm = fmt_date(d)
         rows += f'<tr data-d="{d}"><td class="sn"></td><td style="white-space:nowrap">{dd} {mm}</td><td>{e(t)}{SAMPLE()}</td><td><span class="meta">PDF to be uploaded</span></td></tr>'

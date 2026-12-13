@@ -1224,7 +1224,10 @@ def build_home():
     <p class="support">{e(SUPPORT_PARA)}</p>
     <div class="btn-row"><a class="btn" href="{{R}}about.html">Read our story</a><a class="btn ghost" href="#alumnus-voice">Hear from our alumnus</a></div>
   </div>
+  <div class="welcome-side">
   <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in the college’s history</span></div></div></div>
+  <figure class="gate-fig idukki-fig welcome-fig"><picture><source type="image/webp" srcset="{{R}}assets/photos/idukki/tea-lake-1000.webp 1000w, {{R}}assets/photos/idukki/tea-lake.webp 1920w" sizes="(max-width:900px) 100vw, 600px"><img src="{{R}}assets/photos/idukki/tea-lake.jpg" srcset="{{R}}assets/photos/idukki/tea-lake-1000.jpg 1000w, {{R}}assets/photos/idukki/tea-lake.jpg 1920w" sizes="(max-width:900px) 100vw, 600px" alt="Tea gardens on a hillside above a reservoir in the forests of Idukki" loading="lazy"></picture><figcaption>The Western Ghats of Idukki, the focus of the college’s STRIDE research on sustainable development <span class="credit">Photo: Vasanth A, Pexels</span></figcaption></figure>
+  </div>
 </div>
 <div class="wrap" style="margin-top:44px"><div class="stats tiles">{stats}</div><div class="stats tiles" style="margin-top:14px">{stats2}</div></div></section>
 
