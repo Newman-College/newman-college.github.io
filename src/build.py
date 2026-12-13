@@ -848,6 +848,8 @@ def title_case_text(segments):
             return t
         if m.string[max(0, m.start() - 6):m.start()] in ("&#x27;", "&#39;") or (m.start() > 0 and m.string[m.start() - 1] in "’'"):
             return t  # the "s" of "Women's"
+        if m.start() > 0 and m.string[m.start() - 1].isdigit() and t in ("st", "nd", "rd", "th"):
+            return t  # ordinals: "21st", not "21St"
         if m.start() > 0 and m.string[m.start() - 1] == "(" and len(t) <= 4 and t.islower():
             return t  # statute clauses such as 4(1)(b), 8(1)(j)
         r = _tc_word(t, state["first"]); state["first"] = False
