@@ -738,7 +738,7 @@ def nav_html(r, active):
         col("Campus", [a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("facilities.html#rusa", "RUSA infrastructure grant"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
     iq = mega(3,
         col("IQAC", [a("iqac.html", "About IQAC"), a("iqac.html#initiatives", "Initiatives"), a("iqac.html#minutes", "Minutes and action taken"), a("iqac.html#policies", "Policies and best practices"), a("iqac.html#feedback", "Feedback")]) +
-        col("Accreditation and ranking", [a("iqac.html#naac", "NAAC (A++, 3.71)"), a("iqac.html#ssr", "Self Study Reports"), a("iqac.html#aqar", "AQAR"), a("nirf.html", "NIRF"), a("iqac.html#rankings", "KIRF and rankings")]) +
+        col("Accreditation and ranking", [a("iqac.html#naac", "NAAC (A++, 3.71)"), a("iqac.html#ssr", "Self Study Reports"), a("iqac.html#aqar", "AQAR"), a("nirf.html", "NIRF"), a("iqac.html#rankings", "KIRF")]) +
         f'<div class="promo"><b>Quality first</b>The IQAC leads continuous assessment and improvement across academics and administration.<br><br><a href="{r}iqac.html">Visit IQAC</a></div>')
     # Pages made in the admin panel join the first column of their menu, or get a tab of their own
     def _dbl(m, key):

@@ -240,7 +240,7 @@ def build_nirf():
 <div class="grid g2 nirf-certs" style="margin-top:14px">{"".join(f'<figure class="card cert"><a href="{{R}}{img}" target="_blank" rel="noopener"><img src="{{R}}{img}" alt="NIRF {e(t)} certificate: Newman College, {e(r).lower()}" loading="lazy"></a><figcaption><b>{e(t)}</b><br>{e(r)}.</figcaption></figure>' for t, r, img in NIRF_RESULTS)}</div>
 <h2 style="margin-top:30px">Reports by year</h2>
 <div class="grid g3" style="margin-top:14px">{blocks}</div>
-<p style="margin-top:18px"><a href="https://www.nirfindia.org/" target="_blank" rel="noopener">NIRF website ↗</a> · <a href="{{R}}iqac.html#rankings">KIRF and other rankings</a></p>'''
+<p style="margin-top:18px"><a href="https://www.nirfindia.org/" target="_blank" rel="noopener">NIRF website ↗</a> · <a href="{{R}}iqac.html#rankings">KIRF</a></p>'''
     body = page_hero("NIRF", ['<a href="{R}iqac.html">IQAC</a>', "NIRF"], "Reports submitted to the National Institutional Ranking Framework.") + f'<section class="section"><div class="wrap">{content}</div></section>'
     layout("nirf.html", "NIRF reports", body, "iqac", desc="NIRF data reports of Newman College, Thodupuzha, year by year, to download.",
            search_text="NIRF National Institutional Ranking Framework reports download " + " ".join(f"{y} {c}" for y, c, u in NIRF))

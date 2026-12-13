@@ -971,7 +971,7 @@ def build_iqac():
     mrows = "".join(f"<tr><td>{y}</td><td>{xa(mn[y], 'Minutes') if y in mn else '—'}</td><td>{xa(at[y], 'Action taken report') if y in at else '—'}</td></tr>" for y in yrs)
     certs = "".join(f'<figure data-lightbox><img src="{u if u.startswith("{R}") else U + u[9:]}" alt="NAAC certificate {e(t)}" loading="lazy"><figcaption class="meta" style="padding:8px 12px;background:#fff">{e(t)}</figcaption></figure>' for t, u in [NAAC_CERT_2024] + list(NAAC_CERTS))
     body = page_hero("IQAC, NAAC and rankings", ["IQAC"], "The Internal Quality Assurance Cell makes quality part of the college's everyday work.", "", []) + f'''
-{tabbar([("about", "IQAC"), ("initiatives", "Initiatives"), ("minutes", "Minutes and ATR"), ("policies", "Policies"), ("feedback", "Feedback"), ("naac", "NAAC"), ("ssr", "SSR"), ("aqar", "AQAR"), ("rankings", "Rankings")])}
+{tabbar([("about", "IQAC"), ("initiatives", "Initiatives"), ("minutes", "Minutes and ATR"), ("policies", "Policies"), ("feedback", "Feedback"), ("naac", "NAAC"), ("ssr", "SSR"), ("aqar", "AQAR"), ("rankings", "KIRF")])}
 <section class="section"><div class="wrap">
 <div class="panel" id="about"><div class="split"><div><div class="eyebrow">IQAC</div><h2>Internal Quality Assurance Cell</h2>
 <p>The IQAC works to ensure and improve the quality of teaching and of the college's processes. It builds ways to assess, monitor and improve academic programmes and administration continuously, with students, parents, teachers and employers.</p>
@@ -993,9 +993,9 @@ def build_iqac():
 <h3 style="margin-top:22px">Peer team and IIQA</h3>{docs(PEER_TEAM + IIQA)}<p class="meta">To be added: {", ".join(IIQA_MISSING)}; NAAC Steering Committee.</p></div>
 <div class="panel" id="ssr"><div class="eyebrow">Self study</div><h2>Self Study Reports</h2>{docs(SSR)}</div>
 <div class="panel" id="aqar"><div class="eyebrow">Annual reports</div><h2>Annual Quality Assurance Reports</h2>{todo("AQARs for each year.")}</div>
-<div class="panel" id="rankings"><div class="eyebrow">Rankings</div><h2>Rankings</h2><div class="grid g2">
-<div class="card"><h3>NIRF 2019: 78th rank</h3><p class="meta">College category, India Rankings 2019 of the National Institutional Ranking Framework. In India Rankings 2023 the college took part in the Innovation category.</p><a class="btn" href="{{R}}nirf.html">NIRF results and reports</a></div>
-<div class="card"><h3>KIRF 2025: 21st rank</h3><p class="meta" style="margin:0">Kerala Institutional Ranking Framework, announced in March 2026.</p></div></div></div>
+<div class="panel" id="rankings"><div class="eyebrow">Ranking</div><h2>KIRF</h2><div class="grid g2">
+<div class="card"><h3>KIRF 2025: 21st rank</h3><p class="meta">Kerala Institutional Ranking Framework, announced in March 2026.</p><a class="btn" href="{{R}}news/newman-college-excels-in-kirf-ranking.html">Read the news</a></div></div>
+<p class="meta" style="margin-top:14px">The college's NIRF results and reports are on the <a href="{{R}}nirf.html">NIRF page</a>.</p></div>
 </div></section>'''
     layout("iqac.html", "IQAC, NAAC and rankings", body, "iqac", search_text="IQAC NAAC A++ AQAR SSR NIRF KIRF minutes action taken report feedback best practices policies initiatives")
 
