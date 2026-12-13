@@ -2053,7 +2053,16 @@ def dept_page(slug):
 def directory_leads():
     """Office holders listed right after the Bursar at the top of the faculty directory, with the office shown on the card."""
     from data_pages import ADMIN_OFFICERS
-    return {_ok(n): (3, r) for r, n in ADMIN_OFFICERS if r == "IQAC Coordinator"}
+    # IQAC Coordinator, then the MGU-UGP Nodal Officer and the Chief Superintendent of Examinations (college, 13 December 2026)
+    ranks = {"IQAC Coordinator": (3, "IQAC Coordinator"),
+             "MGU-UGP Nodal Officer": (3.1, "MGU-UGP Nodal Officer"),
+             "Chief Superintendent of Examinations": (3.2, "Chief Superintendent of Examinations")}
+    out = {}
+    for r, n in ADMIN_OFFICERS:
+        for key, val in ranks.items():
+            if r.startswith(key) and _ok(n) not in out:
+                out[_ok(n)] = val
+    return out
 
 # Offices listed after the Heads in the faculty directory (pattern in the designation, office shown, rank)
 OFFICE_ROLES = [(r"MGU[- ]?UGP Nodal Officer", "MGU-UGP Nodal Officer", 5), (r"Research Director", "Research Director", 6)]
@@ -2075,6 +2084,8 @@ def build_faculty():
         elif k in leads:
             rank, role = leads[k]
             g.update(role=role, lead_rank=rank, head=f.get("head") or k in gheads)
+            for rx, _r, _n in OFFICE_ROLES:                     # the office is on its own line, not repeated in the designation
+                g["desig"] = re.sub(r"\s*(·|,|&|and)\s*" + rx + r"(?=\s*·|\s*$)|^\s*" + rx + r"\s*(·|,|&)?\s*", "", g["desig"], flags=re.I).strip(" ,·&") or g["desig"]
         elif f.get("head") or k in gheads: g.update(lead_rank=4, head=True)
         elif any(re.search(rx, f.get("desig", ""), re.I) for rx, _r, _n in OFFICE_ROLES):
             for rx, role, rank in OFFICE_ROLES:                 # MGU-UGP Nodal Officer 5, Research Director 6: office on its own line
@@ -2094,7 +2105,7 @@ def build_faculty():
     cards = "".join(person(f, s, show_dept=True) for f, s in allf)
     n = len(allf)
     opts = "".join(f'<option value="{s}">{e(DEPARTMENTS[s]["name"])}</option>' for s in sorted(ORDER, key=lambda x: DEPARTMENTS[x]["name"]))
-    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across {_NUMW[_ndept()]} departments: the Principal, Vice-Principals, Bursar and IQAC Coordinator first, then Heads of Department, the MGU-UGP Nodal Officer and the Research Director, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
+    body = page_hero("Faculty directory", ['<a href="{R}academics.html">Academics</a>', "Faculty"], f"{n} teachers across {_NUMW[_ndept()]} departments: the Principal, Vice-Principals, Bursar, IQAC Coordinator, MGU-UGP Nodal Officer and Chief Superintendent of Examinations first, then Heads of Department, the Research Director, permanent teachers and teachers on contract, each in alphabetical order.") + f'''
 <section class="section"><div class="wrap"><div class="filters"><input id="fq" type="search" placeholder="Search by name, designation or qualification…" aria-label="Search faculty">
 <select id="fd" aria-label="Filter by department"><option value="">All departments</option>{opts}</select>
 <select id="fs" aria-label="Sort teachers"><option value="lead">Position first, then A–Z</option><option value="name">Name, A–Z</option><option value="dept">Department, in the department’s order</option></select></div>
