@@ -1771,7 +1771,7 @@ def build_school(i):
     research = ""
     for n, s, y in phd:
         rs = DEPARTMENTS[s]["research"]
-        research += f'<div class="card"><span class="pill gold">Research centre</span><h3 style="margin-top:10px">{e(DEPARTMENTS[s]["name"])}</h3><p class="meta" style="margin:0 0 10px">{(str(len(rs["guides"])) + " guides") if rs["guides"] else "Guides not yet listed"} · {len(rs["scholars"])} scholars · {len(rs["phds"])} PhDs · {len(rs["projects"])} projects listed</p><a href="{{R}}departments/{s}.html#research">Research in {e(DEPARTMENTS[s]["name"])}</a></div>'
+        research += f'<div class="card"><span class="pill gold">Research Centre</span><h3 style="margin-top:10px">{e(DEPARTMENTS[s]["name"])}</h3><p class="meta" style="margin:0 0 10px">{(str(len(rs["guides"])) + " guides") if rs["guides"] else "Guides not yet listed"} · {len(rs["scholars"])} scholars · {len(rs["phds"])} PhDs · {len(rs["projects"])} projects listed</p><a href="{{R}}departments/{s}.html#research">Research in {e(DEPARTMENTS[s]["name"])}</a></div>'
     for s in slugs:
         j = (DEPARTMENTS[s].get("research") or {}).get("journal")
         if j:
@@ -1785,7 +1785,7 @@ def build_school(i):
                 heads += person(f, s, show_dept=True)
     others = "".join(f'<li><a href="{{R}}schools/{o[0]}.html">{e(o[1])}</a></li>' for o in SCHOOLS_FULL if o[0] != sl)
     strength = table(["Department", "Faculty directory"], [(f'<a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a>', f'<a href="{{R}}faculty.html?dept={s}">View faculty</a>') for s in slugs])
-    body = page_hero(name, ['<a href="{R}departments.html">Schools</a>', e(short)], " · ".join(DEPARTMENTS[s]["name"] for s in slugs), "", (["Research centre"] if phd else [])) + f'''
+    body = page_hero(name, ['<a href="{R}departments.html">Schools</a>', e(short)], " · ".join(DEPARTMENTS[s]["name"] for s in slugs), "", (["Research Centre"] if phd else [])) + f'''
 <section class="section"><div class="wrap split"><div><div class="eyebrow">About the school</div><h2>{e(name)}</h2><p class="lead">{e(intro)}</p><div class="stats" style="grid-template-columns:repeat(5,1fr);margin-top:24px">{st}</div></div>
 <div><div class="card"><span class="pill gold">On autonomy</span><h3 style="margin-top:10px">Dean of the School</h3><p class="meta" style="margin:0 0 6px"><b>To be nominated</b></p><p style="margin:0">The Dean, a senior teacher of one of the school\'s departments, will coordinate its Boards of Studies, curricula, examinations and research, working with the heads of department and the Academic Council.</p></div>
 <div class="card" style="margin-top:18px"><h3>Other schools</h3><ul class="ticks" style="font-size:.95rem">{others}</ul></div></div></div></section>
@@ -1829,6 +1829,11 @@ def dept_page(slug):
     head = next((f for f in d["faculty"] if f.get("head")), None)
     rs = d.get("research") or {"centre": "", "areas": [], "guides": [], "guides_note": "", "scholars": [], "phds": [], "projects": []}
     phd_year = next((y for n, s, y in PHD if s == slug), None)
+    # A department that is not a research centre shows how many of its own teachers are research guides, including
+    # those who guide at research centres of other colleges; with neither, no research tag (college, 13 December 2026).
+    _own_guides = [g for g in ((d.get("research") or {}).get("guides") or [])
+                   if "Newman College" in str(g[1]) and not re.search(r"Retd|Retired", str(g[1]))]
+    _guides_tag = f"{len(_own_guides)} Research Guide{'s' if len(_own_guides) != 1 else ''}" if _own_guides else ""
     tabs = [("overview", "Overview"), ("history", "History")] + ([("programmes", "Programmes")] if d["programmes"] else []) + [("courses", "Courses offered"), ("faculty", "Faculty"), ("bos", "Board of Studies"), ("research", "Research"), ("achievements", "Achievements"), ("activities", "Activities & Facilities")]
     _aw, _ow = SCH.awards_of(slug)
     if _aw or _ow:
@@ -1842,11 +1847,13 @@ def dept_page(slug):
     lv = [p[0] for p in d["programmes"]]
     glance = [
         ("Programmes", " · ".join(dict.fromkeys(lv))) if lv else ("Courses offered", "Minor"),
-        ("Research", "Research centre" if phd_year else ("Research guides" if rs.get("guides_note") or rs.get("guides") else "—")),
+    ] + ([("Research", "Research Centre")] if phd_year else ([("Research guide" + ("s" if len(_own_guides) != 1 else ""), str(len(_own_guides)))] if _own_guides else [])) + [
         ("Teachers", str(len(d["faculty"])) if d["faculty"] else "—"),
     ]
     gl = "".join(f"<div class='stat'><b>{e(v)}</b><span>{k}</span></div>" for k, v in glance)
-    if d["vision"] or d["mission"]:
+    if not d["programmes"]:        # a department of minor courses: no vision and mission (college, 13 December 2026)
+        vm = ""
+    elif d["vision"] or d["mission"]:
         mis = d["mission"]
         mhtml = (f"<p class='meta' style='margin:0'>{e(mis[0])}</p>" if len(mis) == 1 else ticks(mis)) if mis else todo("Mission statement.")
         vhtml = f"<p class='meta' style='margin:0'>{e(d['vision'])}</p>" if d["vision"] else todo("Vision statement.")
@@ -1869,12 +1876,12 @@ def dept_page(slug):
         ("history", "History", f"{len(d['milestones'])} milestones" if d["milestones"] else "Story of the department"),
         ("programmes", "Programmes", f"{len(d['programmes'])} programme{'s' if len(d['programmes']) != 1 else ''}") if d["programmes"] else ("courses", "Courses offered", "Minor and other courses"),
         ("faculty", "Faculty", f"{len(d['faculty'])} teacher{'s' if len(d['faculty']) != 1 else ''}"),
-        ("research", "Research", "Research centre" if phd_year else "Guides, projects, publications"),
+        ("research", "Research", "Research Centre" if phd_year else "Guides, projects, publications"),
     ])
     overview = f'''<div class="panel" id="overview"><h2>Welcome to the {e(d["title"])}</h2>{ov_html}<div class="stats glance" style="margin:24px 0">{gl}</div>
-<section><h3>Vision & mission</h3>{vm}</section>
+{f"<section><h3>Vision & mission</h3>{vm}</section>" if vm else ""}
 <section><h3>From the Head of Department</h3>{hcard}</section>
-<section><h3>Highlights</h3>{hl}</section>
+{f"<section><h3>Highlights</h3>{hl}</section>" if re.sub(r"<[^>]+>", "", hl).strip() else ""}
 <section><h3>Explore the department</h3><div class="grid g4">{explore}</div></section></div>'''
 
     # ---------- History ----------
@@ -2011,13 +2018,13 @@ def dept_page(slug):
 <section><h3>Facilities</h3>{fac}</section><section><h3>Gallery</h3>{dphotos}<p><a href="{{R}}gallery.html">Gallery</a></p></section></div>'''
 
     others = "".join(f'<li><a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a></li>' for s in sslugs if s != slug)
-    facts = [("Head", head["name"] if head else "—")] + ([("Programmes", str(len(d["programmes"])))] if d["programmes"] else []) + ([("Research centre", "Yes")] if phd_year else [])   # only research departments mention it
+    facts = [("Head", head["name"] if head else "—")] + ([("Programmes", str(len(d["programmes"])))] if d["programmes"] else []) + ([("Research Centre", "Yes")] if phd_year else ([("Research guides", str(len(_own_guides)))] if _own_guides else []))   # only research departments mention it
     facts_html = "".join(f"<li><span>{k}</span><b>{e(v)}</b></li>" for k, v in facts)
     side = f'''<aside class="side"><div class="box"><h2 class="bh">{e(d["name"])}</h2><nav>{sidenav}</nav></div>
 <div class="box"><h2 class="bh">Quick facts</h2><ul class="facts">{facts_html}</ul></div>
 <div class="box"><h2 class="bh">Part of</h2><p style="margin:0 0 8px"><a href="{{R}}schools/{ssl}.html"><strong>{e(sname)}</strong></a></p>{f'<ul class="ticks" style="font-size:.92rem">{others}</ul>' if others else ''}</div>
 <div class="box"><h2 class="bh">Contact</h2><p style="margin:0;font-size:.9rem">{e(d["title"])}<br>Newman College, Thodupuzha – 685 585<br>04862-222686</p></div></aside>'''
-    badges = [d["badge"]] + (["Research centre"] if phd_year else [])
+    badges = [d["badge"]] + (["Research Centre"] if phd_year else ([_guides_tag] if _guides_tag else []))
     hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges, tile=dept_picture(slug))
     body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{courses}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
     st = " ".join([d["title"], d["name"], ov] + HISTORY.get(slug, []) + [f["name"] + " " + f["desig"] for f in d["faculty"]] + [p[1] for p in d["programmes"]])
