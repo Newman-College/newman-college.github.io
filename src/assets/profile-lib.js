@@ -1196,15 +1196,20 @@ function citeJoin(pieces) {
   return out;
 }
 const piece = (text, italic = false) => ({ text: String(text ?? '').trim(), italic });
+// Teachers' own entries are tidied as on the website (profile_format.pub_parts): no comma or colon left at the end of a
+// field, no second "Vol." when the volume was typed as "Vol. 12", and a month typed in the volume box goes with the year.
+const MONTH = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?$/i;
 export function formatPub(p) {
-  const v = (k) => String(p?.[k] ?? '').trim();
+  const v = (k) => String(p?.[k] ?? '').trim().replace(/[\s,;:]+$/, '');
+  let vol = v('volume').replace(/^vol(?:ume)?\.?\s*/i, ''), year = v('year');
+  if (MONTH.test(vol)) { year = year ? `${vol} ${year}` : vol; vol = ''; }
   return citeJoin([v('authors') && piece(v('authors')), v('title') && piece(v('title'), true), v('venue') && piece(v('venue')),
-    v('volume') && piece(`Vol. ${v('volume')}`), v('year') && piece(v('year'))].filter(Boolean));
+    vol && piece(`Vol. ${vol}`), year && piece(year)].filter(Boolean));
 }
 // A title typed in quotes inside the event ("Refresher course on the theme “One Health”") becomes the title, in italics;
 // if the same title was also typed as the title, the quoted copy is dropped. Other quotes become single quotes.
 // (profile_format.split_quoted_event on the website does the same.)
-const QUOTED_IN_EVENT = /\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“"]([^”"]+)[”"]\s*$/i;
+const QUOTED_IN_EVENT = /\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“"]([^”"]+)[”"]?\s*$/i;
 export function splitQuotedEvent(ev, ti) {
   const m = QUOTED_IN_EVENT.exec(ev);
   if (m && ev.slice(0, m.index).trim()) {
@@ -1212,7 +1217,7 @@ export function splitQuotedEvent(ev, ti) {
     if (!ti) return [ev.slice(0, m.index).trim(), q];
     if (q.toLowerCase() === ti.toLowerCase()) return [ev.slice(0, m.index).trim(), ti];
   }
-  return [ev.replace(/[“"]([^”"]*)[”"]/g, '‘$1’'), ti];
+  return [ev.replace(/[“"]([^”"]*)[”"]/g, '‘$1’').replace(/[“"]([^”"]*)$/, '‘$1’'), ti];   // and a quote typed without its closing quote
 }
 export function formatTalk(t) {
   const v = (k) => String(t?.[k] ?? '').trim();

@@ -35,8 +35,22 @@ def _join(pieces):
     return out if not out or plain(out).endswith((".", "?", "!")) else out + "."
 
 
+# Teachers' own entries are tidied the same way on the website and in the admin's preview (lib.js formatPub):
+# no comma or colon left at the end of a field, no second "Vol." when the volume was typed as "Vol. 12", and a month
+# typed in the volume box ("July") goes with the year ("July 2024") rather than after "Vol.".
+_MONTH = re.compile(r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?", re.I)
+
+
+def _field(x):
+    return re.sub(r"[\s,;:]+$", "", _s(x))
+
+
 def pub_parts(p):
-    return _s(p.get("authors")), _s(p.get("title")), _s(p.get("venue")), _s(p.get("volume")), _s(p.get("year"))
+    a, t, v, vol, y = (_field(p.get(k)) for k in ("authors", "title", "venue", "volume", "year"))
+    vol = re.sub(r"^vol(?:ume)?\.?\s*", "", vol, flags=re.I)
+    if _MONTH.fullmatch(vol):
+        y, vol = (f"{vol} {y}" if y else vol), ""
+    return a, t, v, vol, y
 
 
 # The kind of a publication, for the Publications page's Type column, from the tidied entry alone (so the
@@ -141,7 +155,7 @@ def kind_note(event, kind):
 
 # A title typed in quotes inside the event ("Refresher course on the theme “One Health”") becomes the title, in italics;
 # if the same title was also typed as the title, the quoted copy is dropped. Other quotes become single quotes.
-QUOTED_IN_EVENT = re.compile(r"\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“\"]([^”\"]+)[”\"]\s*$", re.I)
+QUOTED_IN_EVENT = re.compile(r"\s*[,:\-–]?\s*(?:(?:on|with)\s+(?:the\s+)?(?:theme|topic|title|subject)|on|titled|entitled|theme|topic)?\s*[:\-–]?\s*[“\"]([^”\"]+)[”\"]?\s*$", re.I)
 
 
 def split_quoted_event(ev, ti):
@@ -152,7 +166,8 @@ def split_quoted_event(ev, ti):
             return ev[:m.start()].strip(), q
         if q.lower() == ti.lower():
             return ev[:m.start()].strip(), ti
-    return re.sub(r"[“\"]([^”\"]*)[”\"]", r"‘\1’", ev), ti
+    ev = re.sub(r"[“\"]([^”\"]*)[”\"]", r"‘\1’", ev)
+    return re.sub(r"[“\"]([^”\"]*)$", r"‘\1’", ev), ti          # a quote typed without its closing quote
 
 
 def talk_parts(t):
