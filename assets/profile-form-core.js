@@ -121,6 +121,71 @@ export function smartCase(text) {
   }).join(' ');
 }
 
+// Education, Experience and roles written one way (as profile_format.py tidy_entry does on the site, 14 December 2026):
+// a capital on every word of a name but the small ones, words in brackets or quotes left as typed; a space after every
+// comma; no full stop at the end; in Education and Experience "Newman College Thodupuzha" without a comma.
+const SMALL_WORDS = new Set([...SMALL, 'from', 'under', 'as', 'via', 'into', 'onto', 'upon', 'over', 'per', 'than', 'about', 'between',
+  'among', 'across', 'through', 'towards', 'toward', 'nor', 'but']);
+const KEEP_STOP = new Set(['ltd', 'co', 'inc', 'pvt', 'st', 'dr', 'no', 'jr', 'sr', 'dept', 'govt', 'corp', 'bros', 'univ', 'inst', 'rev', 'fr', 'prof']);
+const PLACE_WORD = /^(?:university|college|institute|school|board|council|academy|seminary|polytechnic)$/;
+// A role keeps the teacher's wording; only a name in it gets its capitals ("Mahatma gandhi university" -> "Mahatma Gandhi
+// University"): a small-letter word between a word with a capital and a word with a capital or an institution word, then
+// an institution word after a word with a capital (not after the line's first word). As profile_format.places_case.
+export function placesCase(text) {
+  const words = String(text ?? '').split(' ');
+  const core = (w) => w.replace(/[^\p{L}\p{N}_]/gu, '');
+  const up = (w) => /^[^\p{L}\p{N}_([]*\p{Lu}/u.test(w ?? '');
+  const place = (w) => PLACE_WORD.test(core(w));
+  const joined = (w) => !/[,;:)]$/.test(w);
+  const cap = (i) => {
+    const w = words[i];
+    if (/^[([]/.test(w)) return;
+    words[i] = w.replace(/^([^\p{L}\p{N}_]*)([\p{L}\p{N}_])/u, (m, a, c) => a + c.toUpperCase());
+  };
+  for (let i = 1; i < words.length - 1; i += 1) {
+    const c = core(words[i]);
+    if (c && c === c.toLowerCase() && /^\p{L}+$/u.test(c) && !SMALL_WORDS.has(c) && !place(words[i])
+      && up(words[i - 1]) && (up(words[i + 1]) || place(words[i + 1])) && joined(words[i - 1]) && joined(words[i])) cap(i);
+  }
+  for (let i = 2; i < words.length; i += 1) if (place(words[i]) && up(words[i - 1]) && joined(words[i - 1])) cap(i);
+  return words.join(' ');
+}
+function capWord(w, first) {
+  const m = w.match(/^([^\p{L}\p{N}_]*)([\p{L}\p{N}_.'’-]*)(.*)$/u);
+  const [, lead, core, tail] = m;
+  if (!core || !/^\p{L}/u.test(core) || core !== core.toLowerCase()) return w;
+  if (ABBR.has(core.replace(/\.$/, '').toUpperCase())) return lead + core.toUpperCase() + tail;
+  if (!first && SMALL_WORDS.has(core)) return w;
+  return lead + core.charAt(0).toUpperCase() + core.slice(1) + tail;
+}
+export function nameCase(text, start = true) {
+  let t = String(text ?? '');
+  if (t === t.toUpperCase() && /[A-Z]{3}/.test(t) && !/^[A-Z0-9 .,&()/-]{1,12}$/.test(t)) t = t.toLowerCase();
+  let depth = 0;
+  let quote = false;
+  let first = start;
+  return t.split(' ').map((w) => {
+    const out = depth === 0 && !quote && w && !/^[([]/.test(w) ? capWord(w, first) : w;
+    depth = Math.max(0, depth + (w.match(/\(/g) ?? []).length - (w.match(/\)/g) ?? []).length);
+    if ((w.match(/"/g) ?? []).length % 2 || (/^['‘]/.test(w) && !/['’]$/.test(w)) || (/['’]$/.test(w) && !/^['‘]/.test(w) && w.length > 1 && quote)) quote = !quote;
+    first = first && !w;
+    return out;
+  }).join(' ');
+}
+export function tidyEntry(text, kase = '', college = false) {
+  let t = String(text ?? '').replace(/\s+/g, ' ').trim();
+  if (!t) return t;
+  t = t.replace(/\s*,(\s*,)+/g, ',').replace(/\s+,/g, ',').replace(/,(?=[^\s\d])/g, ', ');
+  t = t.replace(/\.\s*(\([^()]*\d{4}[^()]*\))$/, ' $1');
+  if (/[)\]"”’]\.$/.test(t)) t = t.slice(0, -1);
+  const m = t.match(/([\p{L}\p{N}_’']+)\.$/u);
+  if (m && !(KEEP_STOP.has(m[1].toLowerCase()) || m[1].length === 1 || /\.[\p{L}\p{N}_]+\.$/u.test(t))) t = t.slice(0, -1);
+  if (kase === 'name') t = nameCase(t);
+  else if (kase === 'places') t = placesCase(t);
+  if (college) t = t.replace(/\bNewman College\s*,\s*Thodupuzha\b/gi, 'Newman College Thodupuzha');
+  return t;
+}
+
 // "MSc, Chemistry (fourth rank)" -> degree MSc, subject Chemistry, distinction "Fourth rank".
 // "BA English" and "M.Sc. Physics" are read the same way; "(ongoing)" marks a PhD not yet awarded.
 export function parseDegree(text) {
@@ -445,7 +510,7 @@ export function profileFromForm(f) {
   const p = {};
   const b = f.basics ?? {};
   if (str(b.about)) p.about = str(b.about);
-  const cr = (f.college_roles ?? []).map(str).filter(Boolean);
+  const cr = (f.college_roles ?? []).map((x) => tidyEntry(x, 'places')).filter(Boolean);
   if (cr.length) p.college_roles = cr;
   const eduRows = (f.edu ?? []).filter((r) => filled(r, ['degree', 'subject', 'institution', 'university', 'from', 'to', 'distinction']));
   const edu = latestFirst(eduRows.map((r) => {
@@ -453,8 +518,8 @@ export function profileFromForm(f) {
     const grade = str(r.level) !== 'phd' && str(r.grade) ? ` (${canonicalGrade(r.grade)})` : '';
     return {
       level: str(r.level) || 'other',
-      degree: [canonicalDegree(r.degree, r.level), smartCase(r.subject)].filter(Boolean).join(', ') + grade + (open ? ` (${PHD_NOTE[r.phd_status]})` : ''),
-      institution: [smartCase(r.institution), smartCase(r.university)].filter(Boolean).join(', '),
+      degree: tidyEntry([canonicalDegree(r.degree, r.level), smartCase(r.subject)].filter(Boolean).join(', '), 'name') + grade + (open ? ` (${PHD_NOTE[r.phd_status]})` : ''),
+      institution: tidyEntry([smartCase(r.institution), smartCase(r.university)].filter(Boolean).join(', '), 'name', true),
       years: phdOngoing(r) ? joinYears(r.from, '', true) : joinYears(r.from, r.to, true),
     };
   }), (r) => `${r.years} ${r.degree}`);
@@ -463,9 +528,9 @@ export function profileFromForm(f) {
   if (passed.length) edu.push({ level: 'net', degree: andList(passed), institution: '', years: '' });
   if (edu.length) p.edu = edu;
   const exp = latestFirst((f.exp ?? []).filter((r) => filled(r, ['post', 'department', 'org', 'from', 'to'])).map((r) => ({
-    post: canonicalPost(r.post) === HEAD_POST && str(r.department) ? `Head, ${smartCase(r.department)}`      // Head, Department of Hindi
-      : [canonicalPost(r.post), showsDepartment(r) ? smartCase(r.department) : ''].filter(Boolean).join(', '),
-    org: smartCase(r.org),
+    post: tidyEntry(canonicalPost(r.post) === HEAD_POST && str(r.department) ? `Head, ${smartCase(r.department)}`      // Head, Department of Hindi
+      : [canonicalPost(r.post), showsDepartment(r) ? smartCase(r.department) : ''].filter(Boolean).join(', '), 'name', true),
+    org: tidyEntry(smartCase(r.org), 'name', true),
     years: joinYears(r.from, r.to, true),
   })), (r) => r.years);
   if (exp.length) p.exp = exp;
@@ -513,7 +578,7 @@ export function profileFromForm(f) {
   if (awards.length) p.awards = awards;
   const roles = (f.roles ?? []).filter((r) => filled(r, ['role', 'org'])).map((r) => {
     const y = joinYears(r.from, r.to, true);
-    return [str(r.role), str(r.org)].filter(Boolean).join(', ') + (y ? ` (${y})` : '');
+    return tidyEntry([str(r.role), str(r.org)].filter(Boolean).join(', '), 'places') + (y ? ` (${y})` : '');
   });
   if (roles.length) p.roles = roles;
   const talks = (f.talks ?? []).filter((r) => filled(r, ['title', 'event', 'year'])).map((r) => {
