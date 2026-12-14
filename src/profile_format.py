@@ -665,6 +665,112 @@ def tidy_line(s):
     return s if s.endswith((".", "?", "!")) else s + "."
 
 
+# ---------------------------------------------------------------- Education, Experience and roles: one way of writing
+# Teachers type these as they come: "Nirmala college, Muvattupuzha, Mahatma gandhi university,Kottayam." The profile
+# shows them one way (college, 14 December 2026):
+# - names with a capital on every word but the small ones (of, and, in, the, ...): "Mahatma Gandhi University"; words
+#   inside brackets or quotes are left as typed ("(thesis submitted)", "(A grade)");
+# - a space after every comma, and no comma doubled;
+# - no full stop at the end of the line (a short form such as "Ltd." or "St." keeps its own);
+# - in Education and Experience, "Newman College Thodupuzha" without a comma.
+# The teachers' form does the same when it saves (assets/profile-form-core.js tidyEntry).
+SMALL_WORDS = {"and", "of", "in", "the", "for", "with", "to", "on", "at", "by", "a", "an", "or", "from", "under", "as", "via", "into",
+               "onto", "upon", "over", "per", "than", "about", "between", "among", "across", "through", "towards", "toward", "nor", "but"}
+CAPS_WORDS = {"ugc", "csir", "icar", "icmr", "icssr", "drdo", "isro", "ncert", "scert", "aicte", "nit", "iit", "iim", "iiit", "mgu", "ktu",
+              "jnu", "naac", "hrdc", "kscste", "dst", "dbt", "serb", "cms", "nss", "ncc", "iqac", "barc", "cusat", "ignou", "iiser", "hod",
+              "uk", "usa", "ii", "iii", "iv", "pg", "ug", "it"}
+_KEEP_STOP = {"ltd", "co", "inc", "pvt", "st", "dr", "no", "jr", "sr", "dept", "govt", "corp", "bros", "univ", "inst", "rev", "fr", "prof"}
+_INSTITUTION = re.compile(r"\b(?:universit(?:y|ies)|college|institute|school|board|council|academy|centre|center|department|"
+                          r"campus|seminary|polytechnic|hospital|society|foundation|trust|ministry|government|committee|commission)\b", re.I)
+
+
+def _cap_word(w, first):
+    """One word: a word typed all in small letters gets its capital, unless it is a small word; a short form such as
+    "ugc" becomes "UGC". A word with a capital already is left as typed ("MSc", "IISc", "St.")."""
+    m = re.match(r"^([^\w]*)([\w.'’-]*)(.*)$", w)
+    lead, core, tail = m.groups()
+    if not core or not core[0].isalpha() or core != core.lower():
+        return w
+    if core.rstrip(".") in CAPS_WORDS:
+        return lead + core.upper() + tail
+    if not first and core in SMALL_WORDS:
+        return w
+    return lead + core[:1].upper() + core[1:] + tail          # "e-content" -> "E-content"
+
+
+def name_case(text, start=True):
+    """Capitals on the words of a name, outside brackets and quotes: "Mahatma gandhi university (Kariavattom campus)"
+    -> "Mahatma Gandhi University (Kariavattom campus)". Text typed all in capitals is set in this case first."""
+    t = text
+    if t == t.upper() and re.search(r"[A-Z]{3}", t) and not re.fullmatch(r"[A-Z0-9 .,&()/-]{1,12}", t):
+        t = t.lower()
+    out, depth, quote, first = [], 0, False, start
+    for w in t.split(" "):
+        if depth == 0 and not quote and w and not w.startswith(("(", "[")):
+            out.append(_cap_word(w, first))
+        else:
+            out.append(w)
+        depth += w.count("(") - w.count(")")
+        depth = max(depth, 0)
+        if w.count('"') % 2 or (w[:1] in "'‘" and not w.endswith(("'", "’"))) or (w.endswith(("'", "’")) and w[:1] not in "'‘" and len(w) > 1 and quote):
+            quote = not quote
+        first = first and not w                                  # a small word keeps its small letter after the first word
+    return " ".join(out)
+
+
+_PLACE_WORD = re.compile(r"^(?:university|college|institute|school|board|council|academy|seminary|polytechnic)$")
+
+
+def places_case(text):
+    """A role is a phrase, written as the teacher likes it; only a name in it gets its capitals: "Mahatma gandhi
+    university" -> "Mahatma Gandhi University", "Kerala board of studies" -> "Kerala Board of studies". A word for an
+    institution after a word with a capital takes one, then a small-letter word between two words with capitals."""
+    words = text.split(" ")
+    up = lambda w: bool(re.match(r"^[^\w(\[]*[A-Z]", w or ""))
+    def cap(i):
+        w = words[i]
+        m = re.match(r"^([^\w]*)(\w)", w)
+        if m and not w.startswith(("(", "[")):
+            words[i] = w[:m.start(2)] + w[m.start(2)].upper() + w[m.start(2) + 1:]
+    place = lambda w: bool(_PLACE_WORD.match(re.sub(r"[^\w]", "", w)))
+    joined = lambda w: not w.endswith((",", ";", ":", ")"))
+    for i in range(1, len(words) - 1):          # "Mahatma gandhi university": the middle word first
+        core = re.sub(r"[^\w]", "", words[i])
+        if core and core == core.lower() and core.isalpha() and core not in SMALL_WORDS and not place(words[i]) \
+                and up(words[i - 1]) and (up(words[i + 1]) or place(words[i + 1])) and joined(words[i - 1]) and joined(words[i]):
+            cap(i)
+    for i in range(2, len(words)):              # then "university" after a name (not after the line's first word)
+        if place(words[i]) and up(words[i - 1]) and joined(words[i - 1]):
+            cap(i)
+    return " ".join(words)
+
+
+def tidy_entry(text, case="", college=False):
+    """A line of Education, Experience or roles written one way (above). case: "name" for the whole line (a degree,
+    a post, an institution), "places" for only the names in it (a role: "Member of Valuation camp, Mahatma gandhi
+    university" -> "Member of Valuation camp, Mahatma Gandhi University"; places_case); college: Education and
+    Experience, where Newman College is written without a comma before Thodupuzha."""
+    t = re.sub(r"\s+", " ", _s(text)).strip()
+    if not t:
+        return t
+    t = re.sub(r"\s*,(\s*,)+", ",", t)                      # "Reviewer,, Journal" -> "Reviewer, Journal"
+    t = re.sub(r"\s+,", ",", t)
+    t = re.sub(r",(?=[^\s\d])", ", ", t)                    # "University,Kottayam" -> "University, Kottayam"
+    t = re.sub(r"\.\s*(\((?:[^()]*\d{4}[^()]*)\))$", r" \1", t)  # "Society. (2026)" -> "Society (2026)"
+    if re.search(r"[)\]\"”’]\.$", t):
+        t = t[:-1]                                             # "(2017–present)." -> "(2017–present)"
+    m = re.search(r"([\w’']+)\.$", t)
+    if m and not (m.group(1).lower() in _KEEP_STOP or len(m.group(1)) == 1 or re.search(r"\.\w+\.$", t)):
+        t = t[:-1]                                             # no full stop at the end of the line
+    if case == "name":
+        t = name_case(t)
+    elif case == "places":
+        t = places_case(t)
+    if college:
+        t = re.sub(r"\bNewman College\s*,\s*Thodupuzha\b", "Newman College Thodupuzha", t, flags=re.I)
+    return t
+
+
 def split_other(lines):
     """Lines of 'other activities' written before this format -> (talks, lines that stay as activities)."""
     talks, other = [], []
@@ -684,7 +790,7 @@ def split_other(lines):
 # (IQAC Coordinator, a convener, coordinator or mentor) goes to College roles; work that is neither goes to Other activities.
 # Head of the Department: department and college, with years. Vice-Principal, Bursar, Principal: the institution only.
 # "Assistant Professor & Head, Department of Hindi, 2018–" becomes two posts with the same years.
-COLLEGE = "Newman College, Thodupuzha"
+COLLEGE = "Newman College Thodupuzha"          # in Experience: no comma (tidy_entry)
 OFFICE_POSTS = {"principal": "Principal", "vice principal": "Vice-Principal", "vice-principal": "Vice-Principal", "bursar": "Bursar"}
 ROLE_POSTS = {"iqac coordinator", "student mentor, ugc stride project"}
 OTHER_POSTS = {"research work", "academic counsellor in economics"}

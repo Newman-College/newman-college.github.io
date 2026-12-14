@@ -1601,7 +1601,7 @@ def experience(f, d, p):
         m = _POST.search(f["desig"])
         if m:
             post = m.group(1)                              # the headship is a post of its own (build_faculty_profile)
-            exp.insert(0, (f'{post}, {d["title"]}', "Newman College, Thodupuzha", "Present"))
+            exp.insert(0, (f'{post}, {d["title"]}', "Newman College Thodupuzha", "Present"))
     def key(x):
         rl, org, y = x
         current = "Newman College" in org and (not y or y.endswith("–") or y.lower() == "present")
@@ -1630,13 +1630,19 @@ def build_faculty_profile(f, dslug):
     _dept = f'Department of {_sec.group(1)}' if _sec else d["title"]
     _posts = [(f"Head, {_dept}" if rl == "Head of the Department" else rl, org, y) for rl, org, y in _posts]
     if (f.get("head") or _sec) and not any(PF.is_head_post(rl) for rl, org, y in _posts):
-        _posts.insert(0, (f"Head, {_dept}", "Newman College, Thodupuzha", "Present"))
+        _posts.insert(0, (f"Head, {_dept}", "Newman College Thodupuzha", "Present"))
     # an office post at the college without years is held now
     _posts = [(rl, org, "Present" if not y and PF.is_office_post(rl) and "Newman College" in org else y) for rl, org, y in _posts]
     _posts = [(rl, org, PF.tidy_years(y)) for rl, org, y in _posts]
-    p.update(exp=_posts, college_roles=_roles, other=_other)
+    # Education, Experience and roles written one way, however they were typed (profile_format.tidy_entry): names with
+    # capitals, a space after each comma, no full stop at the end, "Newman College Thodupuzha" without a comma
+    _posts = [(PF.tidy_entry(rl, "name", True), PF.tidy_entry(org, "name", True), y) for rl, org, y in _posts]
+    p.update(exp=_posts, college_roles=[PF.tidy_entry(r, "places") for r in _roles], other=_other)
+    if p.get("roles"):
+        p["roles"] = [PF.tidy_entry(r, "places") for r in p["roles"]]
     if p.get("edu"):
-        p["edu"] = [tuple(x[:2]) + (PF.tidy_years(x[2]),) + tuple(x[3:]) if len(x) >= 3 else x for x in p["edu"]]
+        p["edu"] = [(PF.tidy_entry(x[0], "name", True), PF.tidy_entry(x[1], "name", True), PF.tidy_years(x[2])) + tuple(x[3:])
+                    if len(x) >= 3 else x for x in p["edu"]]
     desig = f["desig"].replace(" · ", "; ")
     about = f'{f["name"]} is a member of the {d["title"]} at Newman College, Thodupuzha ({desig}).'
     if slug in ABOUT_OVERRIDE:

@@ -40,8 +40,9 @@ test('a profile comes back unchanged after going through the form', () => {
   assert.equal(form.edu[1].to, '2009');
   assert.equal(form.exp[0].department, 'Department of Chemistry');
   // the same, except: an older supervision paragraph becomes points, and a talk gains its kind of programme
+  // ... and "Newman College, Thodupuzha" is written without the comma in Experience (tidyEntry)
   assert.deepEqual(F.profileFromForm(form), { ...p, guidance: { other: ['Research guide, MG University.'] },
-    talks: [{ ...p.talks[0], kind: 'seminar' }] });
+    talks: [{ ...p.talks[0], kind: 'seminar' }], exp: [{ ...p.exp[0], org: 'Newman College Thodupuzha' }] });
   // what the teacher must still give before sending: the PG start year and university, and the three yes-or-no questions
   assert.deepEqual(F.problems(form).map((x) => `${x.section}.${x.field}`).sort(),
     ['edu.from', 'quals.jrf', 'quals.net', 'quals.set', 'edu.university'].sort());
@@ -78,10 +79,24 @@ test('every profile on the website goes through the form without losing anything
     // the volume is a field of its own now: an old entry gets an empty one, nothing else changes
     assert.deepEqual((p1.pubs ?? []).map(({ volume, ...r }) => r), p0.pubs ?? [], `${slug}: pubs`);
     assert.ok((p1.pubs ?? []).every((r) => r.volume === ''), `${slug}: empty volumes`);
-    for (const k of ['about', 'interests', 'pubs_total', 'projects', 'roles', 'college_roles', 'other', 'links']) {
+    for (const k of ['about', 'interests', 'pubs_total', 'projects', 'other', 'links']) {
       assert.deepEqual(p1[k], p0[k], `${slug}: ${k}`);
     }
+    // roles: the same lines, written one way (tidyEntry: a space after each comma, no full stop at the end)
+    for (const k of ['roles', 'college_roles']) {
+      assert.deepEqual(p1[k], p0[k] && p0[k].map((x) => F.tidyEntry(x, 'places')), `${slug}: ${k}`);
+    }
   }
+});
+
+test('Education, Experience and roles are written one way', () => {
+  assert.equal(F.tidyEntry('Nirmala college, Muvattupuzha, Mahatma gandhi university,Kottayam.', 'name', true), 'Nirmala College, Muvattupuzha, Mahatma Gandhi University, Kottayam');
+  assert.equal(F.tidyEntry('Newman college, thodupuzha', 'name', true), 'Newman College Thodupuzha');
+  assert.equal(F.tidyEntry('PhD, physical education (thesis submitted)', 'name'), 'PhD, Physical Education (thesis submitted)');
+  assert.equal(F.tidyEntry('Member of Valuation camp, Mahatma Gandhi university (2017–2025).', 'places'), 'Member of Valuation camp, Mahatma Gandhi University (2017–2025)');
+  assert.equal(F.tidyEntry('Director, Publication Division, and Executive Editor', 'places'), 'Director, Publication Division, and Executive Editor');
+  assert.equal(F.tidyEntry('Reviewer,, RSC Advances', 'places'), 'Reviewer, RSC Advances');
+  assert.equal(F.tidyEntry('Pvt. Ltd.', 'name'), 'Pvt. Ltd.');
 });
 
 test('ranks and medals move to Awards and recognition, once', () => {
