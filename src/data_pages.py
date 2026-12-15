@@ -236,7 +236,12 @@ FAC_GROUPS = [
     ("green", "Green campus", [
         ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala.", "Students learn to identify medicinal plants and their uses in traditional systems of medicine."], "departments/botany.html"),
         ("Butterfly garden", ["Set up with the Department of Social Forestry, Government of Kerala, for native and migratory butterflies at every life stage.", "Open to students and the local community."], "departments/botany.html"),
-        ("26-acre campus", ["Green-campus, biodiversity and organic farming initiatives.", "Home to the botanical, herbal and butterfly gardens and the Pachathuruthu.", "Swachhta Campus committees of teachers look after cleanliness and green initiatives."], "about.html"),
+        ("Fernarium", ["A specialised area in the Botanical Garden for the conservation of ferns.", "About 30 species collected from various parts of Kerala, representing diverse growth habits and ecological adaptations.",
+                       "The plants are kept under suitable shaded and humid conditions to promote their natural growth.",
+                       "A living laboratory for students, promoting awareness of plant diversity, conservation and the ecological significance of these primitive vascular plants."], "departments/botany.html"),
+        ("Star Forest", ["A unique collection of 27 plant species linked to the 27 birth stars (Nakshatras) of Indian tradition.", "Highlights the relationship between plants, traditional knowledge and cultural heritage.",
+                         "An educational resource for students and visitors, promoting awareness of indigenous plant diversity, traditional beliefs and biodiversity conservation."], ""),
+        ("26-acre campus", ["Green-campus, biodiversity and organic farming initiatives.", "Home to the botanical, herbal and butterfly gardens, the Fernarium, the Star Forest and the Pachathuruthu.", "Swachhta Campus committees of teachers look after cleanliness and green initiatives."], "about.html"),
     ]),
     ("student-life", "Student support and residence", [
         ("Counselling", ["The Counselling Cell offers free, confidential one-to-one counselling for personal, academic and emotional concerns. Students can walk in or be referred by a teacher, and a counsellor will see them in private.",
@@ -267,7 +272,7 @@ FAC_GROUPS = [
         ("Canteen", ["Open 8.30 am to 4.30 pm.", "Spacious and well furnished, with meals and snacks at subsidised rates.", "A Canteen Committee of teachers, convened by Fr. Benson N. Antony, looks after the canteen."], ""),
         ("Honesty Shop", ["Run by the NSS unit: notebooks, pens and other stationery for students and teachers.", "No one staffs the shop. You pick what you need and put the price in the cash box, so it runs on trust."], "clubs/nss.html"),
         ("Co-operative society and store", ["Staff co-operative society. Phone: 04862 227805.", "Campus store for stationery and everyday needs."], ""),
-        ("Bank, ATM and post office", ["On-campus bank branch and ATM.", "On-campus post office."], ""),
+        ("Bank, ATM and post office", ["Banks and ATMs are in close proximity to the campus, within easy reach of students and staff.", "On-campus post office."], ""),
         ("Photostat and DTP", ["Photocopying, printing and desktop publishing on campus, for notes, records and project reports."], ""),
         ("Drinking water and rest rooms", ["Drinking water and rest rooms for students and staff across the campus."], ""),
         ("Wi-Fi and internet", ["Campus network and internet in departments, laboratories and the library.", "Maintained by the Computer Networking and Internet Facility committee, convened by Dr. Alex Joseph."], ""),
