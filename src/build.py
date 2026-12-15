@@ -2152,7 +2152,7 @@ def build_research():
         return (str(len(r["guides"])) if r.get("guides") else "Not listed"), ("; ".join(p for p in parts if p) or "None listed yet")
     centres = [(n, s, y, a) + tally(s) for n, s, y, a in (
         ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport"),
-        ("English", "english", "14 July 2009", "To be added"),
+        ("English", "english", "14 July 2009", "Cultural studies, gender studies, environmental humanities"),
         ("Chemistry", "chemistry", "2018", "Biopolymers, electrochemistry for clean energy, polymeric nanocomposites, biomedical nanomaterials"),
         ("Commerce", "commerce", "2025", "To be added"),
         ("Mathematics", "mathematics", "21 October 2025", "Graph theory and its applications; algebraic coding theory"),
