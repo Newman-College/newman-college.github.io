@@ -220,7 +220,23 @@ def guide_rank(n, aff=""):
 # Departments whose guides are shown in the order the department gave (Mathematics: as asked by Fr. Eldho, 29 Nov 2026)
 GUIDES_AS_LISTED = {"mathematics"}
 
+def guide_affiliation(n, aff):
+    """A guide's affiliation written one way (college, 15 December 2026): designation, then the institution and its
+    place, "Assistant Professor, Newman College Thodupuzha", "Assistant Professor, Nirmala College, Muvattupuzha".
+    Newman College is always "Newman College Thodupuzha"; "Govt." is written out; a Newman teacher whose line gives
+    no designation gets the one on the faculty list."""
+    a = re.sub(r"\bGovt\.\s*", "Government ", aff or "").strip()
+    a = re.sub(r"\bNewman College(?!\s*,?\s*Thodupuzha)", "Newman College Thodupuzha", a)
+    a = re.sub(r"\bNewman College\s*,\s*Thodupuzha", "Newman College Thodupuzha", a)
+    if a.startswith("Newman College Thodupuzha"):
+        f = next((x for s in DEPARTMENTS for x in DEPARTMENTS[s]["faculty"] if _nk(x["name"]) == _nk(n)), None)
+        d = re.sub(r"\s*&\s*Head\b", "", (f or {}).get("desig", "").split("·")[0]).strip(" ,")
+        if d:
+            a = f"{d}, {a}"
+    return a
+
 def guides_sorted(gs, dept=None):
+    gs = [(n, guide_affiliation(n, a)) for n, a in gs]
     if dept in GUIDES_AS_LISTED: return list(gs)
     return sorted(gs, key=lambda g: (guide_rank(g[0], g[1]), name_sort_key(g[0])))
 def _syllabus_html(slug):
