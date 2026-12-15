@@ -3,7 +3,7 @@ so these are the guides and scholars the Physics page shows. Awarded PhDs are ke
 
 GUIDES = [
     ("Dr. Joe Jacob", "Retired, Newman College"),
-    ("Dr. Thomas Varghese", "Retired, Nirmala College, Muvattupuzha"),
+    ("Dr. Thomas Varghese", "Associate Professor (Retd.), Nirmala College, Muvattupuzha"),
     ("Dr. Beena Mary John", "Assistant Professor, Newman College"),
     ("Dr. Indu Sebastian", "Assistant Professor, Newman College"),
     ("Dr. Subin Jose", "Assistant Professor, Newman College"),
