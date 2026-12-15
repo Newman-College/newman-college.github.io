@@ -2,16 +2,16 @@
 so these are the guides and scholars the Physics page shows. Awarded PhDs are kept separately and are not changed."""
 
 GUIDES = [
-    ("Dr. Joe Jacob", "Retired, Newman College"),
+    ("Dr. Joe Jacob", "Professor (Retd.), Newman College"),
     ("Dr. Thomas Varghese", "Associate Professor (Retd.), Nirmala College, Muvattupuzha"),
     ("Dr. Beena Mary John", "Assistant Professor, Newman College"),
     ("Dr. Indu Sebastian", "Assistant Professor, Newman College"),
     ("Dr. Subin Jose", "Assistant Professor, Newman College"),
     ("Dr. Sr. Simi N. J.", "Assistant Professor, Newman College"),
-    ("Dr. Rajesh Kumar P.", "Nirmala College, Muvattupuzha"),
-    ("Dr. Radhu S.", "Nirmala College, Muvattupuzha"),
-    ("Dr. Dinu Alexander", "Nirmala College, Muvattupuzha"),
-    ("Dr. Saji Joseph", "Pavanatma College, Murickassery"),
+    ("Dr. Rajesh Kumar B.", "Assistant Professor, Nirmala College, Muvattupuzha"),
+    ("Dr. Radhu S.", "Assistant Professor, Nirmala College, Muvattupuzha"),
+    ("Dr. Dinu Alexander", "Assistant Professor, Nirmala College, Muvattupuzha"),
+    ("Dr. Saji Joseph", "Associate Professor (Retd.), Pavanatma College, Murickassery"),
     ("Dr. Sudhakshina B.", "Assistant Professor, T. M. Jacob Memorial Government College, Manimalakkunnu"),
     ("Dr. Praveen Joseph", "Assistant Professor, St. Joseph's College, Moolamattom"),
 ]

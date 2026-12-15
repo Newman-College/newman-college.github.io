@@ -967,9 +967,9 @@ FAC_ROLES_2627 = {}   # replaced by college_roles_2627.py (all college roles for
 # research guides: Handbook 2026–27, "Research Centres & Guides"
 GUIDES_ADD = {
     "physics": [("Dr. Beena Mary John", "Assistant Professor, Newman College"), ("Dr. Subin Jose", "Assistant Professor, Newman College"),
-                ("Dr. Joe Jacob", "Retired, Newman College"), ("Dr. Thomas Varghese", "Associate Professor (Retd.), Nirmala College, Muvattupuzha"),
-                ("Dr. Rajesh Kumar P.", "Nirmala College, Muvattupuzha"), ("Dr. Radhu S.", "Nirmala College, Muvattupuzha"),
-                ("Dr. Saji Joseph", "Pavanatma College, Murickassery"), ("Dr. Sudhakshina B.", "T. M. Jacob Memorial Government College, Manimalakkunnu"),
+                ("Dr. Joe Jacob", "Professor (Retd.), Newman College"), ("Dr. Thomas Varghese", "Associate Professor (Retd.), Nirmala College, Muvattupuzha"),
+                ("Dr. Rajesh Kumar B.", "Assistant Professor, Nirmala College, Muvattupuzha"), ("Dr. Radhu S.", "Assistant Professor, Nirmala College, Muvattupuzha"),
+                ("Dr. Saji Joseph", "Associate Professor (Retd.), Pavanatma College, Murickassery"), ("Dr. Sudhakshina B.", "T. M. Jacob Memorial Government College, Manimalakkunnu"),
                 ("Dr. Praveen Joseph", "St. Joseph's College, Moolamattom")],
     "english": [],
     "commerce": [("Dr. Divya James", "Assistant Professor, Newman College"), ("Dr. Boney Bose", "Assistant Professor, Newman College")],
