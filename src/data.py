@@ -1335,20 +1335,45 @@ RECRUITERS = ["TCS", "Infosys", "Wipro", "Accenture", "Capgemini", "Cognizant", 
 
 FUNDING = ["DST-FIST", "DBT Star College", "MHRD-RUSA", "KSCSTE-SARD", "UGC", "UGC STRIDE", "UGC Paramarsh", "SERB"]
 
+# Funded research projects and grants, latest first (college, 15 December 2026): from the IQAC list 3.1.1 (grants for
+# research projects, 2016–2022), the Kerala Women's Commission order 937/2025/KWC (Dr. Jenni K. Alex), and the earlier
+# Projects page (UGC projects whose year was not given there, listed after the dated ones).
+# (year, project, investigator, department, agency, amount in rupees, duration)
 PROJECTS_ALL = [
-    ("Selective Augmentation of Research & Development (SARD)", "Dr. Alex Joseph", "Chemistry", "KSCSTE", "32,00,000"),
-    ("Chemically modified electroactive polymer nanoparticles for electrochemical [sensing] of heavy metals", "Dr. Alex Joseph", "Chemistry", "DST", "29,00,000"),
-    ("Nano-cellulose phosphate", "Dr. Bejoy Thomas", "Chemistry", "UGC", "11,50,800"),
-    ("Imperial Forestry: Ambiguities and Contradictions", "Dr. M. V. Krishnakumar", "History", "UGC", "9,44,600"),
-    ("Development of low-temperature cured NR latex nanocomposites", "Ms. Sona John", "Chemistry", "UGC", "1,60,000"),
-    ("A Study of Hopf Algebras", "M. C. Thomas", "Mathematics", "UGC", "1,50,000"),
-    ("A Study of Bank Mergers in India", "Dr. Sony Kuriakose", "Commerce", "UGC", "1,40,000"),
-    ("Black Consciousness and the Politics of Empowerment", "Dr. Bijimol Thomas", "English", "UGC", "1,25,000"),
-    ("Reconstructive Post Theory and Eco-Concerns", "Dr. Princy Jacob", "English", "UGC", "1,00,000"),
-    ("Role of the National Rural Employment Guarantee Scheme in Rural Development", "Capt. Prageesh C. Mathew", "Commerce", "UGC", "1,00,000"),
-    ("A Study on the Limit Classifications of the Third-order Formally Symmetric Differential Expressions", "Dr. K. V. Alice", "Mathematics", "UGC", "1,00,000"),
-    ("Entry of Corporates into Retailing", "Benny K. P.", "Commerce", "UGC", "90,000"),
-    ("A Historic Perspective on Tourism Development", "Benny K. A.", "History", "UGC", "73,000"),
+    ("2025", "Mental Health Issues of Female Bank Employees (Nationalized Banks)", "Prof. Dr. Jenni K. Alex", "Economics",
+     "Kerala Women's Commission, Government of Kerala", "2,00,000", "—"),
+    ("2022", "Understanding the Role Entrainment on Warm Clouds over South Asia using Lagrangian Cloud Model", "Dr. Subin Jose", "Physics",
+     "Science and Engineering Research Board (SERB), Department of Science and Technology, Government of India", "25,99,872", "2 years"),
+    ("2022", "Bimetallic Transition Metal Catalysts Modified Nickel Nanostructures for Electrochemical Green Hydrogen Synthesis", "Dr. Alex Joseph", "Chemistry",
+     "Science and Engineering Research Board (SERB), Department of Science and Technology, Government of India", "15,03,120", "6 months"),
+    ("2022", "Popularisation of Plant Taxonomy: A Workshop Based Itinerary to Document Flora of the Campus", "Dr. Anju T. R.", "Biotechnology",
+     "Directorate of Environment and Climate Change, Government of Kerala", "75,000", "1 year"),
+    ("2021", "DBT Star College Scheme", "Dr. Anju T. R.", "Biotechnology", "Department of Biotechnology, Government of India", "63,00,000", "3 years"),
+    ("2021", "Digital Library Resources for Teaching, Learning and Research", "Dr. Anju T. R.", "Biotechnology",
+     "National Academy of Sciences, India, Kerala Chapter", "10,000", "1 year"),
+    ("2020", "Scheme for Trans-Disciplinary Research for India's Developing Economy (STRIDE)", "The Principal", "Newman College",
+     "University Grants Commission", "95,00,000", "4 years"),
+    ("2020", "Virya: Effective Utilisation of Solar Energy to Build Self Reliant Villages", "Dr. Alex Joseph", "Chemistry",
+     "Energy Management Centre, Department of Power, Government of Kerala", "33,287", "1 year"),
+    ("2020", "Investigation on Thermoelectric Effect of Thin Film Junctions", "Dr. Indu Sebastian", "Physics", "Kerala State Council for Science and Technology", "10,000", "1 year"),
+    ("2019", "Development of a Nontoxic Holographic Recording Material", "Dr. Beena Mary John", "Physics", "Kerala State Council for Science and Technology", "10,000", "1 year"),
+    ("2019", "Fluorescence Studies on Dye Sensitised PVA Films", "Dr. Beena Mary John", "Physics", "Kerala State Council for Science and Technology", "10,000", "1 year"),
+    ("2019", "Antibacterial Property of Pepper and Green Chilly: A Comparative Study", "Dr. Anju T. R.", "Biotechnology", "Kerala State Council for Science and Technology", "10,000", "1 year"),
+    ("2019", "Health Benefits of Carrot and Beetroot in the Perspective of its Antimicrobial Properties", "Parvathy S.", "Botany", "Kerala State Council for Science and Technology", "10,000", "1 year"),
+    ("2017", "Chemically Modified Electroactive Polymer Nanoparticles for Electrochemical Detection of Heavy Metal Ions", "Dr. Alex Joseph, Dr. Bejoy Thomas", "Chemistry",
+     "Science and Engineering Research Board (SERB), Department of Science and Technology, Government of India", "27,04,880", "3 years (2017–2020)"),
+    ("2016", "Selective Augmentation of Research and Development (SARD)", "Dr. Alex Joseph", "Chemistry", "Kerala State Council for Science and Technology", "32,00,000", "3 years (2016–2019)"),
+    ("", "Nano-cellulose phosphate", "Dr. Bejoy Thomas", "Chemistry", "UGC", "11,50,800", "—"),
+    ("", "Imperial Forestry: Ambiguities and Contradictions", "Dr. M. V. Krishnakumar", "History", "UGC", "9,44,600", "—"),
+    ("", "Development of low-temperature cured NR latex nanocomposites", "Ms. Sona John", "Chemistry", "UGC", "1,60,000", "—"),
+    ("", "A Study of Hopf Algebras", "M. C. Thomas", "Mathematics", "UGC", "1,50,000", "—"),
+    ("", "A Study of Bank Mergers in India", "Dr. Sony Kuriakose", "Commerce", "UGC", "1,40,000", "—"),
+    ("", "Black Consciousness and the Politics of Empowerment", "Dr. Bijimol Thomas", "English", "UGC", "1,25,000", "—"),
+    ("", "Reconstructive Post Theory and Eco-Concerns", "Dr. Princy Jacob", "English", "UGC", "1,00,000", "—"),
+    ("", "Role of the National Rural Employment Guarantee Scheme in Rural Development", "Capt. Prageesh C. Mathew", "Commerce", "UGC", "1,00,000", "—"),
+    ("", "A Study on the Limit Classifications of the Third-order Formally Symmetric Differential Expressions", "Dr. K. V. Alice", "Mathematics", "UGC", "1,00,000", "—"),
+    ("", "Entry of Corporates into Retailing", "Benny K. P.", "Commerce", "UGC", "90,000", "—"),
+    ("", "A Historic Perspective on Tourism Development", "Benny K. A.", "History", "UGC", "73,000", "—"),
 ]
 
 

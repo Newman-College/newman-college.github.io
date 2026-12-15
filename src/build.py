@@ -1254,7 +1254,7 @@ def build_home():
 
 <section class="section blue h-research"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">Research</div><h2>Six research centres of Mahatma Gandhi University</h2></div><a class="btn gold" href="{{R}}research.html">Explore research</a></div>
-  <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>13</b>Funded projects (UGC, DST, KSCSTE)</div></div>
+  <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>{len(PROJECTS_ALL)}</b>Funded projects (UGC, SERB, DBT, KSCSTE and others)</div></div>
   <div class="centres">{centres}</div>
 </div></section>
 
@@ -2162,9 +2162,10 @@ def build_research():
             n, ti, y, g = phd_row(t)
             phds.append((e(n), e(DEPARTMENTS[s]["name"]), scholar_guide({"guide": g}) if g else "—", e(ti) or "—", y or "—"))
     phds = [(i + 1,) + r for i, r in enumerate(phds)]
-    projs = [(i + 1, e(t), e(p), e(d), e(a), m) for i, (t, p, d, a, m) in enumerate(PROJECTS_ALL)]
+    projs = [(i + 1, y or "—", e(t), e(p), e(d), e(a), m, e(du)) for i, (y, t, p, d, a, m, du) in enumerate(PROJECTS_ALL)]
+    n_proj = len(PROJECTS_ALL)
     jr = "".join(f'<a class="card link" href="{e(u)}" target="_blank" rel="noopener"><span class="pill gold">{e(m)}</span><h3 style="margin-top:10px">{e(t)}</h3><p class="meta" style="margin:0">{e(d)}</p></a>' for t, m, d, u in JOURNALS)
-    body = page_hero("Research at Newman", ["Research"], "Six research centres of Mahatma Gandhi University, funded projects, patents and three journals.", "", ["6 research centres", "13 funded projects", "3 journals"]) + f'''
+    body = page_hero("Research at Newman", ["Research"], "Six research centres of Mahatma Gandhi University, funded projects, patents and three journals.", "", ["6 research centres", f"{n_proj} funded projects", "3 journals"]) + f'''
 <section class="section" id="centres"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Research centres</div><h2>Recognised by Mahatma Gandhi University</h2></div><p>Each centre has its own Research tab with guides, scholars, PhDs produced, projects, publications and patents.</p></div>
 {table(["Centre", "Core research areas", "Guides", "Scholars and PhDs"], crow)}
 <p class="note" style="margin-top:10px">Faculty also serve as research guides in History, Zoology and Biotechnology. Research is governed by the college's {xa("/research-policy-code-of-ethics/", "Research Policy")} and coordinated by the {xa("/research-and-publications/research-centres/research-promotion-committee/", "Research Promotion Committee")}.</p></div></section>
@@ -2177,8 +2178,8 @@ def build_research():
 <p class="note" style="margin-top:10px">Registered: the year of registration. Status: Ongoing, or Thesis submitted with the year of submission. Scholars who have been awarded the PhD are listed under PhDs produced.</p></div></section>
 <section class="section soft" id="phds"><div class="wrap"><div class="eyebrow">Research alumni</div><h2>PhDs produced</h2>{table(["#", "Name", "Centre", "Guide", "Thesis", "Year"], phds)}
 <p class="note" style="margin-top:10px">Year: the year the PhD was awarded; “—” where it is still to be added.{" Titles marked “registered topic” are the topics given at registration." if any("(registered topic)" in r[4] for r in phds) else ""}</p></div></section>
-<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects</h2>{table(["#", "Project", "Investigator", "Department", "Agency", "Amount (₹)"], projs, num_cols=(5,))}
-<p class="note" style="margin-top:10px">Thirteen projects as listed on the current Projects page; periods and status are not given there. Faculty profiles add further grants, such as the UGC STRIDE project (₹95 lakh, Dr. Jenni K. Alex) and a DST-SERB Start-up Research Grant (Dr. Subin Jose).</p></div></section>
+<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects</h2>{table(["#", "Year", "Project", "Investigator", "Department", "Funding agency", "Amount (₹)", "Duration"], projs, num_cols=(6,))}
+<p class="note" style="margin-top:10px">Latest first, by the year of the award. Projects from the earlier Projects page whose year was not given are listed after the dated ones. Amounts are the amounts sanctioned.</p></div></section>
 <section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{patents_html()}
 <p style="margin-top:14px">{xa("/ipr-cell/", "IPR Cell")} · {xa("/iic/", "Institution's Innovation Council")} · {xa("/iedc-nmc/", "IEDC")}</p></div>
 <div id="facilities"><div class="eyebrow">Infrastructure</div><h2>Research facilities</h2>{ticks(["DST-FIST materials science laboratory (Chemistry): IR, UV-Vis-DRS and fluorescence spectrometers, electrochemical workstation, ultracentrifuge.", "KSCSTE-supported cellulose nanocomposites laboratory (Chemistry).", "IUCAA Centre for Astronomy Research and Development (ICARD) with two telescopes (Physics).", "Computational facility for quantum transport simulations (Physics).", "DST-FIST supported Botany and Biotechnology laboratories.", "Library research scholars' hub, Turnitin plagiarism checking, and N-LIST and DELNET access."])}</div></div></section>
