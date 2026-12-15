@@ -528,12 +528,12 @@ DEPARTMENTS["english"] = {
     ],
     "research": {
         "centre": "Research Centre of Mahatma Gandhi University",
-        "areas": [],
+        "areas": ["Cultural Studies", "Gender Studies", "Environmental Humanities"],
         "guides": [
             ("Dr. George Sebastian", "Assistant Professor, Newman College"),
+            ("Dr. Anju K. N.", "Professor, T. M. Jacob Memorial Govt. College, Manimalakkunnu"),
             ("Dr. Jerome K. Jose", "Associate Professor, Newman College"),
             ("Dr. Bijimol Thomas", "Professor (Retd.), Newman College"),
-            ("Dr. Anju K. N.", "Assistant Professor, T. M. Jacob Memorial Govt. College, Manimalakkunnu"),
         ],
         "guides_note": "",
         # From the department's "List of Research Guides and Scholars" (handwritten, December 2026): the year of
