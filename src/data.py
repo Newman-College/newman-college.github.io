@@ -410,7 +410,7 @@ DEPARTMENTS["chemistry"] = {
     "faculty": [
         F("Mr. Biju Peter", "Vice-Principal, Associate Professor & Head", "MSc, NET", "2024/02/DSC5542-scaled_150x150_acf_cropped.jpg", head=True),
         F("Ms. Sona John", "Assistant Professor", "MSc, NET", "2017/10/Elegant-Indian-Saree-Portrait.png"),
-        F("Dr. Cincy George", "Assistant Professor · Research Guide", "MSc, PhD", "2024/02/DSC7019-scaled_150x150_acf_cropped.jpg"),
+        F("Dr. Cincy George", "Associate Professor · Research Guide", "MSc, PhD", "2024/02/DSC7019-scaled_150x150_acf_cropped.jpg"),
         F("Dr. Alex Joseph", "Assistant Professor · Research Guide", "MSc, PhD, PDF", "2024/02/DSC6885-scaled_150x150_acf_cropped.jpg"),
         F("Dr. Cintil Jose Chirayil", "Assistant Professor · Research Guide", "MSc, PhD, PDF", "2026/02/Cintil-Jose-1.JPG-scaled_150x150_acf_cropped.jpeg"),
         F("Dr. Jithin Joy", "Assistant Professor · Research Guide", "MSc, PhD, BEd", "2026/02/WhatsApp-Image-2026-02-25-at-3.55.47-PM_150x150_acf_cropped-1.jpeg", "jithin.joy@newmancollege.ac.in"),
@@ -423,7 +423,7 @@ DEPARTMENTS["chemistry"] = {
         "guides": [
             ("Dr. Alex Joseph", "Assistant Professor, Newman College"),
             ("Dr. Cintil Jose Chirayil", "Assistant Professor, Newman College"),
-            ("Dr. Cincy George", "Assistant Professor, Newman College"),
+            ("Dr. Cincy George", "Associate Professor, Newman College"),
             ("Dr. Jithin Joy", "Assistant Professor, Newman College"),
             ("Dr. Anu Mary Joseph", "Assistant Professor, Newman College"),
         ],
