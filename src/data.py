@@ -1351,7 +1351,7 @@ PROJECTS_ALL = [
     ("2021", "DBT Star College Scheme", "Dr. Anju T. R.", "Biotechnology", "Department of Biotechnology, Government of India", "63,00,000", "3 years"),
     ("2021", "Digital Library Resources for Teaching, Learning and Research", "Dr. Anju T. R.", "Biotechnology",
      "National Academy of Sciences, India, Kerala Chapter", "10,000", "1 year"),
-    ("2020", "Scheme for Trans-Disciplinary Research for India's Developing Economy (STRIDE)", "Prof. Dr. Jenni K. Alex", "Economics",
+    ("2020", "Scheme for Trans-Disciplinary Research for India's Developing Economy (STRIDE)", "Prof. Dr. Jenni K. Alex", "Newman College Thodupuzha",
      "University Grants Commission", "95,00,000", "4 years"),
     ("2020", "Virya: Effective Utilisation of Solar Energy to Build Self Reliant Villages", "Dr. Alex Joseph", "Chemistry",
      "Energy Management Centre, Department of Power, Government of Kerala", "33,287", "1 year"),
