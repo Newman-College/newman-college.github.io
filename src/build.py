@@ -2194,7 +2194,7 @@ def build_research():
 <p class="note" style="margin-top:10px">Registered: the year of registration. Status: Ongoing, or Thesis submitted with the year of submission. Scholars who have been awarded the PhD are listed under PhDs produced.</p></div></section>
 <section class="section soft" id="phds"><div class="wrap"><div class="eyebrow">Research alumni</div><h2>PhDs produced</h2>{table(["#", "Name", "Centre", "Guide", "Thesis", "Year"], phds)}
 <p class="note" style="margin-top:10px">Year: the year the PhD was awarded; “—” where it is still to be added.{" Titles marked “registered topic” are the topics given at registration." if any("(registered topic)" in r[4] for r in phds) else ""}</p></div></section>
-<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects (last 10 years)</h2>{table(["#", "Year", "Project", "Investigator", "Department", "Funding agency", "Amount (₹)", "Duration"], projs, num_cols=(6,))}
+<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects (Last 10 Years)</h2>{table(["#", "Year", "Project", "Investigator", "Department", "Funding agency", "Amount (₹)", "Duration"], projs, num_cols=(6,))}
 <p class="note" style="margin-top:10px">Projects from 2016, latest first, by the year of the award. Amounts are the amounts sanctioned.</p></div></section>
 <section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{patents_html()}
 <p style="margin-top:14px">{xa("/ipr-cell/", "IPR Cell")} · {xa("/iic/", "Institution's Innovation Council")} · {xa("/iedc-nmc/", "IEDC")}</p></div>
