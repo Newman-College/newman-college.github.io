@@ -1270,7 +1270,7 @@ def build_home():
 
 <section class="section blue h-research"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">Research</div><h2>Six research centres of Mahatma Gandhi University</h2></div><a class="btn gold" href="{{R}}research.html">Explore research</a></div>
-  <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>{len(PROJECTS_ALL)}</b>Funded projects (UGC, SERB, DBT, KSCSTE and others)</div></div>
+  <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>{len(PROJECTS_ALL)}</b>Funded projects in the last 10 years</div></div>
   <div class="centres">{centres}</div>
 </div></section>
 
@@ -2194,8 +2194,8 @@ def build_research():
 <p class="note" style="margin-top:10px">Registered: the year of registration. Status: Ongoing, or Thesis submitted with the year of submission. Scholars who have been awarded the PhD are listed under PhDs produced.</p></div></section>
 <section class="section soft" id="phds"><div class="wrap"><div class="eyebrow">Research alumni</div><h2>PhDs produced</h2>{table(["#", "Name", "Centre", "Guide", "Thesis", "Year"], phds)}
 <p class="note" style="margin-top:10px">Year: the year the PhD was awarded; “—” where it is still to be added.{" Titles marked “registered topic” are the topics given at registration." if any("(registered topic)" in r[4] for r in phds) else ""}</p></div></section>
-<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects</h2>{table(["#", "Year", "Project", "Investigator", "Department", "Funding agency", "Amount (₹)", "Duration"], projs, num_cols=(6,))}
-<p class="note" style="margin-top:10px">Latest first, by the year of the award. Projects from the earlier Projects page whose year was not given are listed after the dated ones. Amounts are the amounts sanctioned.</p></div></section>
+<section class="section" id="projects"><div class="wrap"><div class="eyebrow">Funding</div><h2>Funded research projects (last 10 years)</h2>{table(["#", "Year", "Project", "Investigator", "Department", "Funding agency", "Amount (₹)", "Duration"], projs, num_cols=(6,))}
+<p class="note" style="margin-top:10px">Projects from 2016, latest first, by the year of the award. Amounts are the amounts sanctioned.</p></div></section>
 <section class="section soft" id="patents"><div class="wrap split"><div><div class="eyebrow">Innovation</div><h2>Patents and IPR</h2>{patents_html()}
 <p style="margin-top:14px">{xa("/ipr-cell/", "IPR Cell")} · {xa("/iic/", "Institution's Innovation Council")} · {xa("/iedc-nmc/", "IEDC")}</p></div>
 <div id="facilities"><div class="eyebrow">Infrastructure</div><h2>Research facilities</h2>{ticks(["DST-FIST materials science laboratory (Chemistry): IR, UV-Vis-DRS and fluorescence spectrometers, electrochemical workstation, ultracentrifuge.", "KSCSTE-supported cellulose nanocomposites laboratory (Chemistry).", "IUCAA Centre for Astronomy Research and Development (ICARD) with two telescopes (Physics).", "Computational facility for quantum transport simulations (Physics).", "DST-FIST supported Botany and Biotechnology laboratories.", "Library research scholars' hub, Turnitin plagiarism checking, and N-LIST and DELNET access."])}</div></div></section>
