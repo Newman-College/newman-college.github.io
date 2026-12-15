@@ -1610,3 +1610,16 @@ a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;
 .mega li a:hover,.mega li a:focus-visible{color:#3B2F78;background:rgba(110,88,176,.10)}
 .mega .mh{border-left-color:#8C74C8}
 @media (max-width:980px){.nav>ul>li.open>.mega{background:#F4EFFC}.mega::after{display:none}}
+
+/* NAAC A++ and KIRF 2025 badges beside the logo in the header (15 December 2026); the menu items sit a little closer
+   on wide screens to make room for them. Not shown on phones. */
+.naac-seal{flex-shrink:0;display:flex;align-items:center;gap:6px;margin-left:-6px}
+.naac-seal a{display:flex;text-decoration:none!important}
+.naac-seal img{height:54px;width:auto;display:block;filter:drop-shadow(0 2px 3px rgba(20,30,90,.18));transition:transform .2s}
+.naac-seal a:hover img{transform:scale(1.06)}
+@media (min-width:1241px){.header .wrap{gap:12px}.nav>ul>li>a,.nav>ul>li>button{padding:26px 6px;font-size:.88rem}.nav>ul>li>a::after,.nav>ul>li>button::after{left:6px;right:6px}}
+@media (max-width:1240px){.naac-seal img{height:46px}}
+@media (max-width:1120px) and (min-width:981px){.naac-seal img{height:40px}.naac-seal a+a{display:none}}   /* no room for both beside the full menu */
+@media (max-width:1040px) and (min-width:981px){.naac-seal{display:none}}   /* no room beside the full menu */
+@media (max-width:640px){.naac-seal{display:none}}   /* not on phones (college, 15 December 2026) */
+@media (prefers-reduced-motion:reduce){.naac-seal img{transition:none}.naac-seal a:hover img{transform:none}}

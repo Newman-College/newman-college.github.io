@@ -833,6 +833,7 @@ def header(r, active):
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
     <img class="logo-banner" src="{r}assets/photos/newman-banner-decor-460.webp" srcset="{r}assets/photos/newman-banner-decor-460.webp 460w, {r}assets/photos/newman-banner-decor-690.webp 690w" sizes="(max-width: 640px) 177px, (max-width: 1120px) 186px, (max-width: 1240px) 212px, 256px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="104" fetchpriority="high">
   </a>
+  <div class="naac-seal"><a href="{r}iqac.html#naac" title="Accredited by NAAC with A++ grade, CGPA 3.71"><img src="{r}assets/photos/naac-a-plus-plus-120.webp" srcset="{r}assets/photos/naac-a-plus-plus-120.webp 1x, {r}assets/photos/naac-a-plus-plus-180.webp 1.5x" alt="Accredited by NAAC with A++ grade, CGPA 3.71" width="129" height="120" decoding="async"></a><a href="{r}iqac.html#rankings" title="21st rank in KIRF 2025"><img src="{r}assets/photos/kirf-21st-rank-120.webp" srcset="{r}assets/photos/kirf-21st-rank-120.webp 1x, {r}assets/photos/kirf-21st-rank-180.webp 1.5x" alt="21st rank in the Kerala Institutional Ranking Framework (KIRF) 2025" width="101" height="120" decoding="async"></a></div>
   {nav_html(r, active)}
   <button class="search-pill" type="button" data-search aria-label="Search the site">{ICON["search"]}<span>Search Newman</span><kbd>/</kbd></button>
   <button class="icon-btn search-icon" type="button" data-search aria-label="Search the site">{ICON["search"]}</button>
