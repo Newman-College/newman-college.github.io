@@ -306,8 +306,9 @@ def build_publications():
     pubs = [p for p in collect_pubs() if not B.before_joining(p)]   # as on the department pages: a teacher's Newman years only
     rows = ""
     for p in pubs:
-        auth = e(p["authors"]) if p["authors"] else f'{e(p["via"][0])} <span class="meta">(co-authors not listed)</span>' if p["via"] else "—"
-        via = f'<span class="via">From the profile of <a href="{{R}}faculty/{p["via"][1]}.html">{e(p["via"][0])}</a></span>' if p["via"] else ""
+        # the authors only (college, 15 December 2026): no "From the profile of …" line under them
+        auth = e(p["authors"]) if p["authors"] else e(p["via"][0]) if p["via"] else "—"
+        via = ""
         title = f'<a href="https://doi.org/{e(p["doi"])}" target="_blank" rel="noopener">{e(p["title"])}</a>' if p.get("doi") else e(p["title"])
         venue = e(p["venue"]) + (f', Vol. {e(p["volume"])}' if p.get("volume") else "")
         rows += (f'<tr data-school="{p["school"]}" data-dept="{p["dept"]}" data-type="{p["type"]}"><td class="sn"></td><td class="t"><i>{title}</i></td>'
