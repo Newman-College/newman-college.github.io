@@ -251,10 +251,6 @@ def dept_projects(slug):
     return dated + older
 
 
-# Department pages that show no "Still to be added" line under Research (college, 15 December 2026)
-NO_TODO_LINE = {"mathematics"}
-
-
 def guide_affiliation(n, aff):
     """A guide's affiliation written one way (college, 15 December 2026): designation, then the institution and its
     place, "Assistant Professor, Newman College Thodupuzha", "Assistant Professor, Nirmala College, Muvattupuzha".
@@ -2071,8 +2067,8 @@ def dept_page(slug):
     # "Research scholars" or "PhDs produced" tab (college, 12 December 2026), only its guides, publications and so on.
     _filled = lambda x: bool(re.sub(r"<[^>]+>", "", re.sub(r'<div class="todo">.*?</div>', "", x, flags=re.S)).strip())
     _have = [(bt, x) for bt, x in zip(sub_btn, subs) if _filled(x)]
-    _missing = [(bt if bt.startswith("PhD") else bt[0].lower() + bt[1:]) for bt, x in zip(sub_btn, subs) if (bt, x) not in _have]
-    _miss = (f'<div class="todo" style="margin-top:18px"><b>Still to be added:</b> {", ".join(_missing[:-1]) + (" and " if len(_missing) > 1 else "") + _missing[-1]}.</div>' if _missing and slug not in NO_TODO_LINE else "")
+    # no "Still to be added" line under Research (college, 15 December 2026): a part not yet filled is simply not shown
+    _miss = ""
     if _have:
         research = f'''<div class="panel" id="research"><h2>Research</h2>{top}<div class="subtabs" data-subtabs role="tablist">{"".join(f'<button type="button" role="tab">{bt}</button>' for bt, _ in _have)}</div><div>{"".join(f'<div class="sub">{x}</div>' for _, x in _have)}</div>{_miss}</div>'''
     else:
