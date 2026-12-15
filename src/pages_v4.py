@@ -251,7 +251,7 @@ def build_facilities():
             pic = f'<figure class="fac-ph"><img src="{{R}}assets/photos/{ph[0]}" alt="{e(ph[1])}" loading="lazy" data-zoom data-full="{{R}}assets/photos/{ph[0]}" role="button" tabindex="0"></figure>' if ph else ""
             cards += f'<div class="fac-card">{pic}<h3><i>{FAC_ICON[k]}</i>{e(name)}</h3>{body}{more}</div>'
         panels += f'<div class="panel" id="{k}"><div class="sec-head"><div><div class="eyebrow">Facilities</div><h2>{e(t)}</h2></div></div><div class="grid g3">{cards}</div></div>'
-    glance = [("26 acres", "Campus"), ("50,431", "Library books"), ("About 150", "Computers"), ("4", "Air-conditioned halls"), ("16", "DLP projectors"), ("4 acres", "Sports ground")]
+    glance = [("26 acres", "Campus"), ("50,431", "Library books"), ("150+", "Computers"), ("4", "Air-conditioned halls"), ("16", "DLP projectors"), ("4 acres", "Sports ground")]
     gl = "".join(f"<div class='stat'><b>{v}</b><span>{k}</span></div>" for v, k in glance)
     body = page_hero("Facilities", ['<a href="{R}campus-life.html">Campus Life</a>', "Facilities"], "Everything on the 26-acre campus, grouped so it is easy to find: learning and research, sports, green campus, student support, culture and everyday amenities.",
                      "", ["6 groups", f"{sum(len(i) for k, t, i in FAC_GROUPS)} facilities"]) + f'''
@@ -303,7 +303,7 @@ def collect_pubs():
     return _PUBS_CACHE
 
 def build_publications():
-    pubs = collect_pubs()
+    pubs = [p for p in collect_pubs() if not B.before_joining(p)]   # as on the department pages: a teacher's Newman years only
     rows = ""
     for p in pubs:
         auth = e(p["authors"]) if p["authors"] else f'{e(p["via"][0])} <span class="meta">(co-authors not listed)</span>' if p["via"] else "—"
@@ -320,7 +320,7 @@ def build_publications():
     dopts = "".join(f'<option value="{s}" data-school="{SCHOOLS_FULL[school_of(s)[0]][0]}">{e(DEPARTMENTS[s]["name"])}</option>' for s in ORDER)
     years = sorted({p["year"] for p in pubs if p["year"]})
     byschool = "".join(f'<div class="stat"><b>{cnt.get(sl, 0)}</b><span>{e(short)}</span></div>' for sl, name, short, d, i in SCHOOLS_FULL)
-    body = page_hero("Publications", ['<a href="{R}research.html">Research</a>', "Publications"], "Journal articles, conference papers and book chapters by Newman teachers and research scholars, arranged by school. Sort any column, search, or filter by department and type.", "",
+    body = page_hero("Publications", ['<a href="{R}research.html">Research</a>', "Publications"], "Journal articles, conference papers and book chapters by Newman teachers and research scholars from their years at the college, arranged by school. Earlier work of a teacher is on the teacher's profile. Sort any column, search, or filter by department and type.", "",
                      [f"{len(pubs)} publications", f"{years[0]}–{years[-1]}" if years else ""]) + f'''
 <section class="section" style="padding-bottom:20px"><div class="wrap"><div class="stats" style="grid-template-columns:repeat(6,1fr)">{byschool}</div></div></section>
 <section class="section" style="padding-top:20px"><div class="wrap ftable" data-tabattr="school">

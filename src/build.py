@@ -221,13 +221,18 @@ def guide_rank(n, aff=""):
 GUIDES_AS_LISTED = {"mathematics"}
 
 def newman_join_year(slug):
-    """The year a teacher joined Newman College: the earliest year of a Newman College post in the profile's
-    Experience. None when the profile gives no year for it."""
+    """The year a teacher joined Newman College: the earliest year of a teaching post at Newman College in the
+    profile's Experience. An office (Principal, Head of the Department, Bursar ...) does not count: it may have come
+    later. None when a Newman teaching post gives no year, so that nothing is left out on a guess."""
     ys = []
     for x in FPROF.get(slug, {}).get("exp") or []:
         rl, org, y = (list(x) + ["", "", ""])[:3]
-        if re.search(r"newman college", str(org), re.I):
-            ys += [int(v) for v in re.findall(r"(?:19|20)\d\d", str(y))]
+        if not re.search(r"newman college", str(org), re.I) or PF.is_office_post(str(rl)) or PF.is_head_post(str(rl)):
+            continue
+        found = [int(v) for v in re.findall(r"(?:19|20)\d\d", str(y))]
+        if not found:
+            return None
+        ys += found
     return min(ys) if ys else None
 
 
