@@ -1231,7 +1231,7 @@ def build_home():
 </div>
 <div class="wrap" style="margin-top:44px"><div class="stats tiles">{stats}</div><div class="stats tiles" style="margin-top:14px">{stats2}</div></div></section>
 
-<section class="section"><div class="wrap msg">
+<section class="section h-principal"><div class="wrap msg">
   <div class="portrait principal-photo"><span class="ini">{initials(pm["name"])}</span><img src="{e(pm["photo"])}" alt="{e(pm["name"])}" data-fb></div>
   <div><div class="eyebrow">From the Principal</div><h2>Holistic, professional and socially relevant</h2><blockquote>{e(pm["message"][0])}</blockquote><p style="margin-top:18px"><strong>{e(pm["name"])}</strong><br><span class="meta">{e(pm["role"])}</span></p><a class="btn ghost" href="{{R}}administration.html#principal">Read the full message</a></div>
 </div></section>
@@ -1247,19 +1247,19 @@ def build_home():
   <p class="follow-more">Also on Instagram: <a href="https://www.instagram.com/newman_ncc/" target="_blank" rel="noopener">NCC</a> · <a href="https://www.instagram.com/newman_nss/" target="_blank" rel="noopener">NSS</a>. Scholarship updates: <a href="https://whatsapp.com/channel/0029VbAaGu40QeahWrfSLF3M" target="_blank" rel="noopener">Scholarships Cell on WhatsApp</a>.</p></div>
 </div></section>
 
-<section class="section soft"><div class="wrap">
+<section class="section soft h-schools"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">Academics</div><h2>Schools and departments</h2></div><p>Departments grouped into schools, the structure an autonomous college needs for its Boards of Studies. Choose a school to see its departments. <span class="tag-p gold">Proposed grouping</span></p></div>
   <div class="grid g3">{schools}</div>
 </div></section>
 
-<section class="section blue"><div class="wrap">
+<section class="section blue h-research"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">Research</div><h2>Six research centres of Mahatma Gandhi University</h2></div><a class="btn gold" href="{{R}}research.html">Explore research</a></div>
   <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>13</b>Funded projects (UGC, DST, KSCSTE)</div></div>
   <div class="centres">{centres}</div>
 </div></section>
 
 
-<section class="section soft"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Programmes</div><h2>Study at Newman</h2></div><a href="{{R}}academics.html">All programmes</a></div>
+<section class="section soft h-study"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Programmes</div><h2>Study at Newman</h2></div><a href="{{R}}academics.html">All programmes</a></div>
 <div class="grid g4">
   <a class="card link" href="{{R}}academics.html#ug"><span class="pill">UG</span><h3 style="margin-top:12px">14 Honours programmes</h3><p class="meta" style="margin:0">BA, BSc and BCom (Honours), 3–4 years, under MGU-UGP, including three self-financing BCom programmes.</p></a>
   <a class="card link" href="{{R}}academics.html#pg"><span class="pill">PG</span><h3 style="margin-top:12px">6 postgraduate programmes</h3><p class="meta" style="margin:0">MSc in Mathematics, Physics and Chemistry; MA in English and Economics; MCom in Finance and Taxation.</p></a>
@@ -1267,11 +1267,11 @@ def build_home():
   <a class="card link" href="{{R}}academics.html#ignou"><span class="pill grey">Open learning</span><h3 style="margin-top:12px">IGNOU Study Centre</h3><p class="meta" style="margin:0">Indira Gandhi National Open University programmes at UG and PG level, with counselling sessions and examinations on campus.</p></a>
 </div></div></section>
 
-<section class="section"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Highlights</div><h2>Recent achievements</h2></div><a href="{{R}}news.html">News and events</a></div><div class="grid g4">{hl}</div></div></section>
+<section class="section h-achieve"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Highlights</div><h2>Recent achievements</h2></div><a href="{{R}}news.html">News and events</a></div><div class="grid g4">{hl}</div></div></section>
 
-<section class="section soft"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Campus life</div><h2>Beyond the classroom</h2></div><a href="{{R}}campus-life.html">Campus life</a></div><div class="grid g4">{lf}</div></div></section>
+<section class="section soft h-beyond"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Campus life</div><h2>Beyond the classroom</h2></div><a href="{{R}}campus-life.html">Campus life</a></div><div class="grid g4">{lf}</div></div></section>
 
-<section class="section"><div class="wrap split">
+<section class="section h-students"><div class="wrap split">
   <div><div class="eyebrow">Quick access</div><h2>For students and parents</h2><div class="quick">{qhtml}</div>
   <h2 style="margin-top:44px">Our recruiters</h2><p class="meta">Campus recruitment, career guidance and training through the Placement Cell.</p>{rec}</div>
   <div><div class="eyebrow">Publications</div><h2>College publications</h2><div class="grid" style="gap:14px"><a class="card link nl-card" href="{e(NEWSLETTER[0][1])}" target="_blank" rel="noopener"><span class="pill">E-newsletter</span><h3 style="margin-top:10px">Newman News</h3><p class="meta" style="margin:0">The college e-newsletter. Latest issue: {e(NEWSLETTER[0][0])}. Opens as a flipbook <span aria-hidden="true">↗</span></p></a>{jr}</div></div>
