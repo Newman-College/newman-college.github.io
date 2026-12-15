@@ -1212,7 +1212,8 @@ def main():
     B.mark_research_guides()                     # "Research Guide" on the cards of every teacher named as a guide
     _allpubs = collect_pubs()
     for s in ORDER:
-        DEPARTMENTS[s]["publications"] = [dict(p, authors=p["authors"] or (p["via"][0] if p["via"] else "")) for p in _allpubs if p["dept"] == s]
+        DEPARTMENTS[s]["publications"] = [dict(p, authors=p["authors"] or (p["via"][0] if p["via"] else "")) for p in _allpubs
+                                          if p["dept"] == s and not B.before_joining(p)]   # a teacher's papers from before joining: on the profile only
     B.build_home(); B.build_about(); build_admin(); G.build_governance_pages(); build_academics(); B.build_departments_index()
     for s in ORDER: B.dept_page(s)
     for i in range(len(SCHOOLS_FULL)): B.build_school(i)

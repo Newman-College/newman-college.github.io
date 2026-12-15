@@ -220,6 +220,34 @@ def guide_rank(n, aff=""):
 # Departments whose guides are shown in the order the department gave (Mathematics: as asked by Fr. Eldho, 29 Nov 2026)
 GUIDES_AS_LISTED = {"mathematics"}
 
+def newman_join_year(slug):
+    """The year a teacher joined Newman College: the earliest year of a Newman College post in the profile's
+    Experience. None when the profile gives no year for it."""
+    ys = []
+    for x in FPROF.get(slug, {}).get("exp") or []:
+        rl, org, y = (list(x) + ["", "", ""])[:3]
+        if re.search(r"newman college", str(org), re.I):
+            ys += [int(v) for v in re.findall(r"(?:19|20)\d\d", str(y))]
+    return min(ys) if ys else None
+
+
+def before_joining(pub):
+    """A teacher's publication from before the teacher joined Newman College (college, 15 December 2026): shown on the
+    teacher's own profile, not among the department's publications."""
+    via = pub.get("via")
+    j = newman_join_year(via[1]) if via else None
+    return bool(j and pub.get("year") and int(pub["year"]) < j)
+
+
+def dept_projects(slug):
+    """Funded projects of a department, from the college list (PROJECTS_ALL, last 10 years, latest first)."""
+    return [x for x in PROJECTS_ALL if x[3] == DEPARTMENTS[slug]["name"]]
+
+
+# Department pages that show no "Still to be added" line under Research (college, 15 December 2026)
+NO_TODO_LINE = {"mathematics"}
+
+
 def guide_affiliation(n, aff):
     """A guide's affiliation written one way (college, 15 December 2026): designation, then the institution and its
     place, "Assistant Professor, Newman College Thodupuzha", "Assistant Professor, Nirmala College, Muvattupuzha".
@@ -1818,7 +1846,7 @@ def build_school(i):
     research = ""
     for n, s, y in phd:
         rs = DEPARTMENTS[s]["research"]
-        research += f'<div class="card"><span class="pill gold">Research Centre</span><h3 style="margin-top:10px">{e(DEPARTMENTS[s]["name"])}</h3><p class="meta" style="margin:0 0 10px">{(str(len(rs["guides"])) + " guides") if rs["guides"] else "Guides not yet listed"} · {len(rs["scholars"])} scholars · {len(rs["phds"])} PhDs · {len(rs["projects"])} projects listed</p><a href="{{R}}departments/{s}.html#research">Research in {e(DEPARTMENTS[s]["name"])}</a></div>'
+        research += f'<div class="card"><span class="pill gold">Research Centre</span><h3 style="margin-top:10px">{e(DEPARTMENTS[s]["name"])}</h3><p class="meta" style="margin:0 0 10px">{(str(len(rs["guides"])) + " guides") if rs["guides"] else "Guides not yet listed"} · {len(rs["scholars"])} scholars · {len(rs["phds"])} PhDs · {len(dept_projects(s))} projects listed</p><a href="{{R}}departments/{s}.html#research">Research in {e(DEPARTMENTS[s]["name"])}</a></div>'
     for s in slugs:
         j = (DEPARTMENTS[s].get("research") or {}).get("journal")
         if j:
@@ -2015,11 +2043,15 @@ def dept_page(slug):
     _pr = [phd_row(t) for t in rs["phds"]]
     _pg, _pt = any(r[3] for r in _pr), any(r[1] for r in _pr)
     ph = table(["#", "Name"] + (["Guide"] if _pg else []) + (["Thesis title"] if _pt else []) + ["Year"], [(i + 1, e(n)) + ((scholar_guide({"guide": g}) if g else "—",) if _pg else ()) + ((e(t) or "—",) if _pt else ()) + (y or "—",) for i, (n, t, y, g) in enumerate(_pr)]) if rs["phds"] else todo("PhDs produced — name, guide, thesis title and year of award.")
-    pj = table(["#", "Project", "Investigator", "Agency", "Amount (₹)"], [(i + 1, e(t), e(p), e(a), m) for i, (t, p, a, m) in enumerate(rs["projects"])], num_cols=(4,)) if rs["projects"] else todo("Funded research projects — title, investigator, agency, amount and period.")
+    _dp = dept_projects(slug)
+    pj = (table(["#", "Year", "Project", "Investigator", "Funding agency", "Amount (₹)", "Duration"],
+                [(i + 1, y or "—", e(t), e(p), e(a), m, e(du)) for i, (y, t, p, dd, a, m, du) in enumerate(_dp)], num_cols=(5,))
+          + '<p class="note" style="margin-top:10px">Projects of the last 10 years, latest first. <a href="{R}research.html#projects">All funded projects of the college</a>.</p>'
+          if _dp else todo("Funded research projects — title, investigator, agency, amount and period."))
     if d["publications"]:
         # Authors, Title (italics), Journal or conference, Vol. 12, 2024.  (profile_format.py; latest first)
         pl = "".join(f'<li>{PF.pub_html(p, p.get("doi"))}</li>' for p in d["publications"])
-        pb = f'<ul class="pub">{pl}</ul><p class="note" style="margin-top:12px">{len(d["publications"])} publications by the department\'s teachers, from their profiles and the college\'s posts. <a href="{{R}}publications.html?dept={slug}">Sort and search them on the Publications page</a>.</p>'
+        pb = f'<ul class="pub">{pl}</ul><p class="note" style="margin-top:12px">{len(d["publications"])} publications by the department\'s teachers while at Newman College, from their profiles and the college\'s posts. Earlier publications of a teacher are on the teacher\'s own profile. <a href="{{R}}publications.html?dept={slug}">Sort and search them on the Publications page</a>.</p>'
     else:
         pb = (f'<p>{e(d["pub_note"])}</p>' if d.get("pub_note") else "") + todo("Faculty publications — journal articles, books and chapters, with DOI links and indexing (Scopus/WoS/UGC-CARE).")
     pt = patents_html(slug, "h4") or todo("Patents granted or published.")
@@ -2030,7 +2062,7 @@ def dept_page(slug):
     _filled = lambda x: bool(re.sub(r"<[^>]+>", "", re.sub(r'<div class="todo">.*?</div>', "", x, flags=re.S)).strip())
     _have = [(bt, x) for bt, x in zip(sub_btn, subs) if _filled(x)]
     _missing = [(bt if bt.startswith("PhD") else bt[0].lower() + bt[1:]) for bt, x in zip(sub_btn, subs) if (bt, x) not in _have]
-    _miss = (f'<div class="todo" style="margin-top:18px"><b>Still to be added:</b> {", ".join(_missing[:-1]) + (" and " if len(_missing) > 1 else "") + _missing[-1]}.</div>' if _missing else "")
+    _miss = (f'<div class="todo" style="margin-top:18px"><b>Still to be added:</b> {", ".join(_missing[:-1]) + (" and " if len(_missing) > 1 else "") + _missing[-1]}.</div>' if _missing and slug not in NO_TODO_LINE else "")
     if _have:
         research = f'''<div class="panel" id="research"><h2>Research</h2>{top}<div class="subtabs" data-subtabs role="tablist">{"".join(f'<button type="button" role="tab">{bt}</button>' for bt, _ in _have)}</div><div>{"".join(f'<div class="sub">{x}</div>' for _, x in _have)}</div>{_miss}</div>'''
     else:
@@ -2154,7 +2186,7 @@ def build_research():
         ("Physics", "physics", "November 2006", "Nanomaterials, conducting polymers, photopolymers, photonics, opto-electronics, microwave electronics, astrophysics, quantum transport"),
         ("English", "english", "14 July 2009", "Cultural studies, gender studies, environmental humanities"),
         ("Chemistry", "chemistry", "2018", "Biopolymers, electrochemistry for clean energy, polymeric nanocomposites, biomedical nanomaterials"),
-        ("Commerce", "commerce", "2025", "To be added"),
+        ("Commerce", "commerce", "2025", "Digital marketing, behavioural finance, financial sophistication, buying behaviour, quick commerce, financial planning"),
         ("Mathematics", "mathematics", "21 October 2025", "Graph theory and its applications; algebraic coding theory"),
         ("Economics", "economics", "March 2026", "Ecotourism, financial economics, applied econometrics, public policy"))]
     crow = [(f'<a href="{{R}}departments/{s}.html#research"><strong>{e(n)}</strong></a>', e(a), g, p) for n, s, y, a, g, p in centres]

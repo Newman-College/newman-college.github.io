@@ -710,7 +710,7 @@ DEPARTMENTS["commerce"] = {
     ],
     "research": {
         "centre": "Research Centre of Mahatma Gandhi University",
-        "areas": [],
+        "areas": ["Digital Marketing", "Behavioural Finance", "Financial Sophistication", "Buying Behaviour", "Quick Commerce", "Financial Planning"],
         "guides": [],
         "guides_note": "Names of approved research guides are to be added.",
         "scholars": [],
