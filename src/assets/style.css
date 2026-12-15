@@ -1599,13 +1599,14 @@ a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;
 .h-students .rec-rows .rec{border-color:transparent}
 
 /* Menu panels in the Neelakurinji theme (15 December 2026): a pale lavender sheet with a violet-to-green rule on top and
-   a faint line of hills at the foot; the words stay dark on light, as before */
+   a few thin curves in the corners; the words stay dark on light, as before */
 .mega{background:linear-gradient(180deg,#FDFBFF 0%,#F4EFFC 100%);border-top:0;box-shadow:0 30px 60px rgba(46,37,96,.18)}
 .mega::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#2E2560,#6E58B0 55%,#3F6B3A)}
-.mega::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;pointer-events:none;opacity:.9;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath d='M0 70V44l90-18 110 22 140-34 150 30 120-20 160 28 130-36 150 26 140-18 130 24 120-14v46z' fill='%23E6DEF5'/%3E%3Cpath d='M0 70V56l120-10 140 14 160-18 170 16 150-12 180 14 140-16 170 12 210-8v32z' fill='%23E1EBDA'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
-.mega .wrap{position:relative;z-index:1;padding-bottom:58px}
+.mega::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240' fill='none' stroke-linecap='round'%3E%3Cpath d='M360 26C270 34 214 86 196 150c-12 42-40 74-84 90' stroke='%238C74C8' stroke-opacity='.30' stroke-width='1.2'/%3E%3Cpath d='M360 58c-74 8-120 52-136 108-10 36-34 60-66 74' stroke='%236E58B0' stroke-opacity='.22' stroke-width='1'/%3E%3Cpath d='M360 92c-56 8-92 42-104 86-8 28-26 48-50 62' stroke='%233F6B3A' stroke-opacity='.20' stroke-width='1'/%3E%3C/svg%3E") right top/360px 240px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' fill='none' stroke-linecap='round'%3E%3Cpath d='M0 40c60-6 110 14 150 44 30 22 70 34 150 36' stroke='%238C74C8' stroke-opacity='.24' stroke-width='1.1'/%3E%3Cpath d='M0 70c48-4 90 10 124 32 18 12 40 18 66 18' stroke='%233F6B3A' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E") left bottom/300px 120px no-repeat}
+.mega .wrap{position:relative;z-index:1}
 .mega li a{color:#1E1C3A;border-radius:6px;padding:6px 8px;margin-left:-8px}
 .mega li a:hover,.mega li a:focus-visible{color:#3B2F78;background:rgba(110,88,176,.10)}
 .mega .mh{border-left-color:#8C74C8}
-@media (max-width:980px){.nav>ul>li.open>.mega{background:#F4EFFC}.mega::after{display:none}.mega .wrap{padding-bottom:16px}}
+@media (max-width:980px){.nav>ul>li.open>.mega{background:#F4EFFC}.mega::after{display:none}}
