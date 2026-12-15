@@ -240,8 +240,15 @@ def before_joining(pub):
 
 
 def dept_projects(slug):
-    """Funded projects of a department, from the college list (PROJECTS_ALL, last 10 years, latest first)."""
-    return [x for x in PROJECTS_ALL if x[3] == DEPARTMENTS[slug]["name"]]
+    """Funded projects of a department: those of the college list (PROJECTS_ALL, last 10 years, latest first), then the
+    department's earlier projects whose year is not recorded (college, 15 December 2026: kept on the department page,
+    though the Research page lists only the last 10 years). A project in both lists is shown once, with its year."""
+    dated = [x for x in PROJECTS_ALL if x[3] == DEPARTMENTS[slug]["name"]]
+    key = lambda t: re.sub(r"[^a-z]", "", re.sub(r"&", "and", re.sub(r"\[[^\]]*\]", "", t.lower())))[:45]
+    seen = {key(x[1]) for x in dated}
+    older = [("", t, pi, DEPARTMENTS[slug]["name"], a, m, "—") for t, pi, a, m in ((DEPARTMENTS[slug].get("research") or {}).get("projects") or [])
+             if key(t) not in seen]
+    return dated + older
 
 
 # Department pages that show no "Still to be added" line under Research (college, 15 December 2026)
@@ -2046,7 +2053,10 @@ def dept_page(slug):
     _dp = dept_projects(slug)
     pj = (table(["#", "Year", "Project", "Investigator", "Funding agency", "Amount (₹)", "Duration"],
                 [(i + 1, y or "—", e(t), e(p), e(a), m, e(du)) for i, (y, t, p, dd, a, m, du) in enumerate(_dp)], num_cols=(5,))
-          + '<p class="note" style="margin-top:10px">Projects of the last 10 years, latest first. <a href="{R}research.html#projects">All funded projects of the college</a>.</p>'
+          + ('<p class="note" style="margin-top:10px">'
+             + ("The year of these projects is not recorded" if not any(x[0] for x in _dp)
+                else "Latest first; earlier projects, whose year is not recorded, follow" if any(not x[0] for x in _dp) else "Latest first")
+             + '. <a href="{R}research.html#projects">Funded projects of the college in the last 10 years</a>.</p>')
           if _dp else todo("Funded research projects — title, investigator, agency, amount and period."))
     if d["publications"]:
         # Authors, Title (italics), Journal or conference, Vol. 12, 2024.  (profile_format.py; latest first)
