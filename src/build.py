@@ -833,12 +833,13 @@ def header(r, active):
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
     <img class="logo-banner" src="{r}assets/photos/newman-banner-decor-460.webp" srcset="{r}assets/photos/newman-banner-decor-460.webp 460w, {r}assets/photos/newman-banner-decor-690.webp 690w" sizes="(max-width: 640px) 177px, (max-width: 1120px) 186px, (max-width: 1240px) 212px, 256px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="104" fetchpriority="high">
   </a>
-  <div class="naac-seal"><a href="{r}iqac.html#naac" title="Accredited by NAAC with A++ grade, CGPA 3.71"><img src="{r}assets/photos/naac-a-plus-plus-120.webp" srcset="{r}assets/photos/naac-a-plus-plus-120.webp 1x, {r}assets/photos/naac-a-plus-plus-180.webp 1.5x" alt="Accredited by NAAC with A++ grade, CGPA 3.71" width="129" height="120" decoding="async"></a><a href="{r}iqac.html#rankings" title="21st rank in KIRF 2025"><img src="{r}assets/photos/kirf-21st-rank-120.webp" srcset="{r}assets/photos/kirf-21st-rank-120.webp 1x, {r}assets/photos/kirf-21st-rank-180.webp 1.5x" alt="21st rank in the Kerala Institutional Ranking Framework (KIRF) 2025" width="101" height="120" decoding="async"></a></div>
+  <div class="naac-seal"><a href="{r}iqac.html#naac" title="Accredited by NAAC with A++ grade, CGPA 3.71"><img src="{r}assets/photos/naac-a-plus-plus-120.webp" srcset="{r}assets/photos/naac-a-plus-plus-120.webp 1x, {r}assets/photos/naac-a-plus-plus-180.webp 1.5x" alt="Accredited by NAAC with A++ grade, CGPA 3.71" width="129" height="120" decoding="async"></a></div>
   {nav_html(r, active)}
   <button class="search-pill" type="button" data-search aria-label="Search the site">{ICON["search"]}<span>Search Newman</span><kbd>/</kbd></button>
   <button class="icon-btn search-icon" type="button" data-search aria-label="Search the site">{ICON["search"]}</button>
   <button class="icon-btn a11y-btn" type="button" data-a11y aria-expanded="false" aria-controls="a11y-panel" aria-label="Accessibility options" title="Accessibility options">{ICON["a11y"]}</button>
   <button class="icon-btn burger" type="button" data-open-nav aria-label="Open menu">{ICON["menu"]}</button>
+  <div class="naac-seal kirf-seal"><a href="{r}iqac.html#rankings" title="21st rank in KIRF 2025"><img src="{r}assets/photos/kirf-21st-rank-120.webp" srcset="{r}assets/photos/kirf-21st-rank-120.webp 1x, {r}assets/photos/kirf-21st-rank-180.webp 1.5x" alt="21st rank in the Kerala Institutional Ranking Framework (KIRF) 2025" width="101" height="120" decoding="async"></a></div>
 </div></header>
 <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-h" hidden>
   <div class="a11y-head"><h2 id="a11y-h">Accessibility options</h2><button type="button" class="icon-btn" data-a11y-close aria-label="Close accessibility options">{ICON["close"]}</button></div>
