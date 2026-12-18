@@ -877,7 +877,8 @@ def footer(r):
   <div class="bottom"><span>© {datetime.date.today().year} Newman College, Thodupuzha. All rights reserved.</span><span class="legal">{a("accessibility.html", "Accessibility")}{a("privacy.html", "Privacy policy")}{a("terms.html", "Terms of use")}<button type="button" class="linkish" data-privacy-settings>Privacy settings</button>{a("sitemap.html", "Site map")}</span></div>
 </div></footer>
 <div class="search" role="dialog" aria-modal="true" aria-label="Search the site"><div class="box"><div class="bar">{ICON["search"]}<input id="sq" type="search" placeholder="Search programmes, departments, people…" autocomplete="off" aria-label="Search"><kbd>Esc</kbd></div><div class="res" id="sres"></div></div></div>
-<button class="totop" aria-label="Back to top">↑</button>'''
+<button class="totop" aria-label="Back to top">↑</button>
+<button class="ask-fab" type="button" data-ask aria-haspopup="dialog" aria-controls="ask-panel"><span class="ask-ic" aria-hidden="true">✦</span><span class="ask-l">Ask Newman</span></button>'''
 
 
 SMALL_WORDS = {"a", "an", "the", "is", "are", "am", "was", "were", "be", "been", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by", "in", "of", "off", "on", "per",
@@ -1167,16 +1168,20 @@ def recruiter_tile(name):
 
 def build_home():
     def nli(d, t, href, sample=False):
-        return f'<li><time>{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{"<span class=s>Sample</span>" if sample else ""}</li>'
+        return f'<li><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{"<span class=s>Sample</span>" if sample else ""}</li>'
     nslug = lambda u: re.sub(r"^/news-events/([^/]+)/?$", r"\1", u)
     import content_notices
     _csv = content_notices.load(set(ORDER))
     _all = sorted([(d, t, f"news/{nslug(u)}.html") for d, t, u in ANNOUNCEMENTS] + [(d, t, f"news/{sl}.html") for d, sl, t, txt, cat, code, s in INSTA_MORE if sl not in NOT_NOTICES and cat != "research"]
                   + [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv], reverse=True)
-    latest = "".join(nli(d, t, h) for d, t, h in _all[:5])
+    latest = "".join(nli(d, t, h) for d, t, h in _all[:12])      # the board moves through them (main.js: notice ticker)
+    ASK_NOTICES["latest"] = [(d, t, h) for d, t, h in _all[:8]]
     admn = "".join(nli(d, t, h) for d, t, h in ([(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"]
                                                  + [(d, t, f"news/{nslug(u)}.html") for d, t, u in ANNOUNCEMENTS if "admission" in t.lower()])[:8])
-    _cx = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] in ("exams", "timetables"))[:4000]
+    _cx = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in [n for n in _csv if n["category"] in ("exams", "timetables")][:10])
+    ASK_NOTICES["exams"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] in ("exams", "timetables")][:6]
+    ASK_NOTICES["results"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results"][:6]
+    ASK_NOTICES["admissions"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"][:6]
     _cr = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results")
     if PRODUCTION:
         exams = _cx or '<li class="empty">No examination notices at the moment. <a href="{R}examinations.html">Examinations</a></li>'
@@ -1196,7 +1201,7 @@ def build_home():
       <a class="honour est" href="{{R}}about.html"><span class="h-label">Since</span><b>1964</b><span class="h-sub long">The first college of Idukki district</span><span class="h-sub short">First in Idukki</span></a>
     </div>
   </div>
-  <aside class="notice" aria-label="Notice board"><h2>Notice board</h2>{ann}<a class="all" href="{{R}}notices.html">All notices</a></aside>
+  <aside class="notice" aria-label="Notice board" data-ticker><div class="nhead"><h2>Notice board</h2><button class="tick-pause" type="button" aria-pressed="false" aria-label="Pause the moving notices" title="Pause"><span aria-hidden="true">❚❚</span></button></div>{ann}<a class="all" href="{{R}}notices.html">All notices</a></aside>
 </div>{ridges()}</section>
 <section class="qa-strip"><div class="wrap"><nav class="grid qa-grid" aria-label="Main sections">{"".join(f'<a class="qa" href="{{R}}{u}"><b>{t}</b><span>{x}</span></a>' for t, x, u in HOME_BUTTONS)}</nav></div></section>'''
     tile = lambda v, k: f"<div class='stat'><b>{e(v)}</b><span>{e(k)}</span></div>"
@@ -2306,6 +2311,23 @@ def build_notes():
 <section class="section soft"><div class="wrap split"><div><div class="eyebrow">Next steps</div><h2>Suggested next steps</h2><ol>{"".join(f"<li style='margin-bottom:8px'>{e(x)}</li>" for x in ["Agree the school grouping and the menu structure.", "Ask each department to fill its “To be added” boxes: vision and mission, programmes with intake, research scholars with guides, recent publications, achievements.", "Collect high-resolution campus photographs for the home-page slider and department banners.", "Decide the platform: keep WordPress with a new theme built to this design, or a custom build.", "Prepare the autonomy sections (Examinations, statutory bodies, OBE) so they can go live when autonomy is conferred."])}</ol></div>
 <div><div class="eyebrow">Hosting</div><h2>Viewing this model</h2><p>The model is a set of plain HTML pages. Open <code>index.html</code> in any browser, or publish the folder with GitHub Pages (Settings Pages deploy from the main branch). Every page carries a “noindex” tag so search engines do not list it as the official website.</p></div></div></section>'''
     layout("notes.html", "About this model", body, "")
+
+
+ASK_NOTICES = {}   # filled by build_home: the notices the assistant can list
+
+
+def build_ask_data():
+    """Data for "Ask Newman", the site's quick-help assistant (assets/ask.js, 18 December 2026): the latest notices,
+    the departments and their programmes, and the college's contact details. It runs in the visitor's browser on
+    this data and the search index; nothing typed is sent anywhere."""
+    nd = lambda L: [{"d": d, "t": t, "u": u} for d, t, u in L]
+    depts = [{"n": DEPARTMENTS[s]["name"], "u": f"departments/{s}.html",
+              "p": [[lvl, name] for lvl, name, *_ in DEPARTMENTS[s]["programmes"]]} for s in ORDER]
+    data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts,
+            "contact": {"phones": COLLEGE["phones"], "email": COLLEGE["email"], "address": COLLEGE["address"]},
+            "built": datetime.date.today().isoformat()}
+    with open(os.path.join(OUT, "assets", "ask-data.js"), "w", encoding="utf-8") as f:
+        f.write("window.ASK_DATA=" + json.dumps(data, ensure_ascii=False) + ";")
 
 
 def build_search_index():

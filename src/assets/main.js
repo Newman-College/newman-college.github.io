@@ -599,3 +599,96 @@
   fit(); window.addEventListener('resize', later); window.addEventListener('orientationchange', later);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
+
+/* ---------- 18 December 2026: moving notice board, pointer glow on cards, "Ask Newman" ---------- */
+(function () {
+  'use strict';
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var reduce = function () { return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-motion'); };
+
+  /* Notice board: the open list moves slowly upwards and starts again from the top, without a jump. It stops while
+     the pointer or keyboard focus is on it, while the page is hidden, and for anyone who asked for less motion; the
+     button stops and starts it (WCAG 2.2.2). Notices of the last 10 days get a "New" mark. */
+  var board = $('.notice[data-ticker]');
+  if (board) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    $$('time[datetime]', board).forEach(function (t) {
+      var d = new Date(t.getAttribute('datetime') + 'T00:00:00');
+      if (!isNaN(d) && (today - d) / 864e5 <= 10 && (today - d) >= -864e5) {
+        var a = t.nextElementSibling; if (a && !a.querySelector('.nnew')) a.insertAdjacentHTML('afterbegin', '<span class="nnew">New</span>');
+      }
+    });
+    var btn = $('.tick-pause', board), paused = reduce(), over = false, SPEED = 24;   // pixels a second
+    var lists = $$('.sub ul', board).map(function (ul) {
+      var view = document.createElement('div'); view.className = 'tick-view';
+      ul.parentNode.insertBefore(view, ul); view.appendChild(ul);
+      return { ul: ul, view: view, sub: view.parentNode, y: 0, half: 0, ready: false };
+    });
+    function prepare(L) {                                    // measured when its tab is first shown
+      if (L.ready || !L.view.clientHeight) return;
+      L.ready = true;
+      var h = L.ul.scrollHeight;
+      if (h <= L.view.clientHeight + 4 || L.ul.querySelector('.empty')) return;   // all visible: nothing to move
+      $$('li', L.ul).forEach(function (li) {
+        var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.classList.add('clone');
+        $$('a', c).forEach(function (a) { a.tabIndex = -1; });
+        L.ul.appendChild(c);
+      });
+      L.half = h; L.view.classList.add('moving');
+    }
+    function setPaused(p) {
+      paused = p; board.classList.toggle('paused', p);
+      if (btn) { btn.setAttribute('aria-pressed', String(p)); btn.setAttribute('aria-label', p ? 'Play the moving notices' : 'Pause the moving notices'); btn.title = p ? 'Play' : 'Pause'; btn.firstElementChild.textContent = p ? '▶' : '❚❚'; }
+    }
+    setPaused(paused);
+    if (btn) btn.addEventListener('click', function () { setPaused(!paused); });
+    board.addEventListener('pointerenter', function () { over = true; });
+    board.addEventListener('pointerleave', function () { over = false; });
+    board.addEventListener('focusin', function () { over = true; });
+    board.addEventListener('focusout', function () { over = false; });
+    var last = 0;
+    function step(t) {
+      var dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
+      lists.forEach(function (L) {
+        if (!L.sub.classList.contains('on')) return;
+        prepare(L);
+        if (!L.half || paused || over || document.hidden) return;
+        L.y += SPEED * dt; if (L.y >= L.half) L.y -= L.half;
+        L.ul.style.transform = 'translateY(' + (-L.y).toFixed(2) + 'px)';
+      });
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    window.addEventListener('resize', function () { lists.forEach(function (L) { if (!L.half) L.ready = false; }); });
+  }
+
+  /* Pointer glow: on a computer, a card lifts a little under the pointer and a soft light follows it. Nothing on
+     touch screens, and no lift for anyone who asked for less motion. */
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) {
+    var SEL = '.qa, a.card, .quick a, a.acard, a.fac-card, .person, .fl, details.school > summary';
+    document.addEventListener('pointerover', function (ev) {
+      var el = ev.target.closest && ev.target.closest(SEL);
+      if (!el || el.__fx) return;
+      el.__fx = true; el.classList.add('fx');
+      var g = document.createElement('span'); g.className = 'fx-glow'; g.setAttribute('aria-hidden', 'true'); el.appendChild(g);
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  /* Ask Newman: the button is on every page; the assistant (assets/ask.js) and its data load on the first click. */
+  var askBtns = $$('[data-ask]'), root = document.body.dataset.root || '', loading = false;
+  function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = root + src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  askBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (window.AskNewman) { window.AskNewman.open(b); return; }
+      if (loading) return; loading = true; b.classList.add('busy');
+      load('assets/ask-data.js').then(function () { return load('assets/ask.js'); }).then(function () { b.classList.remove('busy'); window.AskNewman.open(b); })
+        .catch(function () { loading = false; b.classList.remove('busy'); location.href = root + 'sitemap.html'; });
+    });
+  });
+})();

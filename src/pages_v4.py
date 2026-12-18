@@ -1197,6 +1197,10 @@ def main():
         f.write(rcssmin.cssmin(css))
     with open(os.path.join(OUT, "assets", "main.js"), "w", encoding="utf-8") as f:
         f.write(rjsmin.jsmin(js))
+    with open(os.path.join(src, "assets", "ask.js"), encoding="utf-8") as f:            # "Ask Newman", loaded on demand
+        ask = f.read()
+    with open(os.path.join(OUT, "assets", "ask.js"), "w", encoding="utf-8") as f:
+        f.write(rjsmin.jsmin(ask))
     with open(os.path.join(src, "assets", "a11y-init.js"), encoding="utf-8") as f:
         a11y = f.read()
     with open(os.path.join(OUT, "assets", "a11y-init.js"), "w", encoding="utf-8") as f:
@@ -1229,6 +1233,7 @@ def main():
     db_content.build_pages(B, sys.modules[__name__])
     import pages_profile_update; pages_profile_update.build(OUT, os.path.dirname(os.path.abspath(__file__)))   # teachers' profile form (personal links)
     B.build_search_index()
+    B.build_ask_data()                          # after build_home, which collects the notices
     L.build_server_files()
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     print("pages:", len(B.PAGES))

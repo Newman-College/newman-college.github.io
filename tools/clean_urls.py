@@ -187,11 +187,11 @@ def main():
         f.write(MOVED_JS)
 
     # the search index: page addresses from the top of the site
-    si = os.path.join(ROOT, "assets", "search-index.js")
-    if os.path.exists(si):
-        t = open(si, encoding="utf-8").read()
-        t = re.sub(r'"u": ?"([^"]*)"', lambda m: '"u": "' + (lambda c: c or "./")(clean(m.group(1).split("#")[0]) + ("#" + m.group(1).split("#", 1)[1] if "#" in m.group(1) else "")) + '"', t)
-        open(si, "w", encoding="utf-8").write(t)
+    for si in (os.path.join(ROOT, "assets", "search-index.js"), os.path.join(ROOT, "assets", "ask-data.js")):   # and the assistant's data
+      if os.path.exists(si):
+          t = open(si, encoding="utf-8").read()
+          t = re.sub(r'"u": ?"([^"]*)"', lambda m: '"u": "' + (lambda c: c or "./")(clean(m.group(1).split("#")[0]) + ("#" + m.group(1).split("#", 1)[1] if "#" in m.group(1) else "")) + '"', t)
+          open(si, "w", encoding="utf-8").write(t)
     # the scripts' own links to the privacy page
     mj = os.path.join(ROOT, "assets", "main.js")
     if os.path.exists(mj):

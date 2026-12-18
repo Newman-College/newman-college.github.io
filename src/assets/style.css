@@ -1625,3 +1625,85 @@ a.card:hover,.quick a:hover,a.acard:hover,a.fac-card:hover{border-color:#9FB4EA;
 .kirf-seal{margin-left:4px}
 @media (max-width:640px){.naac-seal{display:none}}   /* not on phones (college, 15 December 2026) */
 @media (prefers-reduced-motion:reduce){.naac-seal img{transition:none}.naac-seal a:hover img{transform:none}}
+
+/* ---- 18 December 2026: moving notice board, pointer glow, Ask Newman ---- */
+/* Notice board: a window on the list, which moves upwards (main.js); faded at its edges while it moves */
+.notice .nhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.notice .nhead h2{margin:0}
+.tick-pause{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;font-size:.72rem;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.tick-pause:hover{background:rgba(255,255,255,.24)}
+.tick-pause:focus-visible{outline:3px solid #F6C4D3;outline-offset:2px}
+.tick-view{max-height:318px;overflow:hidden;position:relative}
+.tick-view.moving{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 26px),transparent 100%)}
+.tick-view ul{will-change:transform}
+.notice.paused .tick-view.moving,.notice:focus-within .tick-view.moving{overflow-y:auto;-webkit-mask-image:none;mask-image:none}
+.notice .nnew{display:inline-block;font:800 .6rem var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#C2185B,#8E2F4C);border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:2px;animation:nnew 2.4s ease-in-out infinite}
+@keyframes nnew{0%,100%{box-shadow:0 0 0 0 rgba(242,182,200,.0)}50%{box-shadow:0 0 0 4px rgba(242,182,200,.28)}}
+@media (prefers-reduced-motion:reduce){.notice .nnew{animation:none}}
+html.a11y-motion .notice .nnew{animation:none}
+
+/* Pointer glow on cards (main.js adds .fx and a .fx-glow layer under the pointer, on computers only) */
+.fx{position:relative;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.fx:hover{transform:translateY(-3px)}
+.fx-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(110,88,176,.15),rgba(110,88,176,.05) 45%,transparent 70%)}
+.fx:hover>.fx-glow{opacity:1}
+.follow-band .fx-glow,.h-research .fx-glow,.h-students .fx-glow{background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.18),transparent 65%)}
+details.school>summary.fx:hover{transform:none}
+@media (prefers-reduced-motion:reduce){.fx,.fx:hover{transform:none;transition:none}}
+html.a11y-motion .fx,html.a11y-motion .fx:hover{transform:none}
+
+/* Ask Newman: the button (every page) and the panel (assets/ask.js) */
+.totop{bottom:84px}
+.ask-fab{position:fixed;right:18px;bottom:18px;z-index:70;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px 11px 14px;
+  background:linear-gradient(135deg,#2E2560 0%,#4A3A8C 60%,#6E58B0 100%);color:#fff;font:700 .92rem var(--sans);cursor:pointer;box-shadow:0 10px 26px rgba(46,37,96,.35)}
+.ask-fab:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.ask-fab:focus-visible{outline:3px solid #F6C4D3;outline-offset:3px}
+.ask-fab .ask-ic{font-size:1.05rem;color:#F6C4D3}
+.ask-fab.busy{opacity:.75;cursor:progress}
+html.ask-open .ask-fab{display:none}
+@media (max-width:640px){.ask-fab{padding:12px;bottom:14px;right:14px}.ask-fab .ask-l{display:none}.ask-fab .ask-ic{font-size:1.25rem}.totop{bottom:76px;right:14px}}
+@media print{.ask-fab,.ask{display:none!important}}
+.ask{position:fixed;right:18px;bottom:18px;z-index:210;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));display:none;flex-direction:column;
+  background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(20,18,60,.32);overflow:hidden;border:1px solid #E3DCF3}
+.ask.open{display:flex;animation:askin .22s ease-out}
+@keyframes askin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ask.open{animation:none}}
+.ask-head{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;background:linear-gradient(135deg,#2E2560 0%,#4A3A8C 60%,#6E58B0 100%);color:#fff}
+.ask-head .ask-ic{font-size:1.4rem;color:#F6C4D3}
+.ask-head h2{margin:0;font-size:1.08rem;color:#fff}
+.ask-head p{margin:0;font-size:.8rem;color:rgba(255,255,255,.82)}
+.ask-head div{flex:1}
+.ask-x{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;font-size:1.3rem;line-height:1;cursor:pointer}
+.ask-x:hover{background:rgba(255,255,255,.26)}
+.ask-log{flex:1;overflow-y:auto;padding:16px;background:#FAF8FE;display:flex;flex-direction:column;gap:10px;font-size:.92rem}
+.ask-msg{max-width:92%;padding:10px 13px;border-radius:14px;line-height:1.45}
+.ask-msg p{margin:0 0 8px}.ask-msg p:last-child{margin-bottom:0}
+.ask-msg.bot{align-self:flex-start;background:#fff;border:1px solid #E6E0F4;border-top-left-radius:4px;color:var(--text)}
+.ask-msg.me{align-self:flex-end;background:#4A3A8C;color:#fff;border-top-right-radius:4px}
+.ask-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ask-chip{border:1px solid #CFC3EC;background:#F4EFFC;color:#3B2F78;border-radius:999px;padding:5px 11px;font:600 .8rem var(--sans);cursor:pointer;text-decoration:none}
+.ask-chip:hover{background:#E8E1F5;border-color:#8C74C8}
+.ask-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ask-links a{display:inline-block;background:#EEF1FC;color:#1E2A6E;border-radius:8px;padding:6px 10px;font-weight:650;font-size:.84rem;text-decoration:none}
+.ask-links a:hover{background:#DCE4FA}
+.ask-links.col{flex-direction:column}
+.ask-links.col a{display:block}
+.ask-links small{display:block;font-weight:500;color:var(--muted);font-size:.76rem}
+.ask-sub{margin:10px 0 0!important;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:none}
+.ask-notices{list-style:none;margin:8px 0 0;padding:0}
+.ask-notices li{border-top:1px solid #EEE9F8}
+.ask-notices a{display:block;padding:7px 0;color:var(--ink);text-decoration:none;font-size:.86rem}
+.ask-notices a:hover{color:#3B2F78;text-decoration:underline}
+.ask-notices time{display:block;font-size:.72rem;color:var(--muted);font-weight:700}
+.ask-list{margin:6px 0 0;padding-left:18px}
+.ask-list li{margin:2px 0}
+.ask-more summary{cursor:pointer;font-weight:700;color:#3B2F78;margin-top:6px}
+.ask-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #EEE9F8;background:#fff}
+.ask-form input{flex:1;border:1px solid #D9D1EE;border-radius:999px;padding:10px 14px;font:inherit;font-size:.92rem;min-width:0}
+.ask-form input:focus{outline:none;border-color:#6E58B0;box-shadow:0 0 0 3px rgba(110,88,176,.18)}
+.ask-form button{border:0;width:42px;height:42px;border-radius:50%;background:#4A3A8C;color:#fff;font-size:1rem;cursor:pointer;flex-shrink:0}
+.ask-form button:hover{background:#3B2F78}
+.ask-note{margin:0;padding:0 14px 10px;font-size:.72rem;color:var(--muted);background:#fff}
+.ask .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.ask{right:0;bottom:0;width:100vw;height:min(88vh,640px);border-radius:18px 18px 0 0}}
