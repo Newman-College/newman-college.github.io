@@ -265,6 +265,8 @@ DEPARTMENTS["mathematics"] = {
         ],
     },
     "publications": [
+        ("Merin Jose, S. C. Mathew", "On Double Fuzzy G-filter Spaces", "New Mathematics and Natural Computation", "2025"),
+        ("Merin Jose, S. C. Mathew", "On LM-G-filter degree and its characterizations", "Afrika Matematika, 36", "2025"),
         ("Sona Jose, Germina K. A.", "On the distance pattern distinguishing number of a graph", "Journal of Applied Mathematics (Hindawi)", "2014"),
         ("Germina K. A., Sona Jose", "A creative review on distance pattern distinguishing sets in a graph", "Journal of Combinatorics, Information and System Sciences, 35, 219–228", "2012"),
         ("Germina K. A., Sona Jose", "Distance neighbourhood pattern matrices of trees", "International Mathematical Forum, 6(12), 591–604", "2011"),
@@ -285,7 +287,7 @@ DEPARTMENTS["mathematics"] = {
     "former": ["T. S. Chacko", "P. K. Joseph Panjikaran", "P. V. Joseph", "K. Bhaskaran Nair", "George Joson", "Sr. Mary Jacob",
                "Thomas Paily", "M. M. George", "Sr. Gracy Joseph", "Sr. Gracy Sebastian", "Aney Joseph",
                "Marykutty Thomas", "M. C. Thomas", "Rani John", "Baby Joseph", "Geetha Joseph",
-               "Dr. K. V. Alice", "Prof. Nancy Jacob", "Pratheesh Mathew"],
+               "Dr. K. V. Alice", "Prof. Nancy Jacob", "Mr. Pratheesh Mathew", "Dr. Merin Jose"],
     "src": SITE + "/departments-faculty/mathematics/",
 }
 
