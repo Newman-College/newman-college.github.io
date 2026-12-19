@@ -5,7 +5,7 @@ Without a version, a visitor can get a new page with an old main.js or style.css
 styles and new features don't run. With "?v=<content hash>" the address changes whenever the file changes,
 so the browser has to fetch it, while unchanged files stay cached.
 
-Files loaded by other scripts (search-index.js, ask-data.js, ask.js) are versioned first, inside the scripts
+Files loaded by other scripts (search-index.js, ask-data.js, ask-index.js, ask.js) are versioned first, inside the scripts
 that load them, and only then are those scripts hashed, so a change anywhere reaches the page.
 
     python3 tools/asset_versions.py site
@@ -19,7 +19,7 @@ site = sys.argv[1] if len(sys.argv) > 1 else "site"
 assets = os.path.join(site, "assets")
 
 # Leaves first: a file is hashed only after the files it loads have their versions.
-ORDER = ["search-index.js", "ask-data.js", "ask.js", "main.js"]
+ORDER = ["search-index.js", "ask-data.js", "ask-index.js", "ask.js", "main.js"]
 names = sorted(n for n in os.listdir(assets) if n.endswith((".js", ".css")))
 order = [n for n in ORDER if n in names] + [n for n in names if n not in ORDER]
 

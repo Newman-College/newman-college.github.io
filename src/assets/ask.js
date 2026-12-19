@@ -15,115 +15,143 @@
   function href(u) { return root + String(u).replace(/(^|\/)index\.html/, '$1').replace(/\.html(?=#|$)/, '/'); }
   function norm(s) { return String(s).toLowerCase().normalize('NFC').replace(/[’'`]/g, '').replace(/[^\p{L}\p{M}\p{N}+\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
   function fmt(d) { var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
-  function lev(a, b) {                      // edit distance, for small spelling mistakes ("admision", "scholarshp")
+  function lev(a, b) {                      // edit distance with swapped letters counted once ("hostle", "admision")
     if (Math.abs(a.length - b.length) > 1) return 2;
-    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
-    for (i = 1; i <= a.length; i++) { var q = [i]; for (j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; }
-    return p[b.length];
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
   }
 
   /* What a visitor may ask about: keywords (English, Malayalam, Manglish), a one-line answer, the pages, and the
-     notices to list. The pages are the site's own; their addresses are written as in the build (x.html#part). */
+     notices to list. The pages are the site's own; their addresses are written as in the build (x.html#part).
+     A keyword ending in ~ is a weak one ("join", "stay"): it answers only when nothing more specific does; one ending
+     in = must be typed exactly (a common misspelling, so that "council" does not turn into counselling).
+     gen: a general topic, which gives way to a more specific one that fits as well. */
   var TOPICS = [
-    { k: ['admission', 'admissions', 'admit', 'apply', 'application', 'join', 'joining', 'seat', 'seats', 'prospectus', 'eligibility', 'last date', 'cap', 'community quota', 'management quota', 'pravesanam', 'പ്രവേശനം', 'അഡ്മിഷൻ', 'അപേക്ഷ'],
+    { k: ['admission', 'admissions', 'admit', 'apply', 'application', 'join~', 'joining~', 'seat', 'seats', 'prospectus', 'eligibility', 'cap', 'cap id', 'community quota', 'management quota', 'spot admission', 'pravesanam', 'പ്രവേശനം', 'അഡ്മിഷൻ', 'അപേക്ഷ'],
       say: 'Admissions: the programmes, how to apply, the quotas, the documents you need and the important dates.',
       links: [['Admissions', 'admissions.html'], ['How to apply', 'admissions.html#apply'], ['Important dates', 'admissions.html#dates'], ['Documents', 'admissions.html#documents'], ['Admission help desk', 'admissions.html#helpdesk']], notices: 'admissions' },
-    { k: ['time table', 'timetable', 'timetables', 'exam date', 'exam dates', 'exam schedule', 'ടൈം ടേബിൾ'],
+    { k: ['time table', 'timetable', 'timetables', 'exam date', 'exam dates', 'exam schedule', 'ടൈം ടേബിൾ', 'ടൈംടേബിൾ'],
       say: 'Examination time tables are published on the Time tables page, newest first.',
       links: [['Time tables', 'timetables.html'], ['Examination calendar', 'exam-calendar.html'], ['Exam notifications', 'exam-notifications.html']], notices: 'exams' },
-    { k: ['exam', 'exams', 'examination', 'examinations', 'registration', 'hall ticket', 'hallticket', 'supplementary', 'improvement', 'revaluation', 'internal', 'internals', 'pareeksha', 'പരീക്ഷ'],
+    { k: ['exam', 'exams', 'examination', 'examinations', 'exam registration', 'hall ticket', 'hallticket', 'supplementary', 'improvement', 'revaluation', 'scrutiny', 'internal marks', 'internal assessment', 'internals', 'model exam', 'question paper', 'question papers', 'pareeksha', 'പരീക്ഷ', 'ഹാൾ ടിക്കറ്റ്'],
       say: 'Examinations: notifications, time tables, fees, applications and answers to common questions.',
-      links: [['Examinations', 'examinations.html'], ['Exam notifications', 'exam-notifications.html'], ['Time tables', 'timetables.html'], ['Exam fees', 'exam-fees.html'], ['Exam applications', 'exam-applications.html'], ['Internal evaluation', 'internal-evaluation.html'], ['Exam questions and answers', 'exam-faq.html']], notices: 'exams' },
-    { k: ['result', 'results', 'marks', 'grade card', 'rank', 'ranks', 'rank holder', 'rank holders', 'topper', 'toppers', 'phalam', 'ഫലം', 'റിസൾട്ട്'],
+      links: [['Examinations', 'examinations.html'], ['Exam notifications', 'exam-notifications.html'], ['Time tables', 'timetables.html'], ['Exam fees', 'exam-fees.html'], ['Applications and forms', 'exam-applications.html'], ['Internal evaluation', 'internal-evaluation.html'], ['Exam questions and answers', 'exam-faq.html']], notices: 'exams' },
+    { k: ['certificate', 'certificates', 'transfer certificate', 'tc', 'migration', 'provisional', 'transcript', 'transcripts', 'verification', 'conduct certificate', 'course certificate', 'duplicate'],
+      say: 'Certificates, transcripts, verification, revaluation and scrutiny are applied for through Applications and forms. For anything not listed there, contact the college office.',
+      links: [['Applications and forms', 'exam-applications.html'], ['College office', 'administration.html#staff'], ['Contact', 'contact.html']] },
+    { k: ['result', 'results', 'marks', 'grade card', 'rank', 'ranks', 'rank holder', 'rank holders', 'topper', 'toppers', 'phalam', 'ഫലം', 'റിസൾട്ട്', 'റാങ്ക്'],
       say: 'Results and rank holders.',
       links: [['Results', 'examinations.html#results'], ['Rank holders', 'rank-holders.html'], ['Result analysis', 'examinations.html#analysis']], notices: 'results' },
-    { k: ['programme', 'programmes', 'program', 'programs', 'course', 'courses', 'degree', 'degrees', 'ug', 'pg', 'bsc', 'ba', 'bcom', 'msc', 'ma', 'mcom', 'honours', 'fyugp', 'subject', 'subjects', 'കോഴ്സ്'],
-      say: 'Programmes offered at Newman College.', fn: programmes },
-    { k: ['department', 'departments', 'dept', 'depts', 'hod', 'head of department', 'faculty', 'teacher', 'teachers', 'staff', 'വകുപ്പ്'],
-      say: 'The departments of the college. Choose one to see its teachers, programmes and research.', fn: depts },
-    { k: ['fee', 'fees', 'fee structure', 'payment', 'pay', 'online payment', 'pay fees', 'ഫീസ്'],
+    { k: ['programme', 'programmes', 'program', 'programs', 'course', 'courses', 'degree', 'degrees', 'ug', 'pg', 'bsc', 'ba', 'bcom', 'msc', 'ma', 'mcom', 'bca', 'bba', 'mba', 'mca', 'btech', 'b tech', 'bed', 'b ed', 'llb', 'computer science', 'honours', 'fyugp', 'subject', 'subjects', 'കോഴ്സ്', 'കോഴ്സുകൾ'],
+      say: 'Programmes offered at Newman College.', fn: programmes, gen: true },
+    { k: ['department', 'departments', 'dept', 'depts', 'hod', 'head of department', 'faculty', 'teacher', 'teachers', 'staff~', 'വകുപ്പ്', 'അധ്യാപകർ'],
+      say: 'The departments of the college. Choose one to see its teachers, programmes and research.', fn: depts, gen: true },
+    { k: ['fee', 'fees', 'fee structure', 'payment', 'pay~', 'online payment', 'pay fees', 'ഫീസ്'],
       say: 'College and examination fees are paid online through the fee payment portal. New students: see Fees and Documents under Admissions.',
       links: [['Fee payment portal', 'portals.html'], ['Fees and documents', 'admissions.html#documents'], ['Examination fees', 'exam-fees.html']] },
-    { k: ['scholarship', 'scholarships', 'stipend', 'egrantz', 'e grantz', 'grant', 'concession', 'concessions', 'സ്കോളർഷിപ്പ്'],
+    { k: ['scholarship', 'scholarships', 'stipend', 'egrantz', 'e grantz', 'grant~', 'concession', 'concessions', 'endowment', 'endowments', 'post matric', 'സ്കോളർഷിപ്പ്'],
       say: 'Scholarships, endowments and fee concessions.',
       links: [['Scholarships', 'scholarships.html'], ['Government scholarships', 'scholarships.html#government'], ['Fee concessions', 'scholarships.html#concessions'], ['Endowment awards', 'scholarships.html#awards']] },
-    { k: ['contact', 'phone', 'phone number', 'number', 'call', 'email', 'mail', 'e mail', 'address', 'location', 'map', 'reach', 'route', 'directions', 'where', 'ഫോൺ', 'വിലാസം'],
-      fn: contact },
-    { k: ['principal', 'office', 'administration', 'management', 'manager', 'vice principal', 'bursar', 'office staff'],
-      say: 'The Principal and the college administration.',
+    { k: ['contact', 'phone', 'phone number', 'number~', 'call~', 'email', 'mail', 'e mail', 'email id', 'address', 'location', 'map', 'reach', 'how to reach', 'route', 'directions', 'where~', 'railway', 'railway station', 'train', 'bus stand', 'airport', 'ഫോൺ', 'വിലാസം', 'ഫോൺ നമ്പർ', 'സ്ഥലം'],
+      fn: contact, gen: true },
+    { k: ['office hours', 'office time', 'office timing', 'office timings', 'working hours', 'working time', 'timing~', 'timings~', 'open~'],
+      fn: hours },
+    { k: ['principal', 'principle', 'prinicipal', 'office~', 'administration', 'management', 'manager', 'vice principal', 'bursar', 'office staff', 'superintendent', 'clerk', 'പ്രിൻസിപ്പൽ'],
+      say: 'The Principal and the college administration.', fn: principal,
       links: [['Principal', 'administration.html#principal'], ['Administration', 'administration.html'], ['Office staff', 'administration.html#staff'], ['Management', 'administration.html#management']] },
-    { k: ['library', 'books', 'book', 'e books', 'ebooks', 'e resources', 'reading room', 'ലൈബ്രറി'],
+    { k: ['library', 'librarian', 'books', 'book', 'e books', 'ebooks', 'e resources', 'reading room', 'ലൈബ്രറി'],
       say: 'The library: books, journals, e-resources and timings.', links: [['Library', 'library.html']] },
-    { k: ['hostel', 'hostels', 'accommodation', 'stay', 'mess', 'canteen', 'food', 'ഹോസ്റ്റൽ'],
+    { k: ['hostel', 'hostels', 'accommodation', 'stay~', 'mess', 'warden', 'canteen', 'food', 'ഹോസ്റ്റൽ', 'കാന്റീൻ'],
       say: 'Hostels and the canteen are described under Facilities.',
       links: [['Hostel and student life', 'facilities.html#student-life'], ['Canteen and amenities', 'facilities.html#amenities']] },
-    { k: ['facility', 'facilities', 'lab', 'labs', 'laboratory', 'computer', 'computers', 'sports', 'ground', 'gym', 'stadium', 'bus', 'transport', 'atm', 'bank', 'wifi'],
-      say: 'Facilities on the campus.',
+    { k: ['disabled', 'disability', 'disabilities', 'divyang', 'divyangjan', 'differently abled', 'wheelchair', 'ramp', 'lift', 'pwd', 'scribe', 'accessibility', 'accessible'],
+      say: 'Students with disabilities are supported by the Divyangjan support cell, and parking permits are available for them. The library has facilities for differently abled users, and this website can be adjusted with the accessibility button at the top.',
+      links: [['Accessibility support', 'facilities.html#amenities'], ['Using this website', 'accessibility.html'], ['Cells and committees', 'governance/committees.html']] },
+    { k: ['facility', 'facilities', 'lab', 'labs', 'laboratory', 'auditorium', 'hall', 'halls', 'seminar hall', 'conference hall', 'sports', 'ground', 'gym', 'stadium', 'bus', 'transport', 'parking', 'atm', 'bank', 'wifi', 'wi fi', 'internet', 'ബസ്'],
+      say: 'Facilities on the campus.', gen: true,
       links: [['Facilities', 'facilities.html'], ['Learning facilities', 'facilities.html#learning'], ['Sports', 'facilities.html#sports'], ['Amenities', 'facilities.html#amenities']] },
-    { k: ['calendar', 'academic calendar', 'holiday', 'holidays', 'working days', 'vacation', 'semester start', 'class start'],
+    { k: ['calendar', 'academic calendar', 'holiday', 'holidays', 'working days', 'vacation', 'semester start', 'class start', 'അവധി', 'കലണ്ടർ'],
       say: 'The academic calendar and the examination calendar.',
       links: [['Academic calendar', 'academics.html#calendar'], ['Examination calendar', 'exam-calendar.html']] },
-    { k: ['research', 'phd', 'ph d', 'doctorate', 'guide', 'guides', 'research guide', 'research centre', 'scholar', 'scholars', 'publication', 'publications', 'journal', 'journals', 'project', 'projects', 'patent', 'patents', 'ഗവേഷണം'],
+    { k: ['research', 'phd', 'ph d', 'doctorate', 'guide', 'guides', 'research guide', 'research centre', 'scholar', 'scholars', 'publication', 'publications', 'journal', 'journals', 'project', 'projects', 'patent', 'patents', 'ഗവേഷണം', 'പിഎച്ച്ഡി'],
       say: 'Research at Newman: six research centres of MG University, guides, scholars, projects and publications.',
       links: [['Research', 'research.html'], ['Research guides', 'research.html#guides'], ['PhD scholars', 'research.html#scholars'], ['Funded projects', 'research.html#projects'], ['Publications', 'publications.html']] },
     { k: ['naac', 'accreditation', 'a++', 'iqac', 'nirf', 'kirf', 'ranking', 'rankings', 'aqar', 'ssr'],
       say: 'Newman College is accredited by NAAC with A++ (CGPA 3.71) and ranked 21st in KIRF 2025.',
       links: [['NAAC accreditation', 'iqac.html#naac'], ['KIRF ranking', 'iqac.html#rankings'], ['IQAC', 'iqac.html'], ['NIRF', 'nirf.html']] },
-    { k: ['ncc', 'nss', 'club', 'clubs', 'placement', 'placements', 'job', 'jobs', 'career', 'internship', 'internships', 'arts', 'union', 'student union', 'activities'],
-      say: 'Campus life: NCC, NSS, clubs and the placement cell.',
-      links: [['NCC', 'campus-life.html#ncc'], ['NSS', 'campus-life.html#nss'], ['Clubs', 'campus-life.html#clubs'], ['Placement', 'campus-life.html#placement']] },
-    { k: ['grievance', 'complaint', 'complaints', 'ragging', 'anti ragging', 'women cell', 'icc', 'harassment', 'sc st', 'minority', 'obc', 'counselling'],
+    { k: ['ncc', 'nss', 'club', 'clubs', 'placement', 'placements', 'job', 'jobs', 'career', 'internship', 'internships', 'arts', 'union', 'student union', 'activities', 'arts fest', 'arts festival', 'youth festival', 'kalolsavam', 'magazine', 'chairman', 'എൻസിസി', 'എൻഎസ്എസ്', 'പ്ലേസ്മെന്റ്', 'ജോലി'],
+      say: 'Campus life: NCC, NSS, clubs, the student union and the placement cell.',
+      links: [['NCC', 'campus-life.html#ncc'], ['NSS', 'campus-life.html#nss'], ['Clubs', 'campus-life.html#clubs'], ['Student union and arts festival', 'clubs/student-union.html'], ['Placement', 'campus-life.html#placement']] },
+    { k: ['counselling', 'counseling', 'counciling=', 'counceling=', 'councelling=', 'counsellor', 'counselor', 'counsel', 'stress', 'mental health', 'wellbeing', 'well being', 'jeevani', 'mentoring', 'mentor', 'guidance', 'കൗൺസലിംഗ്'],
+      say: 'The Counselling Cell offers free, confidential one-to-one counselling for personal, academic and emotional concerns. Students can walk in or be referred by a teacher. The Jeevani Centre for Student Wellbeing and the mentoring system also support students.',
+      links: [['Counselling and student support', 'facilities.html#student-life'], ['Counselling Cell members', 'governance/committees.html']] },
+    { k: ['grievance', 'complaint', 'complaints', 'ragging', 'anti ragging', 'women cell', 'womens cell', 'icc', 'harassment', 'sc st', 'minority', 'obc', 'പരാതി', 'റാഗിംഗ്'],
       say: 'Cells and committees for students, and how to raise a grievance.',
       links: [['Grievance', 'grievance.html'], ['Cells and committees', 'cells.html'], ['Anti-ragging', 'cells.html#anti-ragging'], ['Internal Committee', 'cells.html#icc']] },
-    { k: ['alumni', 'old student', 'old students', 'former students', 'alumni association'],
+    { k: ['alumni', 'old student', 'old students', 'former students', 'alumni association', 'പൂർവ്വ വിദ്യാർത്ഥി'],
       say: 'Former students: the alumni association and portal.', links: [['Alumni', 'alumni.html']] },
-    { k: ['notice', 'notices', 'news', 'latest', 'announcement', 'announcements', 'circular', 'circulars', 'update', 'updates', 'event', 'events'],
-      say: 'The latest notices.', links: [['All notices', 'notices.html']], notices: 'latest' },
-    { k: ['syllabus', 'syllabi', 'curriculum', 'outcome', 'outcomes', 'obe'],
+    { k: ['notice', 'notices', 'news', 'latest', 'announcement', 'announcements', 'circular', 'circulars', 'update~', 'updates~', 'event', 'events', 'നോട്ടീസ്', 'വാർത്ത'],
+      say: 'The latest notices.', links: [['All notices', 'notices.html']], notices: 'latest', gen: true },
+    { k: ['syllabus', 'syllabi', 'curriculum', 'outcome', 'outcomes', 'obe', 'സിലബസ്'],
       say: 'Programmes and their syllabi, and the learning outcomes.',
       links: [['Programmes', 'academics.html'], ['Learning outcomes', 'academics.html#outcomes']] },
     { k: ['tender', 'tenders', 'quotation', 'quotations'], say: 'Tenders invited by the college.', links: [['Tenders', 'tenders.html']] },
     { k: ['rti', 'right to information'], say: 'Right to Information.', links: [['RTI', 'rti.html']] },
-    { k: ['gallery', 'photo', 'photos', 'video', 'videos'], say: 'Photographs and videos.', links: [['Gallery', 'gallery.html']] },
+    { k: ['gallery', 'photo', 'photos', 'video', 'videos', 'ഫോട്ടോ', 'ഗാലറി'], say: 'Photographs and videos.', links: [['Gallery', 'gallery.html']] },
     { k: ['ignou', 'distance education', 'study centre'], say: 'The IGNOU Study Centre (code 1408).', links: [['IGNOU Study Centre', 'academics.html#ignou']] },
-    { k: ['achievement', 'achievements', 'award', 'awards', 'prize', 'prizes', 'medal'], say: 'Achievements of students and teachers.', links: [['Achievements', 'achievements.html']] },
-    { k: ['history', 'about', 'founded', 'vision', 'mission', 'motto', 'newman'], say: 'Newman College was founded in 1964, the first college of Idukki district.', links: [['About the college', 'about.html'], ['History', 'about.html#history'], ['Vision and mission', 'about.html#vision']] }
+    { k: ['achievement', 'achievements', 'award', 'awards', 'prize', 'prizes', 'medal', 'അവാർഡ്'], say: 'Achievements of students and teachers.', links: [['Achievements', 'achievements.html']] },
+    { k: ['history of the college', 'college history', 'about', 'established', 'founder', 'founded in', 'since 1964', 'vision', 'mission', 'motto', 'newman~', 'ചരിത്രം'], gen: true,
+      say: 'Newman College was founded in 1964, the first college of Idukki district.', links: [['About the college', 'about.html'], ['History', 'about.html#history'], ['Vision and mission', 'about.html#vision']] }
   ];
   /* short names people use for departments */
-  var DEPT_ALIAS = { maths: 'mathematics', math: 'mathematics', stats: 'statistics', chem: 'chemistry', phy: 'physics', bot: 'botany', zoo: 'zoology', eco: 'economics', econ: 'economics', biotech: 'biotechnology', pe: 'physical education', psych: 'psychology', pol: 'political science', politics: 'political science', 'self financing': 'commerce (self-financing)', 'b com': 'commerce', bcom: 'commerce' };
+  var DEPT_ALIAS = { maths: 'mathematics', math: 'mathematics', stats: 'statistics', chem: 'chemistry', phy: 'physics', bot: 'botany', zoo: 'zoology', eco: 'economics', econ: 'economics', biotech: 'biotechnology', pe: 'physical education', psych: 'psychology', pol: 'political science', politics: 'political science', 'self financing': 'commerce (self-financing)', 'b com': 'commerce', bcom: 'commerce', 'm com': 'commerce', mcom: 'commerce' };
 
   function hasWord(words, q, kw) {
-    if (kw.indexOf(' ') > -1) return q.indexOf(kw) > -1 ? 3 : 0;
+    if (kw.indexOf(' ') > -1) return (' ' + q + ' ').indexOf(' ' + kw + ' ') > -1 ? 3 : 0;
+    var latin = /^[a-z0-9+]+$/.test(kw);
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
       if (w === kw) return 2;
-      if (kw.length >= 5 && w.length >= 5 && lev(w, kw) <= 1) return 1.5;
-      if (kw.length >= 5 && w.length >= 4 && kw.indexOf(w) === 0) return 1;        // "admis", "scholar"
+      if (!latin && w.indexOf(kw) === 0) return 2;                                     // Malayalam endings: "പരീക്ഷയുടെ"
+      if (latin && kw.length >= 5 && w.length >= 5 && w[0] === kw[0] && lev(w, kw) <= 1) return 1.5;   // a small slip
+      if (latin && kw.length >= 6 && w.length >= 5 && kw.indexOf(w) === 0) return 1;  // the start of a word: "admis", "schol"
     }
     return 0;
   }
   function topicsFor(q, words) {
     return TOPICS.map(function (t) {
       var best = 0, n = 0;
-      t.k.forEach(function (kw) { var h = hasWord(words, q, norm(kw)); if (h) { n++; if (h > best) best = h; } });
-      return { t: t, s: best + n * 0.01 };                    // the best match, then the number of words that match
-    }).filter(function (x) { return x.s >= 1; }).sort(function (a, b) { return b.s - a.s; });
+      t.k.forEach(function (k) {
+        var end = k.slice(-1), weak = end === '~', exact = end === '=', kw = norm(weak || exact ? k.slice(0, -1) : k);
+        var h = exact ? (words.indexOf(kw) > -1 ? 2 : 0) : hasWord(words, q, kw);
+        if (h) { if (weak) h = Math.min(h, 1); n++; if (h > best) best = h; }
+      });
+      return { t: t, s: best ? best + n * 0.01 - (t.gen ? 0.4 : 0) : 0 };   // the best match, then how many keywords match
+    }).filter(function (x) { return x.s >= 0.65; }).sort(function (a, b) { return b.s - a.s; });
   }
   function deptFor(q, words) {
     var best = null;
     (D.depts || []).forEach(function (d) {
       var n = norm(d.n);
-      if (q.indexOf(n) > -1 && (!best || n.length > norm(best.n).length)) best = d;
+      if ((' ' + q + ' ').indexOf(' ' + n + ' ') > -1 && (!best || n.length > norm(best.n).length)) best = d;
     });
-    if (best) return best;
+    if (best) return notHistory(best, q);
     Object.keys(DEPT_ALIAS).forEach(function (a) {
       if (best) return;
-      if ((a.indexOf(' ') > -1 ? q.indexOf(a) > -1 : words.indexOf(a) > -1)) best = (D.depts || []).filter(function (d) { return norm(d.n) === DEPT_ALIAS[a]; })[0] || null;
+      if ((a.indexOf(' ') > -1 ? (' ' + q + ' ').indexOf(' ' + a + ' ') > -1 : words.indexOf(a) > -1)) best = (D.depts || []).filter(function (d) { return norm(d.n) === DEPT_ALIAS[a]; })[0] || null;
     });
-    if (best) return best;
-    (D.depts || []).forEach(function (d) { if (!best && words.some(function (w) { return w.length >= 6 && lev(w, norm(d.n)) <= 1; })) best = d; });
-    return best;
+    if (best) return notHistory(best, q);
+    (D.depts || []).forEach(function (d) { if (!best && words.some(function (w) { return w.length >= 6 && w[0] === norm(d.n)[0] && lev(w, norm(d.n)) <= 1; })) best = d; });
+    return notHistory(best, q);
   }
+  // "history" is a department, but "history of the college" and "oral history" are not about it
+  function notHistory(d, q) { return d && norm(d.n) === 'history' && /\b(college|newman|founded|founder|oral|idukki|1964)\b/.test(q) ? null : d; }
 
   /* answers that are built from the data */
   function programmes() {
@@ -138,6 +166,15 @@
     return { html: '<div class="ask-chips">' + (D.depts || []).map(function (d) { return '<a class="ask-chip" href="' + href(d.u) + '">' + esc(d.n) + '</a>'; }).join('') + '</div>',
       links: [['Faculty directory', 'faculty.html']] };
   }
+  function principal() {
+    var p = D.principal;
+    return p ? { html: '<p>The Principal is <a href="' + href(p.u) + '">' + esc(p.n) + '</a>.</p>' } : null;
+  }
+  function hours() {
+    var c = D.contact || {};
+    return { html: c.hours ? '<p>The college office is open from ' + esc(c.hours) + '.</p>' : '',
+      links: [['College office', 'administration.html#staff'], ['Library', 'library.html'], ['Contact', 'contact.html']] };
+  }
   function contact() {
     var c = D.contact || {};
     var tel = (c.phones || []).map(function (p) { return '<a href="tel:' + p.replace(/[^\d+]/g, '') + '">' + esc(p) + '</a>'; }).join(', ');
@@ -146,7 +183,8 @@
   }
   function deptAnswer(d) {
     var progs = (d.p || []).map(function (p) { return esc(p[1]); });
-    return { html: '<p><b>' + esc(d.n) + '</b>' + (progs.length ? ': ' + progs.join(', ') + '.' : '.') + '</p>',
+    return { html: '<p><b>' + esc(d.n) + '</b>' + (progs.length ? ': ' + progs.join(', ') + '.' : '.') + '</p>'
+      + (d.h ? '<p>Head of the Department: <a href="' + href(d.h.u) + '">' + esc(d.h.n) + '</a></p>' : ''),
       links: [['Department of ' + d.n, d.u], ['Teachers', d.u + '#faculty'], ['Research', d.u + '#research']] };
   }
   function noticeList(key) {
@@ -162,7 +200,10 @@
     if (!idxP) idxP = new Promise(function (ok) { var s = document.createElement('script'); s.src = root + 'assets/search-index.js'; s.onload = function () { ok(window.SEARCH_INDEX || []); }; s.onerror = function () { idxP = null; ok([]); }; document.head.appendChild(s); });
     return idxP;
   }
-  var STOP = { 'the': 1, 'a': 1, 'an': 1, 'of': 1, 'in': 1, 'for': 1, 'to': 1, 'is': 1, 'what': 1, 'when': 1, 'where': 1, 'how': 1, 'i': 1, 'me': 1, 'my': 1, 'about': 1, 'please': 1, 'show': 1, 'tell': 1, 'and': 1, 'at': 1, 'newman': 1, 'college': 1 };
+  var STOP = { 'the': 1, 'a': 1, 'an': 1, 'of': 1, 'in': 1, 'for': 1, 'to': 1, 'is': 1, 'what': 1, 'when': 1, 'where': 1, 'how': 1, 'i': 1, 'me': 1, 'my': 1, 'about': 1, 'please': 1, 'show': 1, 'tell': 1, 'and': 1, 'at': 1, 'newman': 1, 'college': 1,
+    'are': 1, 'there': 1, 'any': 1, 'do': 1, 'does': 1, 'can': 1, 'which': 1, 'who': 1, 'get': 1, 'need': 1, 'want': 1, 'know': 1, 'details': 1, 'information': 1, 'info': 1,
+    // Manglish words that carry no topic ("hostel undo", "fees ethra", "admission eppol")
+    'eppol': 1, 'eppo': 1, 'ethra': 1, 'undo': 1, 'undu': 1, 'enthu': 1, 'entha': 1, 'engane': 1, 'evide': 1, 'aanu': 1, 'ano': 1, 'cheyyan': 1, 'cheyyum': 1, 'cheyyam': 1, 'vanno': 1, 'vannu': 1, 'kittum': 1, 'il': 1, 'nte': 1, 'ille': 1, 'venam': 1, 'para': 1, 'parayamo': 1, 'ariyan': 1 };
   function searchHits(idx, words) {
     var ws = words.filter(function (w) { return !STOP[w] && w.length > 1; });
     if (!ws.length) return [];
@@ -173,6 +214,100 @@
       if (hits === ws.length) out.push({ it: it, s: s + (it.k === 'person' && hits ? 2 : 0) });
     });
     return out.sort(function (a, b) { return b.s - a.s; }).slice(0, 5).map(function (o) { return o.it; });
+  }
+
+  /* the parts of every page (assets/ask-index.js): headings, smaller headings and words, so an answer can point to
+     the right place on a page. Words are compared by their stem ("counselling", "counsellor" → "counsel"), rare words
+     count for more than common ones, and a word that is in a heading counts for more than one in the text. */
+  var secP = null, DF = null, NSEC = 0, VOCAB = null;
+  function stem(w) {
+    if (w.length <= 4) return w.length === 4 && /[^s]s$/.test(w) ? w.slice(0, 3) : w;
+    var x = w.replace(/(?:ations?|ings?|ers?|ors?|ies|es|s|ed|ly|y)$/, '');
+    if (x.length < 4) return w;
+    var y = x.replace(/(.)\1$/, '$1');
+    return y.length >= 4 ? y : x;
+  }
+  var SHORT = { id: 1, tc: 1, ug: 1, pg: 1, sc: 1, st: 1, pe: 1, cs: 1 };          // two-letter words worth searching for
+  function stems(text) { return norm(text).split(' ').filter(function (w) { return (w.length > 2 || SHORT[w]) && !STOP[w]; }).map(stem); }
+  /* other words the site uses for the same thing */
+  var SYN = { drug: ['narcotic'], auditorium: ['hall'], wifi: ['internet'], gym: ['fitnes'], topper: ['rank'], lecturer: ['faculty', 'teacher'],
+    job: ['placement', 'recruit'], vacancy: ['recruit'], fest: ['festival'], hod: ['head'], bus: ['transport', 'travel'], counsel: ['counsell'] };
+  var SYN_S = null;
+  function synonyms() {                       // the same list, by the stems of its words
+    if (!SYN_S) { SYN_S = {}; Object.keys(SYN).forEach(function (k) { SYN_S[stem(k)] = SYN[k].map(stem); }); }
+    return SYN_S;
+  }
+  function prep() {
+    var L = window.ASK_INDEX || [];
+    if (DF) return L;
+    DF = {}; NSEC = L.length;
+    L.forEach(function (e) {
+      e._s = {}; e.w.split(' ').forEach(function (w) { var x = stem(w); if (!e._s[x]) { e._s[x] = 1; DF[x] = (DF[x] || 0) + 1; } });
+      e._t = {}; stems(e.t).forEach(function (x) { e._t[x] = 1; });
+      e._p = {}; stems(e.p).forEach(function (x) { e._p[x] = 1; });
+      e._h = (e.h || []).map(function (h) { var o = {}; stems(h).forEach(function (x) { o[x] = 1; }); return o; });
+    });
+    VOCAB = Object.keys(DF);
+    return L;
+  }
+  function sections() {
+    if (window.ASK_INDEX) return Promise.resolve(prep());
+    if (!secP) secP = new Promise(function (ok) { var s = document.createElement('script'); s.src = root + 'assets/ask-index.js'; s.onload = function () { ok(prep()); }; s.onerror = function () { secP = null; ok([]); }; document.head.appendChild(s); });
+    return secP;
+  }
+  function known(x) {                         // a word of the question as the index has it, allowing one wrong letter
+    if (DF[x]) return x;
+    if (x.length < 5) return null;
+    var best = null, bd = 9;
+    for (var i = 0; i < VOCAB.length; i++) { var v = VOCAB[i]; if (v[0] === x[0] && Math.abs(v.length - x.length) <= 1 && v.length >= 5) { var d = lev(v, x); if (d < bd) { bd = d; best = v; if (d === 0) break; } } }
+    return bd <= 1 ? best : null;
+  }
+  function sectionHits(L, raw, used) {
+    // each word of the question, with the other words that mean the same, as the index has them
+    var qs = [], seen = {}, exact = false;
+    stems(raw).forEach(function (x) {
+      var syn = synonyms()[x] || [];
+      if (DF[x] || syn.some(function (y) { return DF[y]; })) exact = true;   // the word, or one that means the same, as written
+      var alts = [x].concat(syn).map(known).filter(Boolean).filter(function (a, i, A) { return A.indexOf(a) === i; });
+      if (alts.length && !seen[alts[0]]) { seen[alts[0]] = 1; qs.push(alts); }
+    });
+    if (!qs.length || (used && !exact)) return [];      // beside an answer, a guessed spelling alone is not enough
+    var need = qs.length <= 2 ? qs.length : Math.ceil(qs.length * 0.67);
+    var out = [];
+    L.forEach(function (e) {
+      var sc = 0, n = 0, sub = -1;
+      var strong = false, generic = isGeneric(e.t), hc = [];
+      qs.forEach(function (alts) {
+        var best = 0;
+        alts.forEach(function (x) {
+          var idf = Math.log(1 + NSEC / DF[x]), w = 0;
+          if (e._t[x]) { w = 3; if (!generic) strong = true; }
+          e._h.forEach(function (h, i) { if (h[x]) { if (w < 2.5) w = 2.5; hc[i] = (hc[i] || 0) + idf; strong = true; } });
+          if (!w && e._p[x]) w = 1.5;
+          if (!w && e._s[x]) w = 1;
+          if (idf * w > best) best = idf * w;
+        });
+        if (best) { n++; sc += best; }
+      });
+      hc.forEach(function (c, i) { if (sub < 0 || c > hc[sub]) sub = i; });   // the smaller heading with the most (and rarest) words of the question
+      if (n >= need) out.push({ e: e, s: sc, sub: sub, strong: strong });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    var seen = {}, res = [];
+    for (var i = 0; i < out.length && res.length < 5; i++) {
+      var k = out[i].e.u + '|' + out[i].sub;
+      if (seen[k]) continue; seen[k] = 1;
+      if (res.length && out[i].s < res[0].s * 0.35) break;   // much weaker than the best: leave it out
+      res.push(out[i]);
+    }
+    return res;
+  }
+  var GENERIC = /^(about|about us|overview|introduction|welcome|notice board|home|highlights|at a glance|history of the department|activities|news and activities|sections)\b/i;
+  function isGeneric(t) { return GENERIC.test(t); }
+  function sectionLink(r) {
+    var e = r.e, t = isGeneric(e.t) ? e.p : e.t;
+    var label = r.sub >= 0 ? e.h[r.sub] : t, small = r.sub >= 0 ? (e.p === t ? e.p : e.p + ' · ' + t) : (e.p === t ? '' : e.p);
+    return { u: e.u, t: label, s: small, strong: r.strong };
   }
 
   /* the panel */
@@ -208,17 +343,29 @@
     tops.slice(0, dept ? 1 : 2).forEach(function (x, i) {
       if (i === 1 && x.s < tops[0].s) return;                 // a second topic only when it fits as well as the first
       var t = x.t, r = t.fn ? t.fn() : null;
-      html += (t.say ? '<p>' + esc(t.say) + '</p>' : '') + (r ? r.html : '') + (t.notices ? noticeList(t.notices) : '') + links(r ? r.links : t.links);
+      html += (t.say ? '<p>' + esc(t.say) + '</p>' : '') + (r ? r.html : '') + (t.notices ? noticeList(t.notices) : '') + links(r && r.links ? r.links : t.links);
       used = true;
     });
     var m = bot(html || '<p class="ask-wait">Looking…</p>');
-    index().then(function (idx) {
-      var linked = {}; [].forEach.call(m.querySelectorAll('a[href]'), function (a) { linked[a.getAttribute('href').split('#')[0]] = 1; });
+    Promise.all([index(), sections()]).then(function (r) {
+      var idx = r[0], secs = r[1];
+      var linked = {}, linkedFull = {};
+      [].forEach.call(m.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); linked[h.split('#')[0]] = 1; linkedFull[h] = (linkedFull[h] || '') + '|' + a.textContent.trim().toLowerCase(); });
       var ws = words.filter(function (w) { return !STOP[w] && w.length > 2; });
-      var hits = searchHits(idx, words).filter(function (it) {
+      var people = searchHits(idx, words).filter(function (it) {
         if (linked[root + it.u.split('#')[0]]) return false;
         if (!used) return true;
         var t = it.t.toLowerCase(); return ws.some(function (w) { return t.indexOf(w) > -1; });   // beside an answer: only pages named for the question
+      });
+      var parts = sectionHits(secs, raw, used).map(sectionLink).filter(function (it) {
+        var h = root + it.u;
+        if (linkedFull[h] && (!it.strong || linkedFull[h].indexOf('|' + it.t.toLowerCase()) > -1)) return false;   // the same place under the same name
+        return !used || it.strong;                           // beside an answer: only parts named for the question
+      });
+      // names of people first when the question is a name; otherwise the parts of pages first
+      var named = people.length && people[0].k === 'person' && ws.length > 0 && ws.every(function (w) { return people[0].t.toLowerCase().indexOf(w) > -1; });
+      var hits = (named ? people.slice(0, 3).concat(parts) : parts.concat(people)).filter(function (it, i, a) {
+        for (var j = 0; j < i; j++) if (a[j].u === it.u && a[j].t === it.t) return false; return true;
       }).slice(0, used ? 3 : 5);
       if (hits.length) {
         m.insertAdjacentHTML('beforeend', '<p class="ask-sub">' + (used ? 'Also on the site' : 'Pages that match') + '</p><div class="ask-links col">'

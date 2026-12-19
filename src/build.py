@@ -2316,15 +2316,22 @@ def build_notes():
 ASK_NOTICES = {}   # filled by build_home: the notices the assistant can list
 
 
+OFFICE_HOURS = "9.30 am to 4.30 pm, with a break from 12.30 to 1.15 pm"   # the college office; shown on Administration and by Ask Newman
+
+
 def build_ask_data():
     """Data for "Ask Newman", the site's quick-help assistant (assets/ask.js, 18 December 2026): the latest notices,
     the departments and their programmes, and the college's contact details. It runs in the visitor's browser on
     this data and the search index; nothing typed is sent anywhere."""
     nd = lambda L: [{"d": d, "t": t, "u": u} for d, t, u in L]
+    def head(s):
+        h = next((f["name"] for f in DEPARTMENTS[s]["faculty"] if f.get("head")), None)
+        return {"n": h, "u": f"faculty/{fac_slug(h)}.html"} if h else None
     depts = [{"n": DEPARTMENTS[s]["name"], "u": f"departments/{s}.html",
-              "p": [[lvl, name] for lvl, name, *_ in DEPARTMENTS[s]["programmes"]]} for s in ORDER]
+              "p": [[lvl, name] for lvl, name, *_ in DEPARTMENTS[s]["programmes"]], "h": head(s)} for s in ORDER]
     data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts,
-            "contact": {"phones": COLLEGE["phones"], "email": COLLEGE["email"], "address": COLLEGE["address"]},
+            "principal": {"n": PRINCIPAL["name"], "u": "administration.html#principal"},
+            "contact": {"phones": COLLEGE["phones"], "email": COLLEGE["email"], "address": COLLEGE["address"], "hours": OFFICE_HOURS},
             "built": datetime.date.today().isoformat()}
     with open(os.path.join(OUT, "assets", "ask-data.js"), "w", encoding="utf-8") as f:
         f.write("window.ASK_DATA=" + json.dumps(data, ensure_ascii=False) + ";")
