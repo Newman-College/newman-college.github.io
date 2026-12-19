@@ -265,7 +265,7 @@ DEPARTMENTS["mathematics"] = {
         ],
     },
     "publications": [
-        ("Merin Jose, S. C. Mathew", "On Double Fuzzy G-filter Spaces", "New Mathematics and Natural Computation", "2025"),
+        ("Merin Jose, S. C. Mathew", "On M-Double Fuzzy G-filter Spaces", "New Mathematics and Natural Computation", "2025"),
         ("Merin Jose, S. C. Mathew", "On LM-G-filter degree and its characterizations", "Afrika Matematika, 36", "2025"),
         ("Sona Jose, Germina K. A.", "On the distance pattern distinguishing number of a graph", "Journal of Applied Mathematics (Hindawi)", "2014"),
         ("Germina K. A., Sona Jose", "A creative review on distance pattern distinguishing sets in a graph", "Journal of Combinatorics, Information and System Sciences, 35, 219–228", "2012"),
