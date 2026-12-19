@@ -13,6 +13,7 @@ python3 tests/check_links.py
 python3 tests/check_privacy.py
 python3 tests/check_profile_format.py
 python3 tests/check_forms.py
+python3 tools/asset_versions.py site
 if [ "$1" = "staging" ]; then python3 tools/todo_report.py > CONTENT-TODO.md; fi
 if [ "$1" = "zip" ]; then
   mkdir -p dist
