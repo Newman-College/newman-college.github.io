@@ -50,6 +50,16 @@ def mark_photo(m):
     return m.group(0) + ("?v=" + v if v else "")
 
 
+# The same marks on the photographs the style sheet names (the home page's front-gate photo), so that a page's
+# <link rel="preload"> and the style sheet ask for one and the same address and the photo is downloaded once.
+CSS_PHOTO = re.compile(r"""(url\(["']?)(photos/[^"')?#\s]+\.(?:jpe?g|png|webp))(?=["')])""")
+css = os.path.join(root, "assets", "style.css")
+if os.path.isfile(css):
+    c = open(css, encoding="utf-8").read()
+    c2 = CSS_PHOTO.sub(lambda m: m.group(0) + ("?v=" + version("assets/" + m.group(2)) if version("assets/" + m.group(2)) else ""), c)
+    if c2 != c:
+        open(css, "w", encoding="utf-8").write(c2)
+
 n = 0
 for p in glob.glob(f"{root}/**/*.html", recursive=True):
     s = open(p, encoding="utf-8").read(); t = s

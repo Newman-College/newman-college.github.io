@@ -693,6 +693,20 @@
     });
   });
 
+  /* Photographs below the first screen (backgrounds and a video's poster) load when they come near it, so the first
+     screen's photo is not kept waiting on a phone. */
+  var lazy = $$('[data-bg], video[data-poster]');
+  function reveal(el) {
+    if (el.dataset.bg) { el.style.backgroundImage = 'url("' + el.dataset.bg + '"),' + (el.style.backgroundImage || 'none'); el.removeAttribute('data-bg'); }
+    if (el.dataset.poster) { el.poster = el.dataset.poster; el.removeAttribute('data-poster'); }
+  }
+  if (lazy.length) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { reveal(x.target); io.unobserve(x.target); } }); }, { rootMargin: '400px 0px' });
+      lazy.forEach(function (el) { io.observe(el); });
+    } else lazy.forEach(reveal);
+  }
+
   /* Coming up: events with a countdown ("In 5 days", "Tomorrow", "Today"), worked out on the visitor's own date, so it
      stays right between builds; an event that has ended is taken off, and the band with it when none is left.
      Add to calendar: Google Calendar, or a calendar file for any other calendar app. */

@@ -1260,7 +1260,7 @@ def build_home():
                           + (f' <a href="{e(v["link"])}" target="_blank" rel="noopener">Watch ↗</a>' if v.get("link") else "") + '</figcaption></figure>' for v in ALUMNI_VOICES[1:])
     _vid = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "video", "alumni-voice.mp4")
     if os.path.isfile(_vid):
-        reel = f'<video class="reel-video" controls playsinline preload="metadata" poster="{{R}}assets/video/alumni-voice.jpg" title="{e(v0["name"])} speaking at Newman College"><source src="{{R}}assets/video/alumni-voice.mp4" type="video/mp4"></video>'
+        reel = f'<video class="reel-video" controls playsinline preload="none" data-poster="{{R}}assets/video/alumni-voice.jpg" title="{e(v0["name"])} speaking at Newman College"><source src="{{R}}assets/video/alumni-voice.mp4" type="video/mp4"></video>'
     elif v0.get("video"):
         reel = f'<iframe class="reel-frame" src="{e(v0["video"])}" title="{e(v0["name"])} speaking at Newman College" loading="lazy" scrolling="no" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
     else:
@@ -1300,7 +1300,7 @@ def build_home():
         ("Sports", "A 4-acre ground, an indoor stadium and national-level medals in 2023–24.", "departments/physical-education.html", "{R}assets/photos/site/tug-of-war.jpg"),
         ("Clubs and cells", "Quiz, music, dance, debate, science, entrepreneurship and more.", "campus-life.html#clubs", U + "2023/11/DSC04296-2-1-1024x683.jpg"),
     ]
-    lf = "".join(f'<a class="card link" href="{{R}}{h}" style="padding:0;overflow:hidden"><div class="feature-img" style="min-height:160px;border-radius:0;box-shadow:none;background-image:url(\'{e(img)}\'),var(--dawn)"></div><div style="padding:18px 20px"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(x)}</p></div></a>' for t, x, h, img in life)
+    lf = "".join(f'<a class="card link" href="{{R}}{h}" style="padding:0;overflow:hidden"><div class="feature-img" data-bg="{e(img)}" style="min-height:160px;border-radius:0;box-shadow:none;background-image:var(--dawn)"></div><div style="padding:18px 20px"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(x)}</p></div></a>' for t, x, h, img in life)
     body = hero + events_band(_DB.upcoming_events()) + f'''
 <section class="section welcome"><div class="wrap split">
   <div>
@@ -1312,7 +1312,7 @@ def build_home():
     <div class="btn-row"><a class="btn" href="{{R}}about.html">Read our story</a><a class="btn ghost" href="#alumnus-voice">Hear from our alumnus</a></div>
   </div>
   <div class="welcome-side">
-  <div class="feature-img" style="background-image:url('{{R}}assets/photos/front-gate-900.jpg'),var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in Idukki district</span></div></div></div>
+  <div class="feature-img" data-bg="{{R}}assets/photos/front-gate-900.webp" style="background-image:var(--dawn);background-position:center 60%"><div class="over"><b>A++</b><div><strong>NAAC fourth cycle, CGPA 3.71</strong><br><span class="meta">The highest grade in Idukki district</span></div></div></div>
   <figure class="gate-fig idukki-fig welcome-fig"><picture><source type="image/webp" srcset="{{R}}assets/photos/idukki/tea-lake-hills-1000.webp 1000w, {{R}}assets/photos/idukki/tea-lake-hills.webp 1920w" sizes="(max-width:900px) 100vw, 600px"><img src="{{R}}assets/photos/idukki/tea-lake-hills.jpg" srcset="{{R}}assets/photos/idukki/tea-lake-hills-1000.jpg 1000w, {{R}}assets/photos/idukki/tea-lake-hills.jpg 1920w" sizes="(max-width:900px) 100vw, 600px" alt="Tea gardens sloping down to a reservoir, with forested hills and mountains of Idukki behind" loading="lazy"></picture><figcaption>The Western Ghats of Idukki, the focus of the college’s STRIDE research on sustainable development <span class="credit">Photo: stillzonwheelz, Pexels</span></figcaption></figure>
   </div>
 </div>
