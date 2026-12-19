@@ -50,6 +50,14 @@
       links: [['Results', 'examinations.html#results'], ['Rank holders', 'rank-holders.html'], ['Result analysis', 'examinations.html#analysis']], notices: 'results' },
     { k: ['programme', 'programmes', 'program', 'programs', 'course', 'courses', 'degree', 'degrees', 'ug', 'pg', 'bsc', 'ba', 'bcom', 'msc', 'ma', 'mcom', 'bca', 'bba', 'mba', 'mca', 'btech', 'b tech', 'bed', 'b ed', 'llb', 'computer science', 'honours', 'fyugp', 'subject', 'subjects', 'കോഴ്സ്', 'കോഴ്സുകൾ'],
       say: 'Programmes offered at Newman College.', fn: programmes, gen: true },
+    { k: ['which course', 'which programme', 'which subject', 'course suits', 'suits me', 'programme finder', 'course finder', 'what should i study', 'confused', 'career choice', 'choose a course', 'choose a programme'],
+      say: 'Not sure which programme to choose? Answer five quick questions and see which undergraduate programmes fit you best.',
+      links: [['Find your programme', 'programme-finder.html'], ['All programmes', 'academics.html#ug'], ['Admission help desk', 'admissions.html#helpdesk']] },
+    { k: ['campus tour', 'virtual tour', 'tour', 'explore the campus', 'see the campus', 'campus photos'],
+      say: 'Take the campus tour: the laboratories, library, gardens, sports, student support and amenities, one place at a time.',
+      links: [['Campus tour', 'campus-tour.html'], ['Facilities', 'facilities.html'], ['Gallery', 'gallery.html']] },
+    { k: ['upcoming', 'upcoming events', 'coming up', 'next event', 'events this month'],
+      fn: upcoming },
     { k: ['department', 'departments', 'dept', 'depts', 'hod', 'head of department', 'faculty', 'teacher', 'teachers', 'staff~', 'വകുപ്പ്', 'അധ്യാപകർ'],
       say: 'The departments of the college. Choose one to see its teachers, programmes and research.', fn: depts, gen: true },
     { k: ['fee', 'fees', 'fee structure', 'payment', 'pay~', 'online payment', 'pay fees', 'ഫീസ്'],
@@ -170,6 +178,11 @@
     var p = D.principal;
     return p ? { html: '<p>The Principal is <a href="' + href(p.u) + '">' + esc(p.n) + '</a>.</p>' } : null;
   }
+  function upcoming() {
+    var L = (D.notices || {}).upcoming || [];
+    return { html: L.length ? '<p>Events coming up at the college.</p>' + noticeList('upcoming') : '<p>No upcoming events have been announced yet. Recent events are on the Notices page.</p>',
+      links: [['Events', 'notices.html#events']] };
+  }
   function hours() {
     var c = D.contact || {};
     return { html: c.hours ? '<p>The college office is open from ' + esc(c.hours) + '.</p>' : '',
@@ -230,7 +243,7 @@
   var SHORT = { id: 1, tc: 1, ug: 1, pg: 1, sc: 1, st: 1, pe: 1, cs: 1 };          // two-letter words worth searching for
   function stems(text) { return norm(text).split(' ').filter(function (w) { return (w.length > 2 || SHORT[w]) && !STOP[w]; }).map(stem); }
   /* other words the site uses for the same thing */
-  var SYN = { drug: ['narcotic'], auditorium: ['hall'], wifi: ['internet'], gym: ['fitnes'], topper: ['rank'], lecturer: ['faculty', 'teacher'],
+  var SYN = { drug: ['narcotic'], auditorium: ['hall', 'theatre'], chapel: ['church'], prayer: ['church'], theater: ['theatre'], wifi: ['internet'], gym: ['fitnes'], topper: ['rank'], lecturer: ['faculty', 'teacher'],
     job: ['placement', 'recruit'], vacancy: ['recruit'], fest: ['festival'], hod: ['head'], bus: ['transport', 'travel'], counsel: ['counsell'] };
   var SYN_S = null;
   function synonyms() {                       // the same list, by the stems of its words
@@ -350,7 +363,8 @@
     Promise.all([index(), sections()]).then(function (r) {
       var idx = r[0], secs = r[1];
       var linked = {}, linkedFull = {};
-      [].forEach.call(m.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); linked[h.split('#')[0]] = 1; linkedFull[h] = (linkedFull[h] || '') + '|' + a.textContent.trim().toLowerCase(); });
+      var labels = {};
+      [].forEach.call(m.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'), t = a.textContent.trim().toLowerCase(); linked[h.split('#')[0]] = 1; linkedFull[h] = (linkedFull[h] || '') + '|' + t; labels['|' + t] = 1; });
       var ws = words.filter(function (w) { return !STOP[w] && w.length > 2; });
       var people = searchHits(idx, words).filter(function (it) {
         if (linked[root + it.u.split('#')[0]]) return false;
@@ -360,12 +374,14 @@
       var parts = sectionHits(secs, raw, used).map(sectionLink).filter(function (it) {
         var h = root + it.u;
         if (linkedFull[h] && (!it.strong || linkedFull[h].indexOf('|' + it.t.toLowerCase()) > -1)) return false;   // the same place under the same name
+        if (labels['|' + it.t.toLowerCase()]) return false;  // a name the answer already gives
         return !used || it.strong;                           // beside an answer: only parts named for the question
       });
       // names of people first when the question is a name; otherwise the parts of pages first
       var named = people.length && people[0].k === 'person' && ws.length > 0 && ws.every(function (w) { return people[0].t.toLowerCase().indexOf(w) > -1; });
       var hits = (named ? people.slice(0, 3).concat(parts) : parts.concat(people)).filter(function (it, i, a) {
-        for (var j = 0; j < i; j++) if (a[j].u === it.u && a[j].t === it.t) return false; return true;
+        for (var j = 0; j < i; j++) if (a[j].u === it.u || a[j].t.toLowerCase() === it.t.toLowerCase()) return false;   // one link per place and per name
+        return true;
       }).slice(0, used ? 3 : 5);
       if (hits.length) {
         m.insertAdjacentHTML('beforeend', '<p class="ask-sub">' + (used ? 'Also on the site' : 'Pages that match') + '</p><div class="ask-links col">'

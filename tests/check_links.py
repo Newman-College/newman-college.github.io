@@ -49,6 +49,7 @@ for dp, dn, fns in os.walk(root):
         if '<meta name="description"' not in s: issues["no description"]+=1
         if fn!="404.html" and '<link rel="canonical"' not in s: issues["no canonical"]+=1
         if re.search(r"\son[a-z]+=\"", s): issues["inline event handler: "+fn]+=1
-        if re.search(r"<script(?![^>]*\b(src|type=\"application/ld\+json\"))[^>]*>", s): issues["inline script: "+name(os.path.join(dp,fn))]+=1
+        # a data block (application/json, ld+json) is not run, so the Content-Security-Policy allows it
+        if re.search(r"<script(?![^>]*\b(src|type=\"application/(ld\+)?json\"))[^>]*>", s): issues["inline script: "+name(os.path.join(dp,fn))]+=1
         if "http://" in re.sub(r'xmlns(:\w+)?="http://[^"]*"|http://www\.w3\.org[^"]*', "", s): issues["http:// link: "+fn]+=1
 print("page checks:", dict(issues) or "all pass")

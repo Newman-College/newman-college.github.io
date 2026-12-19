@@ -228,6 +228,7 @@
       });
       if (cnt) cnt.textContent = n;
       if (empty) empty.style.display = n ? 'none' : '';
+      try { w.dispatchEvent(new CustomEvent('filtered')); } catch (err) {}   // the publications chart follows the filters (explore.js)
     }
     tabs.forEach(function (t) {
       t.addEventListener('click', function () {
@@ -691,4 +692,66 @@
         .catch(function () { loading = false; b.classList.remove('busy'); location.href = root + 'sitemap.html'; });
     });
   });
+
+  /* Coming up: events with a countdown ("In 5 days", "Tomorrow", "Today"), worked out on the visitor's own date, so it
+     stays right between builds; an event that has ended is taken off, and the band with it when none is left.
+     Add to calendar: Google Calendar, or a calendar file for any other calendar app. */
+  var evs = $$('[data-ev]');
+  if (evs.length) {
+    var day0 = new Date(); day0.setHours(0, 0, 0, 0);
+    var asDate = function (s) { var d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; };
+    evs.forEach(function (ev) {
+      var st = asDate(ev.dataset.start), en = asDate(ev.dataset.end || ev.dataset.start) || st;
+      if (!st) return;
+      var left = Math.round((st - day0) / 864e5), cd = $('[data-cd]', ev);
+      if (en < day0) { ev.remove(); return; }
+      if (cd) cd.textContent = left > 1 ? 'In ' + left + ' days' : left === 1 ? 'Tomorrow' : st < day0 ? 'On now' : 'Today';
+      if (cd) cd.classList.toggle('soon', left <= 2);
+    });
+    $$('[data-evband]').forEach(function (b) { if (!$('[data-ev]', b)) b.remove(); });
+    // the time typed in the admin ("10 am to 1 pm", "2.30 pm"), as hours and minutes, if it can be read
+    function times(t) {
+      var re = /(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/gi, m, out = [];
+      while ((m = re.exec(t || '')) && out.length < 2) {
+        var h = +m[1] % 12; if (/^p/i.test(m[3])) h += 12;
+        out.push([h, +(m[2] || 0)]);
+      }
+      return out;
+    }
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var ymd = function (d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
+    function stamps(ev) {
+      var st = asDate(ev.dataset.start), en = asDate(ev.dataset.end || ev.dataset.start) || st, t = times(ev.dataset.time);
+      if (t.length) {
+        var a = ymd(st) + 'T' + pad(t[0][0]) + pad(t[0][1]) + '00', e2 = t[1] || [Math.min(t[0][0] + 1, 23), t[0][1]];
+        return { timed: true, a: a, b: ymd(en) + 'T' + pad(e2[0]) + pad(e2[1]) + '00' };
+      }
+      var after = new Date(en); after.setDate(after.getDate() + 1);   // all-day events end on the next day
+      return { timed: false, a: ymd(st), b: ymd(after) };
+    }
+    var where = function (ev) { return ev.dataset.venue ? ev.dataset.venue + ', Newman College, Thodupuzha' : 'Newman College, Thodupuzha'; };
+    var pageOf = function (ev) { var a = $('h3 a', ev); return a ? a.href : location.href; };   // the event's own page
+    $$('[data-ev]').forEach(function (ev) {
+      var g = $('[data-gcal]', ev); if (!g || !asDate(ev.dataset.start)) return;
+      var s = stamps(ev);
+      g.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.dataset.title) + '&dates=' + s.a + '/' + s.b
+        + (s.timed ? '&ctz=Asia/Kolkata' : '') + '&location=' + encodeURIComponent(where(ev)) + '&details=' + encodeURIComponent(pageOf(ev));
+    });
+    document.addEventListener('click', function (x) {
+      var f = x.target.closest('[data-ics]'), ev = f && f.closest('[data-ev]');
+      if (!ev) return;
+      var s = stamps(ev), title = ev.dataset.title, place = where(ev), link = pageOf(ev);
+      x.preventDefault();
+      var esc = function (v) { return String(v).replace(/[\\;,]/g, function (c) { return '\\' + c; }).replace(/\n/g, '\\n'); };
+      var tz = s.timed ? ';TZID=Asia/Kolkata' : ';VALUE=DATE';
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Newman College Thodupuzha//Events//EN', 'BEGIN:VEVENT',
+        'UID:' + (ev.dataset.uid || s.a) + '@newmancollege.ac.in', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+        'DTSTART' + tz + ':' + s.a, 'DTEND' + tz + ':' + s.b, 'SUMMARY:' + esc(title), 'LOCATION:' + esc(place), 'URL:' + link, 'DESCRIPTION:' + esc(link),
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = (ev.dataset.uid || 'newman-event') + '.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
 })();

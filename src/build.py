@@ -777,7 +777,7 @@ def nav_html(r, active):
         col("Policy and innovation", [a("research.html#policy", "Research policy"), a("research.html#committee", "Research Promotion Committee"), a("innovation.html#iic", "Innovation Council (IIC)"), a("innovation.html#iedc", "IEDC and ED Club"), a("innovation.html#ipr", "IPR Cell")]) +
         col("Research centres", [a(f"departments/{s}.html#research", e(n)) for n, s, y in PHD]))
     adm = mega(3,
-        col("Admissions 2027–28", [a("admissions.html", "Overview and latest update"), a("admissions.html#programmes", "Programmes"), a("admissions.html#apply", "How to apply"), a("admissions.html#quotas", "Quotas and reservation"), a("admissions.html#documents", "Fees and documents"), a("admissions.html#dates", "Important dates"), a("admissions.html#faq", "Admission FAQ")]) +
+        col("Admissions 2027–28", [a("admissions.html", "Overview and latest update"), a("admissions.html#programmes", "Programmes"), a("programme-finder.html", "Find your programme"), a("admissions.html#apply", "How to apply"), a("admissions.html#quotas", "Quotas and reservation"), a("admissions.html#documents", "Fees and documents"), a("admissions.html#dates", "Important dates"), a("admissions.html#faq", "Admission FAQ")]) +
         col("Apply online", [x(COLLEGE["mgu_cap"], "MGU-CAP portal (UG and PG)"), x(COLLEGE["admission_portal"], "College application portal"), x(COLLEGE["fee_portal"], "Fee payment"), a("admissions.html#helpdesk", "Admission help desk"), a("notices.html#admissions", "Admission notices")]) +
         f'<div class="promo"><b>Admissions 2027–28</b>Undergraduate Honours and postgraduate admissions through the MG University Centralised Allotment Process.<br><br><a href="{r}admissions.html">Start here</a></div>')
     exam = mega(3,
@@ -787,7 +787,7 @@ def nav_html(r, active):
     camp = mega(3,
         col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Gallery")]) +
         col("Support", [a("cells.html", "Cells and committees"), a("cells.html#grievance", "Grievance redressal"), a("cells.html#anti-ragging", "Anti-ragging"), a("cells.html#icc", "Internal Complaints Committee"), a("scholarships.html", "Scholarships"), a("portals.html", "Student portals and apps")]) +
-        col("Campus", [a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("facilities.html#rusa", "RUSA infrastructure grant"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
+        col("Campus", [a("campus-tour.html", "Campus tour"), a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("facilities.html#rusa", "RUSA infrastructure grant"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
     iq = mega(3,
         col("IQAC", [a("iqac.html", "About IQAC"), a("iqac.html#initiatives", "Initiatives"), a("iqac.html#minutes", "Minutes and action taken"), a("iqac.html#policies", "Policies and best practices"), a("iqac.html#feedback", "Feedback")]) +
         col("Accreditation and ranking", [a("iqac.html#naac", "NAAC (A++, 3.71)"), a("iqac.html#ssr", "Self Study Reports"), a("iqac.html#aqar", "AQAR"), a("nirf.html", "NIRF"), a("iqac.html#rankings", "KIRF")]) +
@@ -1166,6 +1166,33 @@ def recruiter_tile(name):
     return f'<span class="rec">{e(name)}</span>'
 
 
+def events_band(evs, heading="Coming up", more=True):
+    """Upcoming events from the admin, with a countdown and "Add to calendar" (main.js); nothing when there are none."""
+    if not evs:
+        return ""
+    def tile(x):
+        a, b = datetime.date.fromisoformat(x["start"]), datetime.date.fromisoformat(x["end"])
+        if a == b:
+            return f'<b>{a.day}</b><span>{a.strftime("%b")}</span><small>{a.year}</small>'
+        if (a.month, a.year) == (b.month, b.year):
+            return f'<b>{a.day}–{b.day}</b><span>{a.strftime("%b")}</span><small>{a.year}</small>'
+        return f'<b>{a.day} {a.strftime("%b")}</b><span>to {b.day} {b.strftime("%b")}</span><small>{b.year}</small>'
+    def when(x):
+        a, b = datetime.date.fromisoformat(x["start"]), datetime.date.fromisoformat(x["end"])
+        d = f'{a.strftime("%A")}, {a.day} {a.strftime("%B %Y")}' if a == b else f'{a.day} {a.strftime("%B")} to {b.day} {b.strftime("%B %Y")}'
+        return " · ".join(v for v in (d, e(x["time"]), e(x["venue"])) if v)
+    cards = "".join(
+        f'<article class="ev" data-ev data-start="{x["start"]}" data-end="{x["end"]}" data-title="{e(x["title"])}" data-time="{e(x["time"])}" '
+        f'data-venue="{e(x["venue"])}" data-uid="{e(x["slug"])}"><div class="ev-date">{tile(x)}</div>'
+        f'<div class="ev-body"><h3><a href="{{R}}{x["href"]}">{e(x["title"])}</a></h3><p class="ev-meta">{when(x)}</p>'
+        f'<div class="ev-foot"><span class="ev-cd" data-cd>{e(long_date(x["start"]))}</span>'
+        f'<details class="ev-cal"><summary>Add to calendar</summary><div class="ev-menu"><a data-gcal href="https://calendar.google.com/" target="_blank" rel="noopener">Google Calendar</a>'
+        f'<a data-ics href="#" role="button">Other calendar apps</a></div></details></div></div></article>' for x in evs)
+    link = '<a href="{R}notices.html#events">All events</a>' if more else ""
+    return (f'<section class="section upcoming" data-evband aria-labelledby="up-h"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Events</div>'
+            f'<h2 id="up-h">{e(heading)}</h2></div>{link}</div><div class="ev-row">{cards}</div></div></section>')
+
+
 def build_home():
     def nli(d, t, href, sample=False):
         return f'<li><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{"<span class=s>Sample</span>" if sample else ""}</li>'
@@ -1181,6 +1208,7 @@ def build_home():
     _cx = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in [n for n in _csv if n["category"] in ("exams", "timetables")][:10])
     ASK_NOTICES["exams"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] in ("exams", "timetables")][:6]
     ASK_NOTICES["results"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results"][:6]
+    ASK_NOTICES["upcoming"] = [(x["start"], x["title"], x["href"]) for x in _DB.upcoming_events()]
     ASK_NOTICES["admissions"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"][:6]
     _cr = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results")
     if PRODUCTION:
@@ -1273,7 +1301,7 @@ def build_home():
         ("Clubs and cells", "Quiz, music, dance, debate, science, entrepreneurship and more.", "campus-life.html#clubs", U + "2023/11/DSC04296-2-1-1024x683.jpg"),
     ]
     lf = "".join(f'<a class="card link" href="{{R}}{h}" style="padding:0;overflow:hidden"><div class="feature-img" style="min-height:160px;border-radius:0;box-shadow:none;background-image:url(\'{e(img)}\'),var(--dawn)"></div><div style="padding:18px 20px"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(x)}</p></div></a>' for t, x, h, img in life)
-    body = hero + f'''
+    body = hero + events_band(_DB.upcoming_events()) + f'''
 <section class="section welcome"><div class="wrap split">
   <div>
     <div class="eyebrow">Welcome to Newman</div>
@@ -1315,6 +1343,7 @@ def build_home():
   <div class="sec-head"><div><div class="eyebrow">Research</div><h2>Six research centres of Mahatma Gandhi University</h2></div><a class="btn gold" href="{{R}}research.html">Explore research</a></div>
   <div class="rnum"><div><b>6</b>Research centres</div><div><b>25</b>Research guides named across the centres</div><div><b>{len(PROJECTS_ALL)}</b>Funded projects in the last 10 years</div></div>
   <div class="centres">{centres}</div>
+  <p class="h-cta"><a href="{{R}}publications.html">Explore {sum(len(DEPARTMENTS[s].get("publications") or []) for s in ORDER)} publications by year and topic</a></p>
 </div></section>
 
 
@@ -1324,11 +1353,13 @@ def build_home():
   <a class="card link" href="{{R}}academics.html#pg"><span class="pill">PG</span><h3 style="margin-top:12px">6 postgraduate programmes</h3><p class="meta" style="margin:0">MSc in Mathematics, Physics and Chemistry; MA in English and Economics; MCom in Finance and Taxation.</p></a>
   <a class="card link" href="{{R}}academics.html#phd"><span class="pill gold">PhD</span><h3 style="margin-top:12px">6 research centres</h3><p class="meta" style="margin:0">Doctoral research in Physics, English, Chemistry, Commerce, Mathematics and Economics.</p></a>
   <a class="card link" href="{{R}}academics.html#ignou"><span class="pill grey">Open learning</span><h3 style="margin-top:12px">IGNOU Study Centre</h3><p class="meta" style="margin:0">Indira Gandhi National Open University programmes at UG and PG level, with counselling sessions and examinations on campus.</p></a>
-</div></div></section>
+</div>
+<a class="finder-cta" href="{{R}}programme-finder.html"><span class="fc-ic" aria-hidden="true">?</span><span><b>Not sure which programme to choose?</b>Answer five quick questions and see which of our undergraduate programmes fit you best.</span><span class="fc-go">Find your programme</span></a>
+</div></section>
 
 <section class="section h-achieve"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Highlights</div><h2>Recent achievements</h2></div><a href="{{R}}news.html">News and events</a></div><div class="grid g4">{hl}</div></div></section>
 
-<section class="section soft h-beyond"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Campus life</div><h2>Beyond the classroom</h2></div><a href="{{R}}campus-life.html">Campus life</a></div><div class="grid g4">{lf}</div></div></section>
+<section class="section soft h-beyond"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Campus life</div><h2>Beyond the classroom</h2></div><span class="sec-links"><a href="{{R}}campus-tour.html">Take the campus tour</a><a href="{{R}}campus-life.html">Campus life</a></span></div><div class="grid g4">{lf}</div></div></section>
 
 <section class="section h-students"><div class="wrap split">
   <div><div class="eyebrow">Quick access</div><h2>For students and parents</h2><div class="quick">{qhtml}</div>

@@ -6,6 +6,7 @@ Run:  python3 pages_v4.py   (builds the whole site)"""
 import build as B
 import data_pages as _DP
 import pages_legal as L
+import pages_explore as X
 import pages_gov as G
 from build import *
 from data_pages import *
@@ -149,7 +150,7 @@ def build_notices():
         counts[c] = counts.get(c, 0) + 1
     tabs = f'<button type="button" data-ftab="" class="on">All<small>{sum(counts.values())}</small></button>' + "".join(
         f'<button type="button" id="{k}" data-ftab="{k}">{n}<small>{counts.get(k, 0)}</small></button>' for k, n in NCATS if counts.get(k))   # only categories that have notices
-    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, scholarships, events, achievements and tenders.", "") + f'''
+    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, scholarships, events, achievements and tenders.", "") + B.events_band(db_content.upcoming_events(), "Upcoming events", more=False) + f'''
 <section class="section"><div class="wrap ftable" data-tabattr="cat">
 <div class="ftabs" role="group" aria-label="Filter by category">{tabs}</div>
 <div class="tools"><input type="search" data-q placeholder="Search notices" aria-label="Search notices"><span class="cnt"><b data-count>0</b> notices</span></div>
@@ -311,7 +312,7 @@ def build_publications():
         via = ""
         title = f'<a href="https://doi.org/{e(p["doi"])}" target="_blank" rel="noopener">{e(p["title"])}</a>' if p.get("doi") else e(p["title"])
         venue = e(p["venue"]) + (f', Vol. {e(p["volume"])}' if p.get("volume") else "")
-        rows += (f'<tr data-school="{p["school"]}" data-dept="{p["dept"]}" data-type="{p["type"]}"><td class="sn"></td><td class="t"><i>{title}</i></td>'
+        rows += (f'<tr data-school="{p["school"]}" data-dept="{p["dept"]}" data-type="{p["type"]}" data-year="{p["year"]}"><td class="sn"></td><td class="t"><i>{title}</i></td>'
                  f'<td>{auth}{via}</td><td><a href="{{R}}departments/{p["dept"]}.html">{e(DEPARTMENTS[p["dept"]]["name"])}</a></td><td>{venue or "—"}</td>'
                  f'<td>{p["type"] or "—"}</td><td>{p["year"] or "—"}</td></tr>')
     cnt = {}
@@ -321,19 +322,22 @@ def build_publications():
     dopts = "".join(f'<option value="{s}" data-school="{SCHOOLS_FULL[school_of(s)[0]][0]}">{e(DEPARTMENTS[s]["name"])}</option>' for s in ORDER)
     years = sorted({p["year"] for p in pubs if p["year"]})
     byschool = "".join(f'<div class="stat"><b>{cnt.get(sl, 0)}</b><span>{e(short)}</span></div>' for sl, name, short, d, i in SCHOOLS_FULL)
-    body = page_hero("Publications", ['<a href="{R}research.html">Research</a>', "Publications"], "Journal articles, conference papers and book chapters by Newman teachers and research scholars from their years at the college, arranged by school. Earlier work of a teacher is on the teacher's profile. Sort any column, search, or filter by department and type.", "",
+    body = page_hero("Publications", ['<a href="{R}research.html">Research</a>', "Publications"], "Journal articles, conference papers and book chapters by Newman teachers and research scholars from their years at the college, arranged by school. Earlier work of a teacher is on the teacher's profile. Choose a year on the chart or a topic, sort any column, search, or filter by department and type.", "",
                      [f"{len(pubs)} publications", f"{years[0]}–{years[-1]}" if years else ""]) + f'''
 <section class="section" style="padding-bottom:20px"><div class="wrap"><div class="stats" style="grid-template-columns:repeat(6,1fr)">{byschool}</div></div></section>
 <section class="section" style="padding-top:20px"><div class="wrap ftable" data-tabattr="school">
+{X.research_explorer(pubs)}
 <div class="ftabs" role="group" aria-label="Filter by school">{tabs}</div>
 <div class="tools"><input type="search" data-q placeholder="Search title, author or journal" aria-label="Search publications">
 <select data-f="dept" aria-label="Department"><option value="">All departments</option>{dopts}</select>
 <select data-f="type" aria-label="Type"><option value="">All types</option><option>Journal</option><option>Conference</option><option>Book or chapter</option></select>
+<select data-f="year" aria-label="Year"><option value="">All years</option>{"".join(f"<option>{y}</option>" for y in reversed(years))}</select>
 <button class="btn ghost" type="button" data-csv="newman-publications">Download CSV</button><span class="cnt"><b data-count>0</b> shown</span></div>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:56px">No.</th><th data-sort>Title</th><th data-sort>Authors</th><th data-sort>Department</th><th data-sort>Journal or conference</th><th data-sort>Type</th><th data-sort data-num>Year</th></tr></thead>
 <tbody>{rows}<tr class="empty"><td colspan="7">No publications listed for this selection yet. Teachers can add theirs through their profile.</td></tr></tbody></table></div>
 <p class="note" style="margin-top:12px">Compiled from teacher profiles and department pages: {len(pubs)} distinct publications. Profiles list about 265 publications in total but show only a selection, and many teachers list none, so this table is a starting point. In the live site each teacher and research scholar would add publications from their profile, with DOI links.</p>
-</div></section>'''
+</div></section>
+{X.explorer_script()}'''
     st = "Publications research papers journal conference " + " ".join(p["title"] + " " + p["venue"] for p in pubs)
     layout("publications.html", "Publications", body, "research", search_text=st)
 
@@ -1197,10 +1201,11 @@ def main():
         f.write(rcssmin.cssmin(css))
     with open(os.path.join(OUT, "assets", "main.js"), "w", encoding="utf-8") as f:
         f.write(rjsmin.jsmin(js))
-    with open(os.path.join(src, "assets", "ask.js"), encoding="utf-8") as f:            # "Ask Newman", loaded on demand
-        ask = f.read()
-    with open(os.path.join(OUT, "assets", "ask.js"), "w", encoding="utf-8") as f:
-        f.write(rjsmin.jsmin(ask))
+    for js_name in ("ask.js", "explore.js"):   # "Ask Newman", loaded on demand; the explore pages' script, loaded only on them
+        with open(os.path.join(src, "assets", js_name), encoding="utf-8") as f:
+            js_text = f.read()
+        with open(os.path.join(OUT, "assets", js_name), "w", encoding="utf-8") as f:
+            f.write(rjsmin.jsmin(js_text))
     with open(os.path.join(src, "assets", "a11y-init.js"), encoding="utf-8") as f:
         a11y = f.read()
     with open(os.path.join(OUT, "assets", "a11y-init.js"), "w", encoding="utf-8") as f:
@@ -1229,6 +1234,7 @@ def main():
     build_exams(); build_exam_notifications(); build_exam_calendar(); build_timetables(); build_exam_fees(); build_exam_applications(); build_exam_faq(); build_internal_evaluation()
     build_admissions(); build_iqac(); G.build_nirf(); G.build_rti(); G.build_tenders(); build_tenders_page(); build_campus(); build_facilities(); build_cells(); build_scholarships(); build_portals(); build_gallery()
     build_library(); build_alumni(); build_retired(); build_succession(); build_rank_holders(); build_achievements(); build_clubs(); build_news(); build_news_pages(); build_csv_notices(); build_insta_news(); build_insta_more(); build_notices()
+    X.build_programme_finder(); X.build_campus_tour()
     L.build_contact(); L.build_grievance(); B.build_notes(); L.build_privacy(); L.build_terms(); L.build_accessibility(); L.build_sitemap_page(); L.build_404()
     db_content.build_pages(B, sys.modules[__name__])
     import pages_profile_update; pages_profile_update.build(OUT, os.path.dirname(os.path.abspath(__file__)))   # teachers' profile form (personal links)

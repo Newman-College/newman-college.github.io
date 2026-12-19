@@ -261,6 +261,37 @@ def notices(departments=()):
     return out
 
 
+def _parse_day(s):
+    """A date typed in a free-text field ("14 February 2027", "14/02/2027", "2027-02-14"), or None."""
+    s = re.sub(r"\s+", " ", (s or "").strip().rstrip("."))
+    s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", s)
+    for fmt in ("%Y-%m-%d", "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y"):
+        try:
+            return datetime.datetime.strptime(s, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def upcoming_events(today=None, limit=6):
+    """Events whose date (or last day) is today or later, soonest first, for "Coming up" (college, 19 December 2026).
+    The page works out the countdown on the visitor's own date, and drops an event once it is over."""
+    today = today or datetime.date.today()
+    out = []
+    for it in items("event"):
+        try:
+            start = datetime.date.fromisoformat(it.get("event_date") or "")
+        except ValueError:
+            continue
+        end = _parse_day(_x(it, "end_date")) or start
+        end = max(end, start)
+        if end < today:
+            continue
+        out.append({"start": start.isoformat(), "end": end.isoformat(), "title": it["title"], "time": _x(it, "time"),
+                    "venue": _x(it, "venue"), "href": f"news/{it['slug']}.html", "slug": it["slug"]})
+    return sorted(out, key=lambda x: (x["start"], x["title"]))[:limit]
+
+
 def achievement_kind(it):
     aud = set(tags(it, "audience"))
     return next((k for a, k in AUDIENCE_TO_KIND if a in aud), "students")
