@@ -1,6 +1,6 @@
 /* Ask Newman — quick help for visitors (Newman College, 18 December 2026).
    It understands short questions and keywords in English, Malayalam and Manglish ("exam time table", "admission
-   last date", "physics hod", "പരീക്ഷ", "fees") and answers with the right pages, the latest notices and matching
+   last date", "physics hod", "പരീക്ഷ", "fees"), and English words typed in Malayalam letters ("മാത്സ്"), and answers with the right pages, the latest notices and matching
    pages from the site search. Everything runs in the visitor's browser on the site's own data (assets/ask-data.js,
    assets/search-index.js): nothing typed is sent anywhere, and it never makes up an answer. Loaded by main.js on the
    first click of an "Ask Newman" button. */
@@ -232,6 +232,137 @@
       + depts().html, links: [['Faculty directory', 'faculty.html']], heads: true };
   }
 
+  /* English words typed in Malayalam letters ("മാത്സ്", "ഫിസിക്സ്", "എക്സാം", "ബിഎസ്സി", "ബാനി ജോയ്"): each word is
+     spelt out in Latin letters and matched, by its consonants and the rough shape of its vowels, with the English
+     words Ask Newman knows (topics, departments, positions and the teachers' names). Letters said one by one become
+     the short form (ബിഎസ്സി: BSc). A few Malayalam names of departments are known by their meaning (ഗണിതം). */
+  var ML_DEPT = { 'ഗണിതം': 'mathematics', 'ഗണിതശാസ്ത്രം': 'mathematics', 'ഭൗതികശാസ്ത്രം': 'physics', 'ഊർജ്ജതന്ത്രം': 'physics', 'രസതന്ത്രം': 'chemistry', 'സസ്യശാസ്ത്രം': 'botany',
+    'ജന്തുശാസ്ത്രം': 'zoology', 'സാമ്പത്തികശാസ്ത്രം': 'economics', 'ധനതത്വശാസ്ത്രം': 'economics', 'വാണിജ്യം': 'commerce', 'വാണിജ്യശാസ്ത്രം': 'commerce', 'മനശ്ശാസ്ത്രം': 'psychology',
+    'മനഃശാസ്ത്രം': 'psychology', 'സ്ഥിതിവിവരശാസ്ത്രം': 'statistics', 'രാഷ്ട്രതന്ത്രം': 'political science', 'രാഷ്ട്രമീമാംസ': 'political science', 'കായികവിദ്യാഭ്യാസം': 'physical education',
+    'ജൈവസാങ്കേതികവിദ്യ': 'biotechnology' };
+  var ML_STOP = ['എന്ത്', 'എന്താണ്', 'എവിടെ', 'എപ്പോൾ', 'എപ്പോഴാണ്', 'എങ്ങനെ', 'എത്ര', 'ഉണ്ടോ', 'ആണ്', 'ആണോ', 'ആര്', 'ആരാ', 'ഇല്ലേ', 'വേണം', 'പറയൂ', 'പറയാമോ', 'അറിയണം', 'ഒന്ന്', 'ഒരു', 'ഏത്', 'ഏതാണ്', 'കിട്ടും', 'ചെയ്യാം', 'ചെയ്യണം', 'ഞാൻ', 'എനിക്ക്', 'നമ്മുടെ', 'ഇവിടെ', 'ഇത്', 'അത്', 'കോളേജ്', 'കോളേജിൽ', 'കോളേജിന്റെ', 'ന്യൂമാൻ'];
+  var ML_LETTERS = [['ഡബ്ല്യു', 'w'], ['സെഡ്', 'z'], ['എക്സ്', 'x'], ['ക്യു', 'q'], ['എച്ച്', 'h'], ['എഫ്', 'f'], ['എൽ', 'l'], ['എം', 'm'], ['എൻ', 'n'], ['എസ്', 's'], ['ആർ', 'r'], ['കോം', 'com'],
+    ['ബി', 'b'], ['സി', 'c'], ['ഡി', 'd'], ['ജി', 'g'], ['ജെ', 'j'], ['കെ', 'k'], ['പി', 'p'], ['ടി', 't'], ['യു', 'u'], ['വി', 'v'], ['വൈ', 'y'], ['ഐ', 'i'], ['ഓ', 'o'], ['ഒ', 'o'], ['ഇ', 'e'], ['എ', 'a']];
+  function mlLetters(w) {                       // "ബിഎസ്സി" → "bsc", "എച്ച്ഒഡി" → "hod"; null unless the whole word is letters
+    var out = '', i = 0, n = 0;
+    while (i < w.length) {
+      var hit = null;
+      for (var j = 0; j < ML_LETTERS.length; j++) if (w.indexOf(ML_LETTERS[j][0], i) === i && (!hit || ML_LETTERS[j][0].length > hit[0].length)) hit = ML_LETTERS[j];
+      if (!hit) return null;
+      out += hit[1]; i += hit[0].length; n++;
+    }
+    return n >= 2 ? out : null;
+  }
+  var ML_C = { 'ക': 'k', 'ഖ': 'k', 'ഗ': 'g', 'ഘ': 'g', 'ങ': 'ng', 'ച': 'ch', 'ഛ': 'ch', 'ജ': 'j', 'ഝ': 'j', 'ഞ': 'nj', 'ട': 't', 'ഠ': 't', 'ഡ': 'd', 'ഢ': 'd', 'ണ': 'n', 'ത': 'th', 'ഥ': 'th',
+    'ദ': 'd', 'ധ': 'd', 'ന': 'n', 'പ': 'p', 'ഫ': 'f', 'ബ': 'b', 'ഭ': 'b', 'മ': 'm', 'യ': 'y', 'ര': 'r', 'റ': 'r', 'ല': 'l', 'ള': 'l', 'ഴ': 'r', 'വ': 'v', 'ശ': 'sh', 'ഷ': 'sh', 'സ': 's', 'ഹ': 'h' };
+  var ML_V = { 'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ii', 'ഉ': 'u', 'ഊ': 'uu', 'ഋ': 'ru', 'എ': 'e', 'ഏ': 'ee', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'oo', 'ഔ': 'au' };
+  var ML_S = { 'ാ': 'aa', 'ി': 'i', 'ീ': 'ii', 'ു': 'u', 'ൂ': 'uu', 'ൃ': 'ru', 'െ': 'e', 'േ': 'ee', 'ൈ': 'ai', 'ൊ': 'o', 'ോ': 'oo', 'ൌ': 'au', 'ൗ': 'au' };
+  var ML_CH = { 'ൻ': 'n', 'ർ': 'r', 'ൽ': 'l', 'ൾ': 'l', 'ൺ': 'n', 'ൿ': 'k' };
+  function mlLatin(w) {
+    w = w.replace(/ന്റ/g, 'ന്ട').replace(/റ്റ/g, 'ട്ട');
+    var out = '';
+    for (var i = 0; i < w.length; i++) {
+      var c = w[i], nx = w[i + 1];
+      if (ML_C[c]) { out += ML_C[c]; if (nx === '്') i++; else if (ML_S[nx]) { out += ML_S[nx]; i++; } else out += 'a'; }
+      else if (ML_V[c]) out += ML_V[c];
+      else if (ML_CH[c]) out += ML_CH[c];
+      else if (c === 'ം') out += /^[kg]/.test(ML_C[nx] || '') ? 'n' : 'm';
+      else if (ML_S[c]) out += ML_S[c];
+    }
+    return out;
+  }
+  function phon(s, english) {                   // a rough key of how a word sounds, the same for "physics" and "fisiks"
+    s = String(s).toLowerCase().replace(/[^a-z]/g, '');
+    if (english) s = s.replace(/^ps/, 's').replace(/^kn/, 'n').replace(/(?:ss|s|t)ion/g, 'shan').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/x/g, 'ks').replace(/q/g, 'k')
+      .replace(/c(?=[eiy])/g, 's').replace(/g(?=[eiy])/g, 'j').replace(/w/g, 'v').replace(/([^aeiou])e$/, '$1');
+    return s.replace(/ch/g, 'k').replace(/c/g, 'k').replace(/sh/g, 's').replace(/z/g, 's').replace(/([kgtdpbj])h/g, '$1')
+      .replace(/[eiy]/g, 'i').replace(/[ou]/g, 'u').replace(/([aiu])v(?=[aiu])/g, '$1').replace(/(.)\1+/g, '$1');
+  }
+  function skel(p) { return p.replace(/[aiu]/g, '').replace(/(.)\1+/g, '$1'); }
+  function levFull(a, b) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  var HONOUR = { dr: 1, sr: 1, fr: 1, mr: 1, ms: 1, mrs: 1, prof: 1, rev: 1, capt: 1, smt: 1, sri: 1, lt: 1, msgr: 1 };
+  var MORE_WORDS = ['last', 'date', 'dates', 'time', 'table', 'list', 'form', 'forms', 'online', 'portal', 'class', 'classes', 'semester', 'student', 'students', 'teacher', 'teachers', 'staff',
+    'office', 'head', 'department', 'university', 'science', 'arts', 'open', 'start', 'apply', 'application', 'download', 'vacancy', 'interview', 'circular', 'meeting', 'report', 'festival',
+    'today', 'tomorrow', 'week', 'month', 'year', 'new', 'old', 'fee', 'photo', 'website', 'login', 'register', 'registration', 'quota', 'merit', 'list', 'seat', 'mark', 'grade', 'canteen', 'gallery'];
+  var VOC = null, VOC_N = -1, NAMES = [];
+  function vocab() {
+    var n = (window.SEARCH_INDEX || []).length;
+    if (VOC && VOC_N === n) return VOC;
+    var seen = {}, out = [];
+    NAMES = [];
+    var name = function (text) { var ws = norm(text).split(' ').filter(function (x) { return x.length >= 3 && !HONOUR[x]; }); if (ws.length > 1) NAMES.push(ws); add(text); };
+    var add = function (text) { norm(text).split(' ').forEach(function (x) { if (x.length >= 3 && /^[a-z]+$/.test(x) && !seen[x] && !STOP[x] && !HONOUR[x]) { seen[x] = 1; var p = phon(x, true); out.push([x, p, skel(p)]); } }); };
+    TOPICS.forEach(function (t) { t.k.forEach(function (k) { add(k.replace(/[~=]$/, '')); }); });
+    Object.keys(DEPT_ALIAS).forEach(add); (D.depts || []).forEach(function (d) { add(d.n); });
+    Object.keys(POSTS).forEach(add); Object.keys(CANON).forEach(function (k) { if (/^[a-z]/.test(k)) add(k); });
+    MORE_WORDS.forEach(add);
+    (D.roles || []).forEach(function (r) { add(r[0]); });
+    (D.depts || []).forEach(function (d) { if (d.h) name(d.h.n); });
+    (D.roles || []).forEach(function (r) { name(r[1]); });
+    (window.SEARCH_INDEX || []).forEach(function (it) { if (it.k === 'person') name(it.t); });
+    VOC = out; VOC_N = n;
+    return VOC;
+  }
+  var ML_KNOWN = null;
+  function mlKnown(w) {                         // a Malayalam word Ask Newman already understands (പരീക്ഷ, നോഡൽ, ടൈം ടേബിൾ)
+    if (!ML_KNOWN) {
+      ML_KNOWN = { pre: [], whole: {} };
+      TOPICS.forEach(function (t) { t.k.forEach(function (k) { k = norm(k.replace(/[~=]$/, '')); if (/[\u0d00-\u0d7f]/.test(k)) { if (k.indexOf(' ') > -1) k.split(' ').forEach(function (x) { ML_KNOWN.whole[x] = 1; }); else ML_KNOWN.pre.push(k); } }); });
+      Object.keys(CANON).concat(Object.keys(ROLE_NOISE)).forEach(function (k) { if (/[\u0d00-\u0d7f]/.test(k)) { if (k.indexOf(' ') > -1) k.split(' ').forEach(function (x) { ML_KNOWN.whole[x] = 1; }); else ML_KNOWN.pre.push(k); } });
+    }
+    return ML_KNOWN.whole[w] || ML_KNOWN.pre.some(function (k) { return w.indexOf(k) === 0; });
+  }
+  function mlWord(w) {
+    if (ML_DEPT[w]) return [ML_DEPT[w]];
+    if (ML_STOP.some(function (x) { return w.indexOf(x) === 0; })) return null;
+    var a = mlLetters(w);
+    if (a) return [a];
+    var p = phon(mlLatin(w)), k = skel(p);
+    if (p.length < 3 || !k) return null;
+    var best = [], bs = 9, lim = p.length <= 4 ? 1 : p.length <= 7 ? 2 : 3;
+    vocab().forEach(function (v) {
+      var dk = v[2] === k ? 0 : (k.length >= 4 && v[2].length >= 4 && Math.abs(k.length - v[2].length) <= 1 ? levFull(k, v[2]) : 9);
+      if (dk > 1) return;
+      var dp = levFull(p, v[1]);
+      if (dp > lim) return;
+      var sc = dk * 2 + dp;
+      if (sc < bs) { bs = sc; best = [v[0]]; } else if (sc === bs) best.push(v[0]);
+    });
+    return best.length ? best : null;           // the words that fit best; more than one when they sound alike ("bose", "bus")
+  }
+  function mlEnglish(raw) {                     // the question with English words typed in Malayalam letters written in English
+    var q = norm(raw);
+    if (!/[\u0d00-\u0d7f]/.test(q)) return raw;
+    var out = [], found = false;
+    q.split(' ').forEach(function (w) {
+      if (!/[\u0d00-\u0d7f]/.test(w)) { out.push([w]); found = true; return; }
+      var c = canon(w);
+      if (c !== w && /^[a-z]/.test(c)) { out.push([c]); found = true; return; }   // ഐക്യുഎസി → iqac, നോഡൽ → nodal
+      if (mlKnown(w)) { out.push([w]); found = true; return; }
+      var e = mlWord(w);
+      if (e) { out.push(e); found = true; }
+    });
+    if (!found) return raw;                     // words it cannot read are left out, unless it can read none of them
+    // where two words sound alike, the one that makes a name with the other words of the question ("boney bose")
+    var firsts = out.map(function (c) { return c[0]; });
+    return out.map(function (c, i) {
+      if (c.length === 1) return c[0];
+      for (var j = 0; j < c.length; j++) {
+        if (NAMES.some(function (nm) { return nm.indexOf(c[j]) > -1 && firsts.some(function (f, k) { return k !== i && nm.indexOf(f) > -1 || out[k] && k !== i && out[k].some(function (g) { return nm.indexOf(g) > -1; }); }); })) return c[j];
+      }
+      return c[0];
+    }).join(' ');
+  }
+
   /* answers that are built from the data */
   function programmes() {
     var ug = [], pg = [];
@@ -422,6 +553,12 @@
 
   function ask(raw) {
     bubble('me', esc(raw));
+    // English words in Malayalam letters are read against the words Ask Newman knows, teachers' names included
+    if (/[\u0d00-\u0d7f]/.test(raw) && !window.SEARCH_INDEX) { index().then(function () { answer(raw); }); return; }
+    answer(raw);
+  }
+  function answer(asked) {
+    var raw = mlEnglish(asked);
     var q = norm(raw), words = q.split(' ');
     var tops = topicsFor(q, words), dept = deptFor(q, words), html = '', used = false;
     var role = roleAnswer(q, dept);
@@ -481,6 +618,7 @@
   function open(btn) {
     opener = btn || document.activeElement; data();
     if (!panel) build();
+    index(); sections();                          // fetched now, so the first answer needs no wait
     panel.classList.add('open'); document.documentElement.classList.add('ask-open');
     setTimeout(function () { input.focus(); }, 30);
   }
@@ -489,5 +627,6 @@
     panel.classList.remove('open'); document.documentElement.classList.remove('ask-open');
     if (opener && opener.focus) opener.focus();
   }
-  window.AskNewman = { open: open, close: close, ask: function (q) { open(); ask(q); } };
+  // read: how a question is read (English words in Malayalam letters written in English), for the tests
+  window.AskNewman = { open: open, close: close, ask: function (q) { open(); ask(q); }, read: function (q) { data(); return mlEnglish(q); } };
 })();
