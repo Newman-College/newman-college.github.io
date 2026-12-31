@@ -25,6 +25,7 @@ def build(OUT, src):
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/profile-update.css">
 <link rel="stylesheet" href="assets/profile-preview.css">
+<script src="assets/a11y-init.js"></script>
 <script type="module" src="assets/profile-update.js"></script>
 </head>
 <body class="pu-body" data-root="">

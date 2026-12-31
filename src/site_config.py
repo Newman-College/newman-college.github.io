@@ -49,3 +49,10 @@ PLACEHOLDER = "To be added"
 SUPABASE_URL = "https://nrwhjgchjqepxkigjajm.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fLyrFSK0YoFm3jXkUbrPFQ_K2B3koBi"
 SUPABASE_BUCKET = "site-files"
+
+# What the website's pages may load and where they may send data: sent as a header where the host allows it
+# (src/pages_legal.py) and put inside every page (tools/security_tags.py).
+CSP = ("default-src 'self'; img-src 'self' data: blob: https://newmancollege.ac.in https://www.newmancollege.ac.in https://i.ytimg.com https://nrwhjgchjqepxkigjajm.supabase.co; "
+       "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' https://nrwhjgchjqepxkigjajm.supabase.co; "
+       "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; "
+       "form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests")

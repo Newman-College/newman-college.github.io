@@ -240,7 +240,10 @@ def build_404():
     layout("404.html", "Page not found", body, "", search_text="", root="/")
 
 
-# ---------------------------------------------------------------- server files
+# ---------------------------------------------------------------- server files (the Content-Security-Policy is in site_config.py)
+from site_config import CSP
+
+
 def write(name, text):
     path = os.path.join(OUT, name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -248,10 +251,6 @@ def write(name, text):
         f.write(text)
 
 
-CSP = ("default-src 'self'; img-src 'self' data: blob: https://newmancollege.ac.in https://www.newmancollege.ac.in https://i.ytimg.com https://nrwhjgchjqepxkigjajm.supabase.co; "
-       "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' https://nrwhjgchjqepxkigjajm.supabase.co; "
-       "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; "
-       "form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests")
 HEADERS = [("Strict-Transport-Security", "max-age=31536000"),
            ("X-Content-Type-Options", "nosniff"),
            ("Referrer-Policy", "strict-origin-when-cross-origin"),
