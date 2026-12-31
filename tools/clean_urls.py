@@ -19,7 +19,7 @@ ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.pat
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 from site_config import SITE_URL  # noqa: E402
 
-OWN_HOSTS = {SITE_URL.split("://", 1)[1].split("/")[0], "newman-college.github.io"}
+OWN_HOSTS = {SITE_URL.split("://", 1)[1].split("/")[0], "newmancollege.ac.in", "www.newmancollege.ac.in", "newman-college.github.io"}
 STAY = {"index.html", "404.html"}
 # NEWMAN_NO_FORWARD=1 leaves no page at the old addresses: for a host that sends about.html to about/ by itself
 # (Cloudflare Pages does), where a page at about.html would stand in the way.

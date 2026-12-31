@@ -17,10 +17,11 @@ FORMS
 import os
 
 PRODUCTION = os.environ.get("NEWMAN_STAGING", "") == ""
-SITE_URL = os.environ.get("NEWMAN_SITE_URL", "https://newmancollege.ac.in").rstrip("/")
+SITE_URL = os.environ.get("NEWMAN_SITE_URL", "https://www.newmancollege.ac.in").rstrip("/")
 # The college domain GitHub Pages serves the site on. Leave empty until switch day: while it is empty the site stays at
-# newman-college.github.io. On switch day set it to "newmancollege.ac.in" (the build then writes the CNAME file that
-# GitHub Pages needs; without it every build would remove the domain again).
+# newman-college.github.io. On switch day set it to "www.newmancollege.ac.in", the main address chosen on 31 December
+# 2026 (GitHub then sends newmancollege.ac.in on to it). The build writes the CNAME file that GitHub Pages needs; without
+# it every build would remove the domain again.
 CUSTOM_DOMAIN = os.environ.get("NEWMAN_CUSTOM_DOMAIN", "")
 SITE_NAME = "Newman College, Thodupuzha"
 DEFAULT_DESCRIPTION = ("Newman College, Thodupuzha: the first institution of higher education in Idukki district, Kerala. "
