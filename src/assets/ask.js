@@ -13,7 +13,9 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function href(u) { return root + String(u).replace(/(^|\/)index\.html/, '$1').replace(/\.html(?=#|$)/, '/'); }
-  function norm(s) { return String(s).toLowerCase().normalize('NFC').replace(/[’'`]/g, '').replace(/[^\p{L}\p{M}\p{N}+\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  // Malayalam typed the older way (a virama and a zero-width joiner for ൻ ർ ൽ ൾ ൺ) is turned into the letters used today
+  var CHILLU = { 'ന്\u200d': 'ൻ', 'ര്\u200d': 'ർ', 'ല്\u200d': 'ൽ', 'ള്\u200d': 'ൾ', 'ണ്\u200d': 'ൺ' };
+  function norm(s) { return String(s).toLowerCase().normalize('NFC').replace(/[നരലളണ]്\u200d/g, function (c) { return CHILLU[c]; }).replace(/[\u200c\u200d]/g, '').replace(/[’'`]/g, '').replace(/[^\p{L}\p{M}\p{N}+\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
   function fmt(d) { var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function lev(a, b) {                      // edit distance with swapped letters counted once ("hostle", "admision")
     if (Math.abs(a.length - b.length) > 1) return 2;
@@ -161,6 +163,75 @@
   // "history" is a department, but "history of the college" and "oral history" are not about it
   function notHistory(d, q) { return d && norm(d.n) === 'history' && /\b(college|newman|founded|founder|oral|idukki|1964)\b/.test(q) ? null : d; }
 
+  /* positions: who is the IQAC Coordinator, the MGU-UGP Nodal Officer, a convener or a head of department
+     (ASK_DATA.roles: [position, name, page, department]). A question about a position names one of the words below. */
+  var CANON = { officers: 'officer', ofcr: 'officer', coordinators: 'coordinator', coordinater: 'coordinator', cordinator: 'coordinator', coodinator: 'coordinator', convenor: 'convener', conveners: 'convener', convenors: 'convener',
+    directors: 'director', secretaries: 'secretary', editors: 'editor', chairperson: 'chairman', chair: 'chairman', advisor: 'adviser', hod: 'head', hods: 'head', heads: 'head', principals: 'principal',
+    fyugp: 'ugp', fyup: 'ugp', fyug: 'ugp', ugp: 'ugp',
+    'നോഡൽ': 'nodal', 'ഓഫീസർ': 'officer', 'ഓഫീസറ്': 'officer', 'കോർഡിനേറ്റർ': 'coordinator', 'കോഓർഡിനേറ്റർ': 'coordinator', 'കോ ഓർഡിനേറ്റർ': 'coordinator', 'കൺവീനർ': 'convener', 'ഡയറക്ടർ': 'director',
+    'സെക്രട്ടറി': 'secretary', 'മേധാവി': 'head', 'എച്ച്ഒഡി': 'head', 'വൈസ്': 'vice', 'പ്രിൻസിപ്പൽ': 'principal', 'ഐക്യുഎസി': 'iqac', 'എൻഎസ്എസ്': 'nss', 'എൻസിസി': 'ncc' };
+  var POSTS = { officer: 1, nodal: 1, coordinator: 1, convener: 1, director: 1, secretary: 1, editor: 1, chairman: 1, adviser: 1, superintendent: 1, principal: 1, vice: 1, bursar: 1, warden: 1, incharge: 1, controller: 1, head: 1 };
+  // words that say nothing about which position ("who is the iqac coordinator", "nodal officer aaranu", "… phone number")
+  var ROLE_NOISE = { name: 1, sir: 1, madam: 1, mam: 1, teacher: 1, person: 1, phone: 1, number: 1, contact: 1, email: 1, mail: 1, now: 1, current: 1, present: 1, our: 1, aara: 1, aaranu: 1, aranu: 1, ara: 1, aaru: 1,
+    'ആരാണ്': 1, 'ആര്': 1, 'ആരാ': 1, 'ആരെന്ന്': 1, 'ആരാണ്?': 1 };
+  function roleText(q) {          // the same spellings for a question and a position: "co ordinator", "in charge", "head of department"
+    return (' ' + q + ' ').replace(/ co ordinat/g, ' coordinat').replace(/ in charge /g, ' incharge ').replace(/ (?:four|4) ?years? (?:ug|undergraduate)(?: programme| program| honours)? /g, ' ugp ')
+      .replace(/ കോ ഓർഡിനേറ്റർ /g, ' കോർഡിനേറ്റർ ').replace(/ head of (?:the )?departments? /g, ' head ').trim();
+  }
+  function roleWords(q) {
+    return roleText(q).split(' ').map(canon).filter(function (w, i, A) { return w && !STOP[w] && !ROLE_NOISE[w] && (w.length > 1) && A.indexOf(w) === i; });
+  }
+  function canon(w) {
+    if (CANON[w]) return CANON[w];
+    if (/^[a-z0-9+]+$/.test(w)) return w;
+    for (var k in CANON) if (!/^[a-z]/.test(k) && k.indexOf(' ') < 0 && w.indexOf(k) === 0) return CANON[k];   // Malayalam endings: "ഓഫീസറെ"
+    for (var n in ROLE_NOISE) if (!/^[a-z]/.test(n) && w.indexOf(n) === 0) return n;
+    return w;
+  }
+  function tokMatch(w, t) {
+    if (w === t) return true;
+    if (w.length >= 5 && t.length >= 5 && w[0] === t[0] && lev(w, t) <= 1) return true;   // "cordinator", "conveenor"
+    return w.length >= 4 && t.indexOf(w) === 0;                                            // "coord", "superint"
+  }
+  var ROLES_T = null;
+  function rolesData() {
+    if (!ROLES_T) ROLES_T = (D.roles || []).map(function (r, i) { return { r: r, i: i, t: roleText(norm(r[0])).split(' ').map(canon) }; });
+    return ROLES_T;
+  }
+  function roleAnswer(q, dept) {
+    var qw = roleWords(q);
+    if (!qw.some(function (w) { return POSTS[w]; })) return null;
+    if (qw.indexOf('head') > -1) qw = qw.filter(function (w) { return !/^dep(?:t|ts|artment|artments)$/.test(w); });   // "heads of departments"
+    if (dept && qw.indexOf('head') > -1) return null;                    // the head of a department: the department's answer
+    if (qw.length === 1 && qw[0] === 'principal') return null;          // the Principal has an answer of its own
+    var deptWords = dept ? norm(dept.n).split(' ') : [];
+    var rest = qw.filter(function (w) { return deptWords.indexOf(w) < 0 || !dept; });
+    if (rest.length === 1 && rest[0] === 'head') return headsAnswer();
+    var fits = function (words) {
+      return rolesData().filter(function (x) { return words.every(function (w) { return x.t.some(function (t) { return tokMatch(w, t); }); }); });
+    };
+    var found = fits(qw), named = qw.filter(function (w) { return !POSTS[w]; });
+    if (!found.length && named.length) found = fits(named);              // "fyugp coordinator": the positions about the FYUGP
+    if (!found.length) return null;
+    // with a name in the question, the closest position first ("IQAC Coordinator"); otherwise the college officers and
+    // the offices on teachers' cards first, as the data lists them ("nodal officer": the MGU-UGP Nodal Officer)
+    found.sort(named.length ? function (a, b) { return (a.t.length - b.t.length) || (a.i - b.i); } : function (a, b) { return a.i - b.i; });
+    var groups = [], by = {};
+    found.forEach(function (x) { var k = x.r[0]; if (!by[k]) { by[k] = { role: k, people: [] }; groups.push(by[k]); } by[k].people.push(x.r); });
+    var shown = groups.slice(0, 6), more = groups.length - shown.length;
+    var who = function (g) { return g.people.map(function (p) { return '<a href="' + href(p[2]) + '">' + esc(p[1]) + '</a>' + (p[3] ? ' (' + esc(p[3].replace(/\s*\((.*)\)$/, ', $1')) + ')' : ''); }).join(', '); };
+    var html = shown.length === 1 ? '<p><b>' + esc(shown[0].role) + '</b>: ' + who(shown[0]) + '</p>'
+      : '<ul class="ask-list">' + shown.map(function (g) { return '<li><b>' + esc(g.role) + '</b>: ' + who(g) + '</li>'; }).join('') + '</ul>'
+        + (more > 0 ? '<p>' + more + ' more on the Committees and cells page.</p>' : '');
+    return { html: html, links: [['College officers', 'administration.html#officers'], ['Committees and cells', 'governance/committees.html']] };
+  }
+  function headsAnswer() {
+    var L = (D.depts || []).filter(function (d) { return d.h; });
+    return { html: '<p>Each department\'s head is on its page. Choose a department, or open the list.</p><details class="ask-more"><summary>Heads of the departments</summary><ul class="ask-list">'
+      + L.map(function (d) { return '<li>' + esc(d.n) + ': <a href="' + href(d.h.u) + '">' + esc(d.h.n) + '</a></li>'; }).join('') + '</ul></details>'
+      + depts().html, links: [['Faculty directory', 'faculty.html']], heads: true };
+  }
+
   /* answers that are built from the data */
   function programmes() {
     var ug = [], pg = [];
@@ -194,10 +265,12 @@
     return { html: '<p>' + esc(c.address || '') + '</p><p>Phone: ' + tel + '<br>E-mail: <a href="mailto:' + esc(c.email || '') + '">' + esc(c.email || '') + '</a></p>',
       links: [['Contact and directions', 'contact.html'], ['Send an enquiry', 'contact.html#enquiry']] };
   }
-  function deptAnswer(d) {
+  function deptAnswer(d, head) {
     var progs = (d.p || []).map(function (p) { return esc(p[1]); });
-    return { html: '<p><b>' + esc(d.n) + '</b>' + (progs.length ? ': ' + progs.join(', ') + '.' : '.') + '</p>'
-      + (d.h ? '<p>Head of the Department: <a href="' + href(d.h.u) + '">' + esc(d.h.n) + '</a></p>' : ''),
+    var about = '<p><b>' + esc(d.n) + '</b>' + (progs.length ? ': ' + progs.join(', ') + '.' : '.') + '</p>';
+    if (head && d.h) return { html: '<p>The Head of the Department of ' + esc(d.n) + ' is <a href="' + href(d.h.u) + '">' + esc(d.h.n) + '</a>' + (/\.$/.test(d.h.n) ? '' : '.') + '</p>' + about,
+      links: [['Department of ' + d.n, d.u], ['Teachers', d.u + '#faculty']] };
+    return { html: about + (d.h ? '<p>Head of the Department: <a href="' + href(d.h.u) + '">' + esc(d.h.n) + '</a></p>' : ''),
       links: [['Department of ' + d.n, d.u], ['Teachers', d.u + '#faculty'], ['Research', d.u + '#research']] };
   }
   function noticeList(key) {
@@ -351,7 +424,15 @@
     bubble('me', esc(raw));
     var q = norm(raw), words = q.split(' ');
     var tops = topicsFor(q, words), dept = deptFor(q, words), html = '', used = false;
-    if (dept) { var a = deptAnswer(dept); html += a.html + links(a.links); used = true; }
+    var role = roleAnswer(q, dept);
+    if (role) {
+      html += role.html + links(role.links); used = true;
+      // the position answers the question: only a topic that fits strongly as well, and none about the Principal,
+      // the departments or the programmes ("nodal officer" is not the office, "fyugp nodal officer" not the programmes)
+      tops = tops.filter(function (x) { return x.s >= 2 && x.t.fn !== principal && x.t.fn !== depts && x.t.fn !== programmes; }).slice(0, 1);
+      if (!role.heads) dept = null;
+    }
+    if (dept) { var a = deptAnswer(dept, roleWords(q).indexOf('head') > -1); html += a.html + links(a.links); used = true; }
     if (dept) tops = tops.filter(function (x) { return x.t.fn !== depts && x.t.fn !== programmes; });   // the department answer covers these
     tops.slice(0, dept ? 1 : 2).forEach(function (x, i) {
       if (i === 1 && x.s < tops[0].s) return;                 // a second topic only when it fits as well as the first

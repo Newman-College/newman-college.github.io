@@ -2361,6 +2361,53 @@ ASK_NOTICES = {}   # filled by build_home: the notices the assistant can list
 OFFICE_HOURS = "9.30 am to 4.30 pm, with a break from 12.30 to 1.15 pm"   # the college office; shown on Administration and by Ask Newman
 
 
+def ask_roles():
+    """Who holds which position, for "Ask Newman" (31 December 2026): the college officers (ADMIN_OFFICERS), the offices
+    on teachers' cards (MGU-UGP Nodal Officer, NSS Programme Officer, Research Director) and every teacher's college
+    roles (the Handbook's Task Force, or as edited in the admin). Each is [position, name, page, department]; a
+    teacher's page is their profile, anyone else's the Administration page. The heads of departments are in "depts"."""
+    from data_pages import ADMIN_OFFICERS
+    teachers = {}
+    for s in ORDER:
+        for f in DEPARTMENTS[s]["faculty"]:
+            sl = fac_slug(f["name"])
+            if sl and sl not in teachers:
+                teachers[sl] = (f, DEPARTMENTS[s]["name"])
+    out, seen = [], set()
+    def add(role, name, sl=None):
+        role = re.sub(r"\s+", " ", str(role)).strip(" ,;.")
+        if not role:
+            return
+        sl = sl or _BYKEY.get(_nk(re.sub(r"\s*\(.*?\)", "", name)))
+        if sl in teachers:
+            f, dept = teachers[sl]
+            row = [role, f["name"], f"faculty/{sl}.html", dept]
+        else:
+            row = [role, name, "administration.html#officers", ""]
+        # the same position written two ways is one: "Programme Officer, NSS" and "NSS Programme Officer",
+        # "State Public Information Officer (RTI)" and "State Public Information Officer"
+        key = (frozenset(re.findall(r"[a-z0-9]+", re.sub(r"\(.*?\)", "", role.lower()))), row[2] if sl in teachers else name)
+        if key not in seen:
+            seen.add(key)
+            out.append(row)
+    for roles, name in ADMIN_OFFICERS:
+        if roles == "Principal":
+            out.append(["Principal", PRINCIPAL["name"], "administration.html#principal", ""])
+            seen.add((frozenset(["principal"]), PRINCIPAL["name"]))
+            continue
+        for r in roles.split(";"):
+            add(r, name)
+    for sl, (f, dept) in teachers.items():
+        for part in f.get("desig", "").split("·")[1:]:
+            part = part.strip()
+            if part and part != "Research Guide":
+                add(part, f["name"], sl)
+    for sl in teachers:
+        for r in (FPROF.get(sl) or {}).get("college_roles") or []:
+            add(r, teachers[sl][0]["name"], sl)
+    return out
+
+
 def build_ask_data():
     """Data for "Ask Newman", the site's quick-help assistant (assets/ask.js, 18 December 2026): the latest notices,
     the departments and their programmes, and the college's contact details. It runs in the visitor's browser on
@@ -2371,7 +2418,7 @@ def build_ask_data():
         return {"n": h, "u": f"faculty/{fac_slug(h)}.html"} if h else None
     depts = [{"n": DEPARTMENTS[s]["name"], "u": f"departments/{s}.html",
               "p": [[lvl, name] for lvl, name, *_ in DEPARTMENTS[s]["programmes"]], "h": head(s)} for s in ORDER]
-    data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts,
+    data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts, "roles": ask_roles(),
             "principal": {"n": PRINCIPAL["name"], "u": "administration.html#principal"},
             "contact": {"phones": COLLEGE["phones"], "email": COLLEGE["email"], "address": COLLEGE["address"], "hours": OFFICE_HOURS},
             "built": datetime.date.today().isoformat()}
