@@ -1866,3 +1866,14 @@ html.ask-open .ask-fab{display:none}
 .rx-bar.old .rx-y{left:0;transform:none}
 @media (max-width:900px){.tour.js .tour-nav{padding-right:80px}.tour-pos{white-space:nowrap}}
 @media (max-width:480px){.nx-name{display:none}}
+
+/* Pictures of the posters and PDFs attached to notices (31 December 2026) */
+.notice li.has-thumb{grid-template-columns:62px 1fr auto}
+.nthumb{align-self:start;display:block;line-height:0}
+.nthumb img{display:block;height:64px;width:auto;max-width:88px;object-fit:contain;border-radius:6px;background:#fff;box-shadow:0 2px 8px rgba(10,18,60,.28),0 0 0 1px rgba(255,255,255,.55)}
+.nthumb:hover img{box-shadow:0 4px 14px rgba(10,18,60,.36),0 0 0 2px #fff}
+.npost{margin:18px 0 6px;max-width:480px}
+.npost a{display:inline-block;line-height:0;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-2);border:1px solid var(--line-2);background:#fff}
+.npost img{display:block;max-width:100%;height:auto}
+.npost figcaption{margin-top:8px;font-size:.84rem;color:var(--muted)}
+@media (max-width:640px){.nthumb img{height:52px;max-width:72px}}

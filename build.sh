@@ -6,6 +6,8 @@
 set -e
 cd "$(dirname "$0")"
 if [ "$1" = "staging" ]; then export NEWMAN_STAGING=1; fi
+# pypdfium2 draws the first page of a PDF attached to a notice (src/notice_thumbs.py); without it a PDF notice has no picture
+python3 -c "import pypdfium2" 2>/dev/null || python3 -m pip install --quiet --disable-pip-version-check "pypdfium2==5.15.2" 2>/dev/null || echo "pypdfium2 could not be installed: PDF notices get no picture."
 python3 src/pages_v4.py
 python3 tools/polish_site.py site
 python3 tools/clean_urls.py site

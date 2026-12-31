@@ -1166,6 +1166,9 @@ def recruiter_tile(name):
     return f'<span class="rec">{e(name)}</span>'
 
 
+NOTICE_THUMBS = {}   # slug: pictures of the notice's poster or PDF, filled by pages_v4.main (notice_thumbs.py)
+
+
 def events_band(evs, heading="Coming up", more=True):
     """Upcoming events from the admin, with a countdown and "Add to calendar" (main.js); nothing when there are none."""
     if not evs:
@@ -1195,7 +1198,15 @@ def events_band(evs, heading="Coming up", more=True):
 
 def build_home():
     def nli(d, t, href, sample=False):
-        return f'<li><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{"<span class=s>Sample</span>" if sample else ""}</li>'
+        m = re.match(r"news/([^/]+)\.html$", href)
+        th = NOTICE_THUMBS.get(m.group(1)) if m else None
+        pic = ""
+        if th:   # a small picture of the poster or PDF (notice_thumbs.py); shown at half its size for sharp screens
+            src, w, h = th["s"]
+            pic = (f'<a class="nthumb" href="{{R}}{href}" tabindex="-1" aria-hidden="true"><img src="{{R}}{src}" width="{w // 2}" height="{h // 2}" '
+                   f'alt="" loading="lazy" decoding="async"></a>')
+        return (f'<li{" class=has-thumb" if pic else ""}><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>'
+                f'{"<span class=s>Sample</span>" if sample else ""}{pic}</li>')
     nslug = lambda u: re.sub(r"^/news-events/([^/]+)/?$", r"\1", u)
     import content_notices
     _csv = content_notices.load(set(ORDER))

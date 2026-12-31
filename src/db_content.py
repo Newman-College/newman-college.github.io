@@ -193,6 +193,22 @@ def extra(it):
     return x if isinstance(x, dict) else {}
 
 
+def notice_files():
+    """{slug: (storage path, public address)} of the first photograph or PDF attached to each notice from the admin,
+    for its pictures (notice_thumbs.py)."""
+    out = {}
+    for it in items():
+        if it.get("kind") not in NOTICE_CATEGORY:
+            continue
+        for f in it.get("files") or []:
+            path = f.get("path", "") if isinstance(f, dict) else ""
+            u = storage_url(path)
+            if u and not path.startswith("https://"):
+                out[it["slug"]] = (path, u)
+                break
+    return out
+
+
 def _x(it, key):
     v = extra(it).get(key)
     return "" if v is None else str(v).strip()

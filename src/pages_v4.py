@@ -200,7 +200,15 @@ def _insta_page(d, sl, t, txt, c, ig, extra="", label="View the post on Instagra
 def build_csv_notices():
     for n in CSV_NOTICES:
         dep = f'<p><a href="{{R}}departments/{n["dept"]}.html">{e(DEPARTMENTS[n["dept"]]["title"])}</a></p>' if n["dept"] else ""
-        lab = "Download the notice (PDF)" if n["link"].lower().endswith(".pdf") else "Full details ↗"
+        low = n["link"].lower()
+        is_pdf, is_pic = low.endswith(".pdf"), low.endswith((".jpg", ".jpeg", ".png", ".webp"))
+        lab = "Download the notice (PDF)" if is_pdf else "Open the poster ↗" if is_pic else "Full details ↗"
+        th = B.NOTICE_THUMBS.get(n["slug"])
+        if th:   # the poster or the PDF's first page, opening the file itself (notice_thumbs.py)
+            src, w, h = th["m"]
+            dep = (f'<figure class="npost"><a href="{e(n["link"])}" target="_blank" rel="noopener"><img src="{{R}}{src}" width="{w // 2 if w > 480 else w}" '
+                   f'height="{h // 2 if w > 480 else h}" alt="{"The notice" if is_pdf else "The poster"}: {e(n["title"])}" loading="lazy" decoding="async"></a>'
+                   f'<figcaption>{"The full PDF opens in a new tab" if is_pdf else "The full poster opens in a new tab"}</figcaption></figure>') + dep
         _insta_page(n["date"], n["slug"], n["title"], n["text"], n["category"], n["link"], dep, lab)
 
 def build_insta_more():
@@ -1219,6 +1227,8 @@ def main():
     if os.path.isfile(os.path.join(src, "assets", "icons", "favicon.ico")):
         shutil.copy(os.path.join(src, "assets", "icons", "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     db_content.apply(B, sys.modules[__name__])   # teachers, profiles, staff and items from the admin panel, if a snapshot exists
+    import notice_thumbs                          # pictures of the posters and PDFs attached to notices
+    B.NOTICE_THUMBS.update(notice_thumbs.make(OUT, db_content.notice_files()))
     B.mark_research_guides()                     # "Research Guide" on the cards of every teacher named as a guide
     _allpubs = collect_pubs()
     for s in ORDER:
