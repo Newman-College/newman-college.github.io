@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /profile-update/
 
-Sitemap: https://newmancollege.ac.in/sitemap.xml
+Sitemap: https://www.newmancollege.ac.in/sitemap.xml
