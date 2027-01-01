@@ -197,19 +197,33 @@ def _insta_page(d, sl, t, txt, c, ig, extra="", label="View the post on Instagra
 <aside class="card"><h3>Latest notices</h3><ul class="ann">{"".join([f'<li><div class="date"><b>{fmt_date(d2)[0]}</b><span>{fmt_date(d2)[1]}</span></div><div><a href="{{R}}{u2}">{e(t2)}</a></div></li>' for d2, c2, t2, u2, s2 in all_notices() if not s2 and u2 != f"news/{sl}.html"][:6])}</ul></aside></div></section>'''
     layout(f"news/{sl}.html", t, body, "notices", search_text=t + " " + txt)
 
+def _notice_pictures(n):
+    """Every photograph, and the first page of every PDF, attached to a notice; each opens the file itself (notice_thumbs.py)."""
+    got = [(k, B.NOTICE_THUMBS[k]["m"]) for k in [n["slug"]] + sorted(k for k in B.NOTICE_FILES if isinstance(k, tuple) and k[0] == n["slug"]) if k in B.NOTICE_THUMBS]
+    def fig(k, src, w, h, alt):
+        half = w > 480
+        return (f'<a href="{e(B.NOTICE_FILES[k][1])}" target="_blank" rel="noopener"><img src="{{R}}{src}" width="{w // 2 if half else w}" '
+                f'height="{h // 2 if half else h}" alt="{alt}: {e(n["title"])}" loading="lazy" decoding="async"></a>')
+    pdf = lambda k: B.NOTICE_FILES[k][0].lower().endswith(".pdf")
+    if not got:
+        return "", 0
+    if len(got) == 1:
+        k, m = got[0]
+        return (f'<figure class="npost">{fig(k, *m, "The notice" if pdf(k) else "The poster")}'
+                f'<figcaption>{"The full PDF opens in a new tab" if pdf(k) else "The full poster opens in a new tab"}</figcaption></figure>'), 1
+    return ('<figure class="npost many"><div>' + "".join(fig(k, *m, f'{"Document" if pdf(k) else "Photograph"} {i} of {len(got)}') for i, (k, m) in enumerate(got, 1))
+            + '</div><figcaption>Each opens in full in a new tab</figcaption></figure>'), len(got)
+
 def build_csv_notices():
     for n in CSV_NOTICES:
-        dep = f'<p><a href="{{R}}departments/{n["dept"]}.html">{e(DEPARTMENTS[n["dept"]]["title"])}</a></p>' if n["dept"] else ""
+        deps = n.get("depts") or ([n["dept"]] if n["dept"] else [])
+        dep = "<p>" + " · ".join(f'<a href="{{R}}departments/{d}.html">{e(DEPARTMENTS[d]["title"])}</a>' for d in deps) + "</p>" if deps else ""
         low = n["link"].lower()
         is_pdf, is_pic = low.endswith(".pdf"), low.endswith((".jpg", ".jpeg", ".png", ".webp"))
         lab = "Download the notice (PDF)" if is_pdf else "Open the poster ↗" if is_pic else "Full details ↗"
-        th = B.NOTICE_THUMBS.get(n["slug"])
-        if th:   # the poster or the PDF's first page, opening the file itself (notice_thumbs.py)
-            src, w, h = th["m"]
-            dep = (f'<figure class="npost"><a href="{e(n["link"])}" target="_blank" rel="noopener"><img src="{{R}}{src}" width="{w // 2 if w > 480 else w}" '
-                   f'height="{h // 2 if w > 480 else h}" alt="{"The notice" if is_pdf else "The poster"}: {e(n["title"])}" loading="lazy" decoding="async"></a>'
-                   f'<figcaption>{"The full PDF opens in a new tab" if is_pdf else "The full poster opens in a new tab"}</figcaption></figure>') + dep
-        _insta_page(n["date"], n["slug"], n["title"], n["text"], n["category"], n["link"], dep, lab)
+        pics, count = _notice_pictures(n)
+        link = "" if is_pic and count > 1 else n["link"]      # several photographs: each one opens itself
+        _insta_page(n["date"], n["slug"], n["title"], n["text"], n["category"], link, pics + dep, lab)
 
 def build_insta_more():
     for d, sl, t, txt, c, code, s in INSTA_MORE:
@@ -1235,7 +1249,8 @@ def main():
         shutil.copy(os.path.join(src, "assets", "icons", "favicon.ico"), os.path.join(OUT, "favicon.ico"))
     db_content.apply(B, sys.modules[__name__])   # teachers, profiles, staff and items from the admin panel, if a snapshot exists
     import notice_thumbs                          # pictures of the posters and PDFs attached to notices
-    B.NOTICE_THUMBS.update(notice_thumbs.make(OUT, db_content.notice_files()))
+    B.NOTICE_FILES.update(db_content.notice_files())
+    B.NOTICE_THUMBS.update(notice_thumbs.make(OUT, B.NOTICE_FILES))
     B.mark_research_guides()                     # "Research Guide" on the cards of every teacher named as a guide
     _allpubs = collect_pubs()
     for s in ORDER:

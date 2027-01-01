@@ -120,6 +120,6 @@ def make(site_dir, files, log=print):
                 failed.append(f"{path} ({type(err).__name__})")
                 continue
         result[key] = {s: (f"{OUT}/{n}".replace(os.sep, "/"),) + _dims(os.path.join(out_dir, n)) for s, n in names.items()}
-    log(f"notice pictures: {len(result)} notices ({made} new, {copied} copied from the last build)"
+    log(f"notice pictures: {len(result)} files ({made} new, {copied} copied from the last build)"
         + (f"; could not read {len(failed)}: {', '.join(failed[:5])}" if failed else ""))
     return result

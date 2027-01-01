@@ -639,6 +639,7 @@ for _a in ACHIEVEMENTS:
             if re.search(_pat, _txt): _a["club"] = _sl; break
 # Achievements entered in the admin panel (db_content.py; none when there is no database snapshot)
 import db_content as _DB
+import student_classes
 ACHIEVEMENTS.extend(_DB.achievements(set(DEPARTMENTS), set(CLUB_NAME)))
 def club_achievements(slug):
     return [a for a in ACHIEVEMENTS if a.get("club") == slug or slug in a.get("clubs", ())]
@@ -647,7 +648,13 @@ ACHIEVEMENTS.sort(key=lambda a: a["date"], reverse=True)
 ACH_NAMES = {"institutional": "Institutional", "faculty": "Faculty", "students": "Students", "sports": "Sports", "alumni": "Alumni"}
 
 def dept_achievements(slug):
-    return [a for a in ACHIEVEMENTS if a["dept"] == slug or slug in a.get("depts", ()) or (slug == "physical-education" and a["kind"] == "sports")]
+    out = []
+    for a in ACHIEVEMENTS:
+        if a["dept"] == slug or slug in a.get("depts", ()) or (slug == "physical-education" and a["kind"] == "sports"):
+            # students of several departments: this department's page names its own students only (student_classes.py)
+            own = student_classes.text_for(a["people"], slug) if len({d for _, d, _ in a.get("people", ())}) > 1 else ""
+            out.append(dict(a, text=own) if own else a)
+    return out
 
 def ach_list(items, show_dept=True):
     return '<ul class="achl">' + "".join(
@@ -1172,6 +1179,7 @@ def recruiter_tile(name):
     return f'<span class="rec">{e(name)}</span>'
 
 
+NOTICE_FILES = {}    # the files behind those pictures (db_content.notice_files)
 NOTICE_THUMBS = {}   # slug: pictures of the notice's poster or PDF, filled by pages_v4.main (notice_thumbs.py)
 
 

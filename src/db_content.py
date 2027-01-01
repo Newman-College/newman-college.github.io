@@ -9,6 +9,8 @@ Everything taken from the snapshot is treated as untrusted text: it is escaped w
 links must be https://, mailto:, tel: or a path on this site, and files must be in the college's storage."""
 import datetime, html, json, os, re
 
+import student_classes
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.environ.get("NEWMAN_DB_SNAPSHOT") or os.path.join(HERE, "content", "db_snapshot.json")
 TEMPLATES_PATH = os.path.join(HERE, "content", "page_templates.json")
@@ -195,17 +197,18 @@ def extra(it):
 
 def notice_files():
     """{slug: (storage path, public address)} of the first photograph or PDF attached to each notice from the admin,
-    for its pictures (notice_thumbs.py)."""
+    for its pictures (notice_thumbs.py). Any others are under (slug, 2), (slug, 3) and so on."""
     out = {}
     for it in items():
         if it.get("kind") not in NOTICE_CATEGORY:
             continue
+        n = 0
         for f in it.get("files") or []:
             path = f.get("path", "") if isinstance(f, dict) else ""
             u = storage_url(path)
             if u and not path.startswith("https://"):
-                out[it["slug"]] = (path, u)
-                break
+                n += 1
+                out[it["slug"] if n == 1 else (it["slug"], n)] = (path, u)
     return out
 
 
@@ -273,7 +276,7 @@ def notices(departments=()):
             continue
         dep = next((d for d in tags(it, "department") if not departments or d in departments), "")
         out.append({"date": item_date(it), "category": cat, "title": it["title"], "text": _text_with_details(it),
-                    "dept": dep, "link": item_link(it), "slug": it["slug"], "db": True})
+                    "dept": dep, "depts": [d for d in tags(it, "department") if not departments or d in departments], "link": item_link(it), "slug": it["slug"], "db": True})
     return out
 
 
@@ -318,8 +321,13 @@ def achievements(departments=(), clubs=()):
     for it in items("achievement"):
         dep = next((d for d in tags(it, "department") if d in departments), "")
         club = next((c for c in tags(it, "club") if c in clubs), "")
-        out.append({"date": item_date(it), "kind": achievement_kind(it), "dept": dep,
-                    "depts": [d for d in tags(it, "department") if d in departments], "clubs": [c for c in tags(it, "club") if c in clubs], "title": it["title"],
+        depts = [d for d in tags(it, "department") if d in departments]
+        kind = achievement_kind(it)
+        # the students whose class is given: each department shows its own, and need not have been chosen in the admin
+        people = [x for x in student_classes.students(it.get("body"), _x(it, "winners"), depts) if x[1] in departments] if kind in ("students", "sports", "institutional") else []
+        depts += [d for d in dict.fromkeys(x[1] for x in people) if d not in depts]
+        out.append({"date": item_date(it), "kind": kind, "dept": dep, "people": people,
+                    "depts": depts, "clubs": [c for c in tags(it, "club") if c in clubs], "title": it["title"],
                     "text": (it.get("body") or "").strip(), "href": f"news/{it['slug']}.html", "club": club})
     return out
 
@@ -333,7 +341,7 @@ def scholarship_winners():
         for line in _x(it, "winners").splitlines():
             if line.strip():
                 n, _, q = line.partition(",")
-                people.append((n.strip(), q.strip()))
+                people.append((n.strip(), student_classes.in_words(q)))
         if people and _x(it, "scholarship"):
             when = datetime.date.fromisoformat(item_date(it)).strftime("%B %Y")
             out.append((_x(it, "scholarship"), _x(it, "awarded_by"), _x(it, "amount"), when, people, item_page(it)))
