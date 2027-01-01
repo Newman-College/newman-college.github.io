@@ -5,7 +5,7 @@ has given are here; a code that is not listed is left alone, so its students are
 import re
 
 CODES = {"MS": "mathematics", "PS": "physics", "KS": "commerce", "CS": "chemistry", "BS": "botany",
-         "HS": "history", "ZS": "zoology", "PSY": "psychology", "MLS": "malayalam", "LS": "english", "ES": "economics", "KCS": "commerce-self-financing"}
+         "HS": "history", "ZS": "zoology", "PLS": "psychology", "MLS": "malayalam", "LS": "english", "ES": "economics", "KCS": "commerce-self-financing"}
 NAMES = {"commerce-self-financing": "Commerce (Self-Financing)"}
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8}
 _CODE = re.compile(r"^([A-Z]{2,3}?)[ -]?([1-8]|VIII|VII|VI|IV|V|III|II|I)$")
