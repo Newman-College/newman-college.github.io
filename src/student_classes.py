@@ -1,12 +1,14 @@
 """The department a student belongs to, read from the class or programme beside the name (college, 1 January 2027).
 
-The college's class codes are two letters and the semester: MS1 is Mathematics, semester 1. Only the codes the college
+The college's class codes are two or three letters and the semester: MS1 is Mathematics, semester 1. Only the codes the college
 has given are here; a code that is not listed is left alone, so its students are never put under a wrong department."""
 import re
 
-CODES = {"MS": "mathematics", "PS": "physics", "KS": "commerce", "CS": "chemistry", "BS": "botany"}
+CODES = {"MS": "mathematics", "PS": "physics", "KS": "commerce", "CS": "chemistry", "BS": "botany",
+         "HS": "history", "ZS": "zoology", "PSY": "psychology", "MLS": "malayalam", "LS": "english", "KCS": "commerce-self-financing"}
+NAMES = {"commerce-self-financing": "Commerce (Self-Financing)"}
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8}
-_CODE = re.compile(r"^([A-Z]{2})[ -]?([1-8]|VIII|VII|VI|IV|V|III|II|I)$")
+_CODE = re.compile(r"^([A-Z]{2,3}?)[ -]?([1-8]|VIII|VII|VI|IV|V|III|II|I)$")
 
 # The first that is found in the programme's name decides
 WORDS = [(r"literature and communication|communicative", "communicative-english"),
@@ -32,7 +34,7 @@ def read_class(text, chosen=()):
     else:
         d = next((d for pat, d in WORDS if re.search(pat, t, re.I)), "")
         words = t
-    if d in SISTER and SISTER[d] in chosen and d not in chosen:
+    if not m and d in SISTER and SISTER[d] in chosen and d not in chosen:
         d = SISTER[d]
     return d, words
 
@@ -40,7 +42,7 @@ def read_class(text, chosen=()):
 def in_words(text):
     """"PS4" as "Physics, Semester 4"; anything else as it is."""
     d, words = read_class(text)
-    return f"{d.capitalize()}, {words}" if _CODE.match(str(text or "").strip(" .")) and d else str(text or "").strip()
+    return f"{NAMES.get(d, d.capitalize())}, {words}" if _CODE.match(str(text or "").strip(" .")) and d else str(text or "").strip()
 
 
 _NAME_END = re.compile(r"((?:[A-Z][A-Za-z.'’-]*\s+)*[A-Z][A-Za-z.'’-]*)$")
