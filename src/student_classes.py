@@ -65,14 +65,24 @@ def _names_before(chunk):
     return out[::-1]
 
 
+def name_and_class(line):
+    """"Anu Thomas, PS4" or "Anu Thomas (PS4)", as typed in the admin: ("Anu Thomas", "PS4")."""
+    line = re.sub(r"\s+", " ", str(line or "")).strip()
+    m = re.match(r"^([^,(]+?)\s*,?\s*\(([^()]+)\)\s*[.,;]?$", line)
+    if m:
+        return m.group(1), m.group(2).strip()
+    n, _, c = line.partition(",")
+    return n.strip(), c.strip()
+
+
 def students(text, lines="", chosen=()):
-    """[(name, department, class in words)]: from the lines "name, class" when the box is filled in, else from
+    """[(name, department, class in words)]: from the lines "name, class" or "name (class)" when the box is filled in, else from
     "Name (class)" in the text. Names whose department cannot be told are left out."""
     found = []
     for line in str(lines or "").splitlines():
-        n, _, c = line.partition(",")
-        if n.strip() and c.strip():
-            found.append((n.strip(), c))
+        n, c = name_and_class(line)
+        if n and c:
+            found.append((n, c))
     if not found:
         at = 0
         for m in re.finditer(r"\(([^()]{2,80})\)", str(text or "")):

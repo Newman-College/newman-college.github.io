@@ -340,8 +340,8 @@ def scholarship_winners():
         people = []
         for line in _x(it, "winners").splitlines():
             if line.strip():
-                n, _, q = line.partition(",")
-                people.append((n.strip(), student_classes.in_words(q)))
+                n, q = student_classes.name_and_class(line)
+                people.append((n, student_classes.in_words(q)))
         if people and _x(it, "scholarship"):
             when = datetime.date.fromisoformat(item_date(it)).strftime("%B %Y")
             out.append((_x(it, "scholarship"), _x(it, "awarded_by"), _x(it, "amount"), when, people, item_page(it)))
