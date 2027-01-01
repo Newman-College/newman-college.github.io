@@ -14,5 +14,6 @@ COMMITTEE_OF = {
     "unnat-bharat-abhiyan": "Unnat Bharat Abhiyan (UBA)", "yoga-training-centre": "Yoga Training Centre", "fitness-centre": "Fitness Centre and Health Club",
     "library": "Library Advisory Committee", "ndli": "National Digital Library of India (NDLI)", "ignou": "IGNOU", "newman-radio": "Newman Radio",
     "pta": "PTA Executive Committee", "alumni-association": "Alumni Association Executive Committee", "staff-welfare": "Staff Grievance Redressal and Welfare Cell",
+    "csdccp": "Centre for Skill Development Courses and Career Planning (CSDCCP)", "nhrdc": "Newman Human Resources Development Centre (NHRDC)",   # db/027_centres.sql
 }   # "iqac" has a page of its own: governance/iqac.html
 TAG_OF = {c: t for t, c in COMMITTEE_OF.items()}

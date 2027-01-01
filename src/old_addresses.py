@@ -88,7 +88,7 @@ OLD_ADDRESSES = {
     "/faculty-publications/": "/publications/",
     "/fee-structure/": "/admissions/",
     "/feedback/": "/iqac/#feedback",
-    "/gandhian-study-centre/": "/facilities/",
+    "/gandhian-study-centre/": "/clubs/gandhian-study-centre/",
     "/governing-body/": "/governance/managing-council/",
     "/grievance-cell/": "/grievance/",
     "/grievance-redressal-forum/": "/grievance/",
@@ -206,7 +206,7 @@ OLD_ADDRESSES = {
     "/wp_department/psychology/": "/departments/psychology/",
     "/wp_department/statistics/": "/departments/mathematics/",
     "/wp_department/zoology/": "/departments/zoology/",
-    "/yoga-centre/": "/facilities/",
+    "/yoga-centre/": "/clubs/yoga-training-centre/",
     # news: the same item on the new site
     "/news-events/admission-2026-community-quota/": "/news/admission-2026-community-quota/",
     "/news-events/admission-2026-important/": "/news/admission-2026-important/",

@@ -230,8 +230,8 @@ FAC_GROUPS = [
     ("sports", "Sports and fitness", [
         ("Indoor stadium", ["Courts for basketball, volleyball and badminton.", "Table tennis training facility.", "Has hosted the Kerala State Youth Volleyball Championship.", "Run by the Department of Physical Education, headed by Mr. Abin Wilson, for training, matches and indoor events."], "departments/physical-education.html"),
         ("Outdoor sports ground", ["A 4-acre ground for outdoor games and athletics.", "Football, cricket, handball and track-and-field events.", "College teams train here under the Department of Physical Education; the Sports Club is coordinated by Mr. Abin Wilson."], "departments/physical-education.html"),
-        ("Health club and gym", ["Open gymnasium with machines, free weights and space for functional training, open to students and the local community.", "Indoor gymnasium.", "Newman College Weightlifting Academy with certified trainers.", "Powerlifting, weightlifting and wrestling."], ""),
-        ("Yoga centre", ["Yoga training by an instructor for students and staff.", "International Yoga Day is observed with NCC cadets and NSS volunteers.", "Director: Mr. Abin Wilson."], ""),
+        ("Health club and gym", ["Open gymnasium with machines, free weights and space for functional training, open to students and the local community.", "Indoor gymnasium.", "Newman College Weightlifting Academy with certified trainers.", "Powerlifting, weightlifting and wrestling."], "clubs/fitness-centre-and-health-club.html"),
+        ("Yoga centre", ["Yoga training by an instructor for students and staff.", "International Yoga Day is observed with NCC cadets and NSS volunteers.", "Director: Mr. Abin Wilson."], "clubs/yoga-training-centre.html"),
     ]),
     ("green", "Green campus", [
         ("Herbal garden", ["Medicinal plant garden of herbs, shrubs and trees for training and research in herbal drugs.", "Funded by the Ministry of AYUSH and the State Medicinal Plant Board, Government of Kerala.", "Students learn to identify medicinal plants and their uses in traditional systems of medicine."], "departments/botany.html"),
@@ -258,14 +258,14 @@ FAC_GROUPS = [
                          "Fixed study hours in the evening, residents back by 5.30 pm after classes, and guests only with the warden's written permission."], ""),
         ("Accommodation for boys", ["The college has no hostel for boys. Private hostels and rooms are available near the campus.", "A committee of teachers acts as caretakers for students living in private hostels, convened by Capt. Prageesh C. Mathew.", "Students staying away from home can approach their mentor or the committee for help."], ""),
         ("Coaching centre", ["Coaching for PSC and UPSC examinations, coordinated by Dr. Xavier Kurian P.", "Coaching for UGC NET and CSIR NET, and for CA foundation and bank examinations.", "Guidance for entrance tests for higher studies.", "The Newman Civil Service Forum, convened by Mr. Sandeep Sabu.", "Remedial teaching for students who need extra help."], ""),
-        ("IGNOU study centre", ["Distance-education programmes of IGNOU. Phone: 04862-229086.", "IGNOU examinations are held on campus, coordinated by Dr. Subin Jose."], ""),
+        ("IGNOU study centre", ["Distance-education programmes of IGNOU. Phone: 04862-229086.", "IGNOU examinations are held on campus, coordinated by Dr. Subin Jose."], "academics.html#ignou"),
     ]),
     ("culture", "Culture and reflection", [
         ("Vijnana Matha Church", ["The church inside the campus, Vijnana Matha Church, Thodupuzha, is open to students and staff for prayer and quiet reflection.", "The church and its premises are kept for prayer, in silence.",
                                   "The college day begins with a morning prayer.", "The Catholic Students Movement (CSM) brings students together for prayer and faith formation.", "Phone: 04862 225958."], "clubs/csm.html"),
         ("Theatre", ["A small theatre with modern audio-visual equipment and comfortable seating, used for film festivals and world-cinema study.", "Meant entirely for students and films: screenings, film study and the students' own short films.", "Director: Dr. George Sebastian, who also coordinates the Drama and Film Club."], ""),
         ("Video centre", ["Used for student film-making: shooting, editing and screening short films and documentaries.", "Works alongside the Media Lab, directed by Dr. Jithin Joy, and the Photography Club."], ""),
-        ("Gandhian study centre", ["Promotes the study of Gandhi's life and thought: non-violence, simple living and service, through talks and the observance of Gandhi Jayanti.", "Encourages students to take Gandhian values into community service.", "Programmes on peace, non-violence and communal harmony for students.", "Director: Mr. Tony George."], ""),
+        ("Gandhian study centre", ["Promotes the study of Gandhi's life and thought: non-violence, simple living and service, through talks and the observance of Gandhi Jayanti.", "Encourages students to take Gandhian values into community service.", "Programmes on peace, non-violence and communal harmony for students.", "Director: Mr. Tony George."], "clubs/gandhian-study-centre.html"),
         ("Arts and clubs", ["Cultural programmes led by the Student Union's Arts Club.", "Music, Dance, Debate, Quiz and Spoken English clubs."], "campus-life.html#clubs"),
     ]),
     ("amenities", "Everyday amenities", [
@@ -1370,12 +1370,14 @@ CLUB_ABOUT = {
 }
 
 # Groups on the Campus life page (as in the Task Force: cultural clubs, domain clubs; then forums and student bodies)
+import centres_2701
 CLUB_GROUPS = [
     ("Cultural clubs", ["Arts Club", "Music Club", "Dance Club", "Film and Drama Club", "Folklore Club", "Photography Club", "Sports Club", "Quiz Club",
                         "Debate Club", "Spoken English Club", "Science Club", "Newman Economic Forum", "Tourism Club", "Road Safety Club", "Bhoomithrasena Club"]),
     ("Domain clubs", ["Social Science Club", "Commerce Club", "Electoral Literacy Club", "Social Media Club", "Organic Farming Club", "Animal Lovers Club",
-                      "Centre for Indian Knowledge System", "Biodiversity Club", "Nature Club", "Forestry Club", "ASAP Kerala"]),
-    ("Forums and student bodies", ["Student Union", "Catholic Students Movement (CSM)", "Entrepreneur Development Club", "Newman Civil Service Forum", "Blood Donors Forum"]),
+                      "Biodiversity Club", "Nature Club", "Forestry Club", "ASAP Kerala"]),
+    ("Forums and student bodies", ["Student Union", "Catholic Students Movement (CSM)", "Entrepreneur Development Club", "Newman Civil Service Forum", "Blood Donors Forum"] + centres_2701.MORE_FORUMS),
+    ("Study and training centres", centres_2701.STUDY_CENTRES),
 ]
 
 # --------------------------------------------------------------------------
@@ -1411,7 +1413,7 @@ SCHOLARSHIP_WINNERS += [
      [("Science merit list", _UGC + "6733143_Provisional-Merit-List-AY-2024-25-Science.pdf"),
       ("Humanities merit list", _UGC + "8746690_Provisional-Merit-List-AY-2024-25-Humanities-and-Social-Science.pdf")]),
     ("National Scholarship for Postgraduate Studies 2023–24", "University Grants Commission, Government of India",
-     "₹15,000 a month for two years", "March 2025",
+     "₹3 lakh each", "March 2025",
      [("Fathima Hameed", "MSc Chemistry"), ("Sreelakshmi V. S.", "MSc Mathematics"), ("Neenu Biju", "MA English"), ("Ayona George", "MA English")],
      [("Science merit list", _UGC + "5304925_List-of-Selected-Candidates-in-Science-NSPGS-for-AY-2023-24.pdf"),
       ("Humanities merit list", _UGC + "8148676_List-of-Selected-Candidates-in-Humanities-NSPGS-for-AY-2023-24.pdf")]),

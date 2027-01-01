@@ -629,6 +629,8 @@ def club_slug(n):
     if "(CSM)" in n: return "csm"
     return re.sub(r"[^a-z0-9]+", "-", re.sub(r"\(.*?\)", "", n).lower()).strip("-")
 CLUB_LIST = [("ncc", "NCC"), ("nss", "NSS")] + [(club_slug(n), n) for n, d, c in CLUBS_FULL]
+import centres_2701
+CENTRE_LIST = [(club_slug(n), n) for n in centres_2701.CENTRES]     # pages like the clubs', but marked as cells in the admin
 CLUB_NAME = dict(CLUB_LIST)
 CLUB_KEYS = [(r"\bncc\b|\bband\b|republic day", "ncc"), (r"\bnss\b", "nss"), (r"quiz", "quiz-club"), (r"debate|elocution|speech competition|model united nations", "debate-club"),
              (r"\bdance\b", "dance-club"), (r"\bmusic\b|\bsong\b|singing", "music-club"), (r"entrepreneur", "entrepreneur-development-club")]
@@ -798,7 +800,7 @@ def nav_html(r, active):
         col("Assessment", [a("internal-evaluation.html", "Internal evaluation"), a("internal-evaluation.html#grievance", "Evaluation grievances"), a("examinations.html#analysis", "Result analysis"), a("rank-holders.html", "University rank holders")]) +
         f'<div class="promo"><b>Ready for autonomy</b>Modelled on Nirmala College (Autonomous), Muvattupuzha. Until autonomy, end-semester examinations are conducted by MG University.<br><br><a href="{r}examinations.html#results">Results</a></div>')
     camp = mega(3,
-        col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Gallery")]) +
+        col("Student life", [a("clubs/ncc.html", "NCC and the NCC band"), a("clubs/nss.html", "NSS"), a("departments/physical-education.html", "Sports and physical education"), a("campus-life.html#clubs", "Clubs and forums"), a("campus-life.html#centres", "Study centres"), a("campus-life.html#placement", "Placement cell"), a("gallery.html", "Gallery")]) +
         col("Support", [a("cells.html", "Cells and committees"), a("cells.html#grievance", "Grievance redressal"), a("cells.html#anti-ragging", "Anti-ragging"), a("cells.html#icc", "Internal Complaints Committee"), a("scholarships.html", "Scholarships"), a("portals.html", "Student portals and apps")]) +
         col("Campus", [a("campus-tour.html", "Campus tour"), a("facilities.html", "Facilities"), a("library.html", "Library"), a("facilities.html#sports", "Sports facilities"), a("facilities.html#student-life", "Hostel and counselling"), a("facilities.html#rusa", "RUSA infrastructure grant"), a("news.html", "News and events"), a("tenders.html", "Tenders"), a("news.html#newsletter", "Newman News (e-newsletter)")]))
     iq = mega(3,
@@ -1323,7 +1325,7 @@ def build_home():
         ("NCC", "Three-time Best Institution in Kerala & Lakshadweep; the band played at the Republic Day celebrations in Delhi in 2025 and 2026.", "clubs/ncc.html", "{R}assets/photos/clubs/ncc-band-officers-card.jpg"),
         ("NSS", "Units 29 A and B: camps, the Honesty Shop, Vayovandanam and the Snehaveedu housing initiative.", "clubs/nss.html", "{R}assets/photos/clubs/nss-camp-2025-group-card.jpg"),
         ("Sports", "A 4-acre ground, an indoor stadium and national-level medals in 2023–24.", "departments/physical-education.html", "{R}assets/photos/site/tug-of-war.jpg"),
-        ("Clubs and cells", "Quiz, music, dance, debate, science, entrepreneurship and more.", "campus-life.html#clubs", U + "2023/11/DSC04296-2-1-1024x683.jpg"),
+        ("Clubs and study centres", "Quiz, music, dance, debate, science, Gandhian studies, yoga and more.", "campus-life.html#clubs", U + "2023/11/DSC04296-2-1-1024x683.jpg"),
     ]
     lf = "".join(f'<a class="card link" href="{{R}}{h}" style="padding:0;overflow:hidden"><div class="feature-img" data-bg="{e(img)}" style="min-height:160px;border-radius:0;box-shadow:none;background-image:var(--dawn)"></div><div style="padding:18px 20px"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(x)}</p></div></a>' for t, x, h, img in life)
     body = hero + events_band(_DB.upcoming_events()) + f'''

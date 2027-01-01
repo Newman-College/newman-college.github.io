@@ -40,6 +40,9 @@ def tf_lines(title, sep="<br>"):
 CLUB_TF = {"Entrepreneur Development Club": "E.D. Club", "Catholic Students Movement (CSM)": "Catholic Students Movement (CSM)", "Debate Club": "Debate & Oratory Club",
            "Spoken English Club": "Communicative English and Soft Skills Club", "Bhoomithrasena Club": "Bhoomithrasena Project",
            "Film and Drama Club": "Drama & Film Club"}
+import centres_2701
+CLUB_TF.update({n: c[1] for n, c in centres_2701.CENTRES.items()})
+CLUB_ABOUT.update({n: c[2] for n, c in centres_2701.CENTRES.items()})
 
 def club_bullets(name, d):
     """The club's own facts; the general description is used only when the handbook has no paragraph about the club."""
@@ -55,6 +58,7 @@ def tf_first(title):
     rows = tf_rows(tf_members(title))
     if not rows: return ""
     r, ns = rows[0]
+    r = re.sub(r"\s*\(.*$|,.*$", "", r)       # "Centre Director (Chair), nominated by the Principal": the first words are enough here
     return (f'<span class="meta">{e(r)}:</span> ' if r else "") + ", ".join(plink(split_note(tf_canon(n)[0])[0]) for n in ns)
 CSV_NOTICES = content_notices.load(set(ORDER))
 
@@ -1068,18 +1072,21 @@ def build_iqac():
 def build_campus():
     cf = {n: (d, c) for n, d, c in CLUBS_FULL}
     def club_card(n):
-        d, c = cf[n]
+        if n in centres_2701.ELSEWHERE:
+            summ, page, tf = centres_2701.ELSEWHERE[n]
+            return (f'<div class="fac-card club-card"><h3><a href="{{R}}{page}">{e(n)}</a></h3><p>{e(summ)}</p><p class="meta" style="margin:0">{tf_first(tf)}</p></div>')
+        d, c = cf.get(n, ([], ""))
         lead = tf_first(CLUB_TF.get(n, n)) or ((plink(c.split(" (")[0]) if "," not in c and ":" not in c else e(c)) if c else "")
         summ = club_summary(n, d)
         return (f'<div class="fac-card club-card"><h3><a href="{{R}}clubs/{B.club_slug(n)}.html">{e(n)}</a></h3>'
                 + (f'<p>{e(summ)}</p>' if summ else "") + (f'<p class="meta" style="margin:0">{lead}</p>' if lead else "") + "</div>")
-    clubs = "".join(f'<h3 class="club-group">{e(g)} <span class="meta">({len(ns)})</span></h3><div class="grid g3">' + "".join(club_card(n) for n in ns) + "</div>" for g, ns in CLUB_GROUPS)
+    clubs = "".join(f'<h3 class="club-group"{' id="centres"' if g.startswith("Study") else ""}>{e(g)} <span class="meta">({len(ns)})</span></h3><div class="grid g3">' + "".join(club_card(n) for n in ns) + "</div>" for g, ns in CLUB_GROUPS)
     body = page_hero("Campus life", ["Campus Life"], "NCC, NSS, sports, clubs, student support and a 26-acre campus in the Western Ghats.", U + "2024/02/DSC03072-2.jpg") + f'''
 <section class="section" id="ncc"><div class="wrap split"><div><div class="eyebrow">National Cadet Corps</div><h2>NCC unit, since {NCC["est"]}</h2><p><strong>Strength:</strong> {NCC["strength"]}. <strong>Officer:</strong> {e(NCC["officer"])}</p><h3>Achievements</h3>{ticks(NCC["achievements"] + ["The NCC band (women's and men's teams) performed in New Delhi at the Republic Day celebrations of 2025 and 2026."])}<div class="btn-row"><a class="btn" href="{{R}}clubs/ncc.html">NCC page and the band</a></div></div>
 <div>{B.club_photo(*CLUB_PHOTOS["ncc"][0])}<h3 style="margin-top:20px">Community service</h3>{ticks(NCC["activities"])}</div></div></section>
 <section class="section soft" id="nss"><div class="wrap split"><div><div class="eyebrow">National Service Scheme</div><h2>NSS</h2><p>{e(NSS["intro"])}</p>{ticks(NSS["facts"])}{B.club_photo(*CLUB_PHOTOS["nss"][0])}<p style="margin-top:14px"><a href="{{R}}clubs/nss.html">NSS page: news and activities</a></p>{B.policy_ref("Extension and Outreach Policy")}</div>
 <div><div class="eyebrow">Student research</div><h2>UGC STRIDE</h2><p>100 undergraduate research fellows took part in the college's UGC STRIDE project on sustainability in the Western Ghats.</p><a href="{{R}}research.html#stride">About the project</a></div></div></section>
-<section class="section" id="clubs"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Clubs and forums</div><h2>Clubs, forums and the student union</h2></div><a href="{{R}}cells.html">Cells and committees</a></div>{clubs}</div></section>
+<section class="section" id="clubs"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Student activities</div><h2>Clubs, forums and study centres</h2></div><a href="{{R}}cells.html">Cells and committees</a></div>{clubs}</div></section>
 <section class="section soft" id="placement"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Careers</div><h2>Placement cell</h2><p>{e(CELLS_FULL[-1][2])}</p></div><a class="btn ghost" href="{{R}}cells.html#placement">Placement cell</a></div>
 <h3>Recruiters</h3><div class="recruiters wide">{"".join(B.recruiter_tile(x) for x in RECRUITERS)}</div>
 <h3 style="margin-top:28px">Recent placements</h3><ul class="ticks cols">{"".join(f"<li><b>{e(y)}</b>: " + ", ".join(f"{co} ({sum(len(pp) for yy, cc, t, pp, i, g in PLACEMENTS if yy == y and cc == co)})" for co in dict.fromkeys(co for yr, co, t, ppl, img, ig in PLACEMENTS if yr == y)) + "</li>" for y in dict.fromkeys(yr for yr, co, t, ppl, img, ig in PLACEMENTS))}</ul><p style="margin-top:12px"><a href="{{R}}cells.html#placement">Names and posters</a></p></div></section>'''
@@ -1168,14 +1175,22 @@ def build_achievements():
 # ---------------------------------------------------------------- clubs
 def build_clubs():
     std = {n: (d, c) for n, d, c in CLUBS_FULL}
-    side_list = "".join(f'<li><a href="{{R}}clubs/{s}.html">{e(n)}</a></li>' for s, n in B.CLUB_LIST)
-    for slug, name in B.CLUB_LIST:
+    _links = lambda ns: "".join(f'<li><a href="{{R}}clubs/{s}.html">{e(n)}</a></li>' for s, n in ns)
+    _ctr = [(s, n) for s, n in B.CLUB_LIST + B.CENTRE_LIST if n in centres_2701.STUDY_CENTRES]
+    side_list = _links([x for x in B.CLUB_LIST + B.CENTRE_LIST if x not in _ctr])
+    _ctr.sort(key=lambda x: centres_2701.STUDY_CENTRES.index(x[1]))
+    side_centres = _links(_ctr) + "".join(f'<li><a href="{{R}}{p}">{e(n)}</a></li>' for n, (_, p, _t) in centres_2701.ELSEWHERE.items())
+    for slug, name in B.CLUB_LIST + B.CENTRE_LIST:
+        centre = centres_2701.CENTRES.get(name)
         achs = B.club_achievements(slug)
         photos = CLUB_PHOTOS.get(slug, [])
         lead_ph = B.club_photo(*photos[0], cls="cphoto lead-photo") if photos else ""
         more_ph = ('<section style="margin-top:34px"><h2>Photos</h2><div class="cphotos">' + "".join(B.club_photo(*x) for x in photos[1:]) + "</div></section>") if len(photos) > 1 else ""
         social = f'<div class="box"><h2 class="bh">Follow</h2><p style="margin:0"><a href="{SOCIAL[slug]}" target="_blank" rel="noopener">Instagram: @{SOCIAL[slug].rstrip("/").split("/")[-1]}</a></p></div>' if slug in SOCIAL else ""
         ach_html = B.ach_list(achs) if achs else todo("Prizes and recognition won by members of the club.")
+        ach_sec = (B.cell_updates(centre[0], '<section id="news" style="margin-top:34px"><h2>News and Activities</h2>', 10) if centre else
+                   f'<section id="achievements" style="margin-top:34px"><h2>Achievements</h2>{ach_html}<p class="note" style="margin-top:8px"><a href="{{R}}achievements.html#students">All student achievements</a></p>')
+        ach_sec += "</section>" if ach_sec else ""
         extra = ""; coord = ""
         if slug == "ncc":
             sub = f"National Cadet Corps unit of Newman College since {NCC['est']}: {NCC['strength']}."
@@ -1196,7 +1211,7 @@ def build_clubs():
             news = "".join(f'<li><span class="pill">{e(B.long_date(d))}</span><b>{e(t)}</b>{e(x)}</li>' for d, t, x in NSS_NEWS)
             extra = f'<section id="news" style="margin-top:34px"><h2>News and Activities</h2><ul class="news-list">{news}</ul><p class="note" style="margin-top:10px">From the unit&rsquo;s Instagram page, <a href="{SOCIAL["nss"]}" target="_blank" rel="noopener">@newman_nss</a>.</p></section>' 
         else:
-            d, c = std.get(name, ([], ""))
+            d, c = std.get(name, (centre[3] if centre else [], ""))
             bl = club_bullets(name, d)
             sub = club_summary(name, d) or f"{name} of Newman College, Thodupuzha."
             about = ((f'<p class="lead">{e(CLUB_ABOUT[name])}</p>' if name in CLUB_ABOUT else "") + (ticks(bl) if bl else "")) or todo("What the club does, its activities and events.")
@@ -1205,12 +1220,12 @@ def build_clubs():
             elif c:
                 coord = (plink(c.split(" (")[0]) + (f'<br><span class="meta">{e(c.split(" (")[1].rstrip(")"))}</span>' if " (" in c else "")) if "," not in c and ":" not in c else e(c)
         if not coord: coord = '<span class="todo-inline">To be added</span>'
-        body = page_hero(name, ['<a href="{R}campus-life.html">Campus Life</a>', '<a href="{R}campus-life.html#clubs">Clubs</a>', name], sub) + f'''
+        body = page_hero(name, ['<a href="{R}campus-life.html">Campus Life</a>', '<a href="{R}campus-life.html#centres">Study centres</a>' if name in centres_2701.STUDY_CENTRES else '<a href="{R}campus-life.html#clubs">Clubs</a>', name], sub) + f'''
 <section class="section"><div class="wrap split" style="grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)"><div>
 {lead_ph}<section{' style="margin-top:28px"' if lead_ph else ""}><h2>About</h2>{about}</section>{extra}{more_ph}
-<section id="achievements" style="margin-top:34px"><h2>Achievements</h2>{ach_html}<p class="note" style="margin-top:8px"><a href="{{R}}achievements.html#students">All student achievements</a></p></section></div>
-<aside class="side"><div class="box"><h2 class="bh">{"Programme Officers" if slug == "nss" else "Staff Adviser" if name == "Student Union" else "Coordinators" if "<br>" in coord or ", " in coord else "Coordinator"}</h2><p style="margin:0">{coord}</p></div>{social}<div class="box"><h2 class="bh">Clubs and Units</h2><ul class="side-links">{side_list}</ul></div></aside></div></section>'''
-        layout(f"clubs/{slug}.html", name, body, "campus", search_text=f"{name} club " + " ".join(a["title"] for a in achs) + (" NCC band Republic Day parade Delhi women's band men's band" if slug == "ncc" else ""))
+{ach_sec}</div>
+<aside class="side"><div class="box"><h2 class="bh">{"Programme Officers" if slug == "nss" else "Staff Adviser" if name == "Student Union" else "In Charge, 2026–27" if centre or name in centres_2701.STUDY_CENTRES else "Coordinators" if "<br>" in coord or ", " in coord else "Coordinator"}</h2><p style="margin:0">{coord}</p></div>{social}<div class="box"><h2 class="bh">{"Study Centres" if name in centres_2701.STUDY_CENTRES else "Clubs and Forums"}</h2><ul class="side-links">{side_centres if name in centres_2701.STUDY_CENTRES else side_list}</ul></div></aside></div></section>'''
+        layout(f"clubs/{slug}.html", name, body, "campus", search_text=f"{name} {'centre' if centre else 'club'} " + " ".join(a["title"] for a in achs) + (" NCC band Republic Day parade Delhi women's band men's band" if slug == "ncc" else ""))
 
 # ---------------------------------------------------------------- main
 

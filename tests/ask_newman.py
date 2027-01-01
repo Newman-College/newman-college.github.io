@@ -16,6 +16,7 @@ EXPECT = {
     "iqac coordinator": "faculty/dr-anju-t-r/", "IQAC co-ordinator phone number": "faculty/dr-anju-t-r/", "ഐക്യുഎസി കോർഡിനേറ്റർ": "faculty/dr-anju-t-r/",
     "hod mathematics": "faculty/dr-sona-jose/", "maths hod": "faculty/dr-sona-jose/", "head of the department of malayalam": "faculty/dr-sr-bincy-c-j/",
     "Head, Department of Malayalam": "faculty/dr-sr-bincy-c-j/", "vice principal": "faculty/sri-biju-peter/", "research director": "faculty/dr-boney-bose/",
+    "gandhian study centre": "clubs/gandhian-study-centre/", "yoga centre": "clubs/yoga-training-centre/", "indian knowledge system": "clubs/centre-for-indian-knowledge-system/", "human rights club": "clubs/human-rights-club-and-legal-awareness/",
     "bursar": "faculty/fr-benson-n-antony/", "chief superintendent of examinations": "faculty/mr-xavier-kurian-p/", "principal": "administration/#principal",
     "മാത്സ് എച്ച്ഒഡി": "faculty/dr-sona-jose/", "വൈസ് പ്രിൻസിപ്പൽ": "faculty/sri-biju-peter/",
 }
