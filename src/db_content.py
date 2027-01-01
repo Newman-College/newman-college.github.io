@@ -318,9 +318,31 @@ def achievements(departments=(), clubs=()):
     for it in items("achievement"):
         dep = next((d for d in tags(it, "department") if d in departments), "")
         club = next((c for c in tags(it, "club") if c in clubs), "")
-        out.append({"date": item_date(it), "kind": achievement_kind(it), "dept": dep, "title": it["title"],
+        out.append({"date": item_date(it), "kind": achievement_kind(it), "dept": dep,
+                    "depts": [d for d in tags(it, "department") if d in departments], "clubs": [c for c in tags(it, "club") if c in clubs], "title": it["title"],
                     "text": (it.get("body") or "").strip(), "href": f"news/{it['slug']}.html", "club": club})
     return out
+
+
+def scholarship_winners():
+    """Scholarships and fellowships won, from achievements in the admin with the scholarship boxes filled in, newest first,
+    in the shape of data_pages.SCHOLARSHIP_WINNERS; the last value is the item's own page (1 January 2027)."""
+    out = []
+    for it in sorted(items("achievement"), key=item_date, reverse=True):
+        people = []
+        for line in _x(it, "winners").splitlines():
+            if line.strip():
+                n, _, q = line.partition(",")
+                people.append((n.strip(), q.strip()))
+        if people and _x(it, "scholarship"):
+            when = datetime.date.fromisoformat(item_date(it)).strftime("%B %Y")
+            out.append((_x(it, "scholarship"), _x(it, "awarded_by"), _x(it, "amount"), when, people, item_page(it)))
+    return out
+
+
+def cell_items(tag):
+    """[(date, title, page)], newest first: the items marked with this cell or committee in the admin."""
+    return sorted(((item_date(it), it["title"], item_page(it)) for it in items() if item_page(it) and tag in tags(it, "cell")), reverse=True)
 
 
 def publications():

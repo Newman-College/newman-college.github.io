@@ -641,18 +641,24 @@ for _a in ACHIEVEMENTS:
 import db_content as _DB
 ACHIEVEMENTS.extend(_DB.achievements(set(DEPARTMENTS), set(CLUB_NAME)))
 def club_achievements(slug):
-    return [a for a in ACHIEVEMENTS if a.get("club") == slug]
+    return [a for a in ACHIEVEMENTS if a.get("club") == slug or slug in a.get("clubs", ())]
 
 ACHIEVEMENTS.sort(key=lambda a: a["date"], reverse=True)
 ACH_NAMES = {"institutional": "Institutional", "faculty": "Faculty", "students": "Students", "sports": "Sports", "alumni": "Alumni"}
 
 def dept_achievements(slug):
-    return [a for a in ACHIEVEMENTS if a["dept"] == slug or (slug == "physical-education" and a["kind"] == "sports")]
+    return [a for a in ACHIEVEMENTS if a["dept"] == slug or slug in a.get("depts", ()) or (slug == "physical-education" and a["kind"] == "sports")]
 
 def ach_list(items, show_dept=True):
     return '<ul class="achl">' + "".join(
         f'<li><span class="pill{" gold" if a["kind"] in ("faculty", "institutional") else ""}">{ACH_NAMES[a["kind"]]}</span> <a href="{{R}}{a["href"]}"><b>{e(a["title"])}</b></a>'
         f'<p>{e(a["text"])}</p><span class="meta">{long_date(a["date"])}' + (f' · <a href="{{R}}departments/{a["dept"]}.html">{e(DEPARTMENTS[a["dept"]]["name"])}</a>' if show_dept and a["dept"] else "") + (f' · <a href="{{R}}clubs/{a["club"]}.html">{e(CLUB_NAME[a["club"]])}</a>' if a.get("club") else "") + '</span></li>' for a in items) + "</ul>"
+
+def cell_updates(tag, heading="", most=5):
+    """The latest items marked with a cell or committee in the admin, as a short list (nothing when there are none)."""
+    rows = _DB.cell_items(tag)[:most] if tag else []
+    if not rows: return ""
+    return heading + '<ul class="cell-updates">' + "".join(f'<li><a href="{{R}}{u}">{e(t)}</a> <span class="meta">{long_date(d)}</span></li>' for d, t, u in rows) + "</ul>"
 
 SCHOOLS = [(n, s, d) for sl, n, s, d, i in SCHOOLS_FULL]
 

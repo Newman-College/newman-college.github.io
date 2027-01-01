@@ -832,6 +832,7 @@ def build_cells():
                           f'<span class="cnt"><b data-count>0</b> shown</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:52px">No.</th><th data-sort>Name</th><th data-sort>Programme</th><th data-sort>Company</th><th data-sort>Year</th></tr></thead>'
                           f'<tbody>{trs}<tr class="empty"><td colspan="5">Nothing matches this selection.</td></tr></tbody></table></div></div>'
                           + todo("Placements of the 2024 batch, and any 2025 and 2026 placements not yet listed."))
+        html_ += B.cell_updates(k, '<h3 style="margin-top:24px">News and activities</h3>')
         _pol = {"icc": ("Policy on Prevention of Sexual Harassment",), "grievance": ("Policy on Grievance Redressal Mechanism",),
                 "anti-ragging": ("Anti-Ragging Policy",), "placement": ("Career Guidance and Placement Policy",),
                 "women": ("Gender Equality Policy",)}.get(k)
@@ -854,6 +855,10 @@ def build_innovation():
 
 def _win_links(code):
     """An Instagram post code, or a list of (label, URL) pairs for official lists."""
+    if not code:
+        return ""
+    if isinstance(code, str) and code.startswith("news/"):      # added in the admin: its own page, with the poster
+        return f'<p class="meta" style="margin:8px 0 0"><a href="{{R}}{code}">See the announcement</a></p>'
     if isinstance(code, (list, tuple)):
         return '<p class="meta" style="margin:8px 0 0">' + " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(l)} <span aria-hidden="true">↗</span></a>' for l, u in code) + "</p>"
     return f'<a class="meta" href="{IG}{code}/" target="_blank" rel="noopener">See the post <span aria-hidden="true">↗</span></a>'
@@ -861,9 +866,9 @@ def _win_links(code):
 def winners_html(bare=False):
     """Students and scholars of the college who won major scholarships and fellowships (from the college's Instagram posts and official merit lists)."""
     cards = []
-    for sch, by, amt, when, people, code in sorted(SCHOLARSHIP_WINNERS, key=lambda w: len(w[4]) <= 6):
+    for sch, by, amt, when, people, code in sorted(db_content.scholarship_winners() + SCHOLARSHIP_WINNERS, key=lambda w: len(w[4]) <= 6):
         ppl = "".join(f'<li><strong>{e(n)}</strong><span class="meta">{e(p)}</span></li>' for n, p in people)
-        cards.append(f'''<article class="card win{' wide' if len(people) > 6 else ''}"><div class="win-head"><span class="pill">{e(when)}</span><span class="win-amt">{e(amt)}</span></div>
+        cards.append(f'''<article class="card win{' wide' if len(people) > 6 else ''}"><div class="win-head"><span class="pill">{e(when)}</span>{f'<span class="win-amt">{e(amt)}</span>' if amt else ""}</div>
 <h3>{e(sch)}</h3>{f'<p class="meta" style="margin:2px 0 8px">{e(by)}</p>' if by else ""}<ul class="win-list">{ppl}</ul>
 {_win_links(code)}</article>''')
     inner = f'''<h2>Recent scholarship winners</h2>
@@ -898,6 +903,8 @@ def build_scholarships():
         return B.table(["Scheme", "Amount", "Who can apply", "When to apply"], [(f"<strong>{e(n)}</strong>", e(a), e(w), e(t)) for l, n, a, w, t in SCH.GOVT_SCHEMES if l == level])
     tabs = [("awards", "Endowment awards"), ("lectures", "Endowment lectures and quizzes"), ("government", "Government scholarships"), ("concessions", "Fee concessions"), ("winners", "Winners")]
     sch_notices = [(d, t, u, smp) for d, c, t, u, smp in all_notices() if c == "scholarships"]
+    _seen = {u for d, t, u, smp in sch_notices}      # and anything marked "Scholarships Cell" in the admin
+    sch_notices = sorted(sch_notices + [(d, t, u, False) for d, t, u in db_content.cell_items("scholarship-cell") if u not in _seen], key=lambda x: x[0], reverse=True)
     notices_panel = ""
     if sch_notices:      # scholarship announcements added in the admin panel (kind: Scholarship notice)
         tabs.insert(0, ("notices", "Notices"))

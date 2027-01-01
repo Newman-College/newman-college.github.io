@@ -7,6 +7,7 @@ from build import (e, page_hero, todo, ticks, layout, table, gov_card, fac_slug,
                    COLLEGE, U)
 from data_pages import CODE_OF_CONDUCT, RTI, NIRF, NIRF_RESULTS, TENDERS
 from committees_2627 import COMMITTEES
+from cells_2701 import TAG_OF
 from committees_view import canon, mem_rows, all_names, split_note
 
 
@@ -80,7 +81,7 @@ def task_force_html():
         for g, cs in gs:
             for c, ms in cs:
                 grp = f'<span class="cm-grp">{e(g)}</span>' if g and g != c else ""
-                trs.append(f'<tr data-sec="{e(s)}"><td class="sn"></td><td>{grp}<b>{e(c)}</b></td><td class="cm-mem">{roles_html(ms)}</td></tr>')
+                trs.append(f'<tr data-sec="{e(s)}"><td class="sn"></td><td>{grp}<b>{e(c)}</b>{B.cell_updates(TAG_OF.get(c), most=3)}</td><td class="cm-mem">{roles_html(ms)}</td></tr>')
     opts = "".join(f"<option>{e(x)}</option>" for x in secs)
     pdf = "/uploads/calendars/handbook-calendar-2026-27.pdf"
     return (f'<h2 id="task-force" style="margin-top:40px">All committees, 2026–27</h2>'
@@ -141,7 +142,7 @@ def build_governance_pages():
     # ---- IQAC members
     iq = "".join(f'<div class="gov-group"><h3>{g}</h3><div class="gov-list">{"".join(gov_card(n, r, f) for n, r, f in m)}</div></div>' for g, m in IQAC_MEMBERS)
     gov_page("governance/iqac.html", "Internal Quality Assurance Cell", "Members of the IQAC for 2026–27.",
-             f'{iq}<div class="btn-row" style="margin-top:22px"><a class="btn" href="{{R}}iqac.html">IQAC documents: AQAR, SSR, minutes</a><a class="btn ghost" href="{{R}}nirf.html">NIRF reports</a></div>',
+             f'{iq}{B.cell_updates("iqac", "<h2 style=margin-top:32px>News and activities</h2>")}<div class="btn-row" style="margin-top:22px"><a class="btn" href="{{R}}iqac.html">IQAC documents: AQAR, SSR, minutes</a><a class="btn ghost" href="{{R}}nirf.html">NIRF reports</a></div>',
              search_text="IQAC Internal Quality Assurance Cell members " + " ".join(n for g, m in IQAC_MEMBERS for n, r, f in m))
 
     # ---- committees and cells (the organogram is not a committee: it is on the Administration page)

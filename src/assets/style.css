@@ -1877,3 +1877,8 @@ html.ask-open .ask-fab{display:none}
 .npost img{display:block;max-width:100%;height:auto}
 .npost figcaption{margin-top:8px;font-size:.84rem;color:var(--muted)}
 @media (max-width:640px){.nthumb img{height:52px;max-width:72px}}
+
+/* Items marked with a cell or committee in the admin */
+.cell-updates{list-style:none;margin:8px 0 0;padding:0}
+.cell-updates li{margin:0 0 6px;line-height:1.45}
+.cell-updates .meta{white-space:nowrap}
