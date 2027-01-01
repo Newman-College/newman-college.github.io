@@ -880,7 +880,11 @@ def _win_links(code):
 def winners_html(bare=False):
     """Students and scholars of the college who won major scholarships and fellowships (from the college's Instagram posts and official merit lists)."""
     cards = []
+    plain = lambda s: re.sub(r"\s*\d{4}\s*[-–]\s*\d{2,4}\s*$", "", s).strip().lower()      # the scholarship's name without its year
+    bodies = {plain(w[0]): w[1] for w in SCHOLARSHIP_WINNERS if w[1]}
     for sch, by, amt, when, people, code in sorted(db_content.scholarship_winners() + SCHOLARSHIP_WINNERS, key=lambda w: len(w[4]) <= 6):
+        by = by or bodies.get(plain(sch), "")      # left empty in the admin: the body that gave the same scholarship in other years
+        sch = re.sub(r"(\d{4})\s*-\s*(\d{2,4})\b", r"\1–\2", sch)
         ppl = "".join(f'<li><strong>{e(n)}</strong><span class="meta">{e(p)}</span></li>' for n, p in people)
         cards.append(f'''<article class="card win{' wide' if len(people) > 6 else ''}"><div class="win-head"><span class="pill">{e(when)}</span>{f'<span class="win-amt">{e(amt)}</span>' if amt else ""}</div>
 <h3>{e(sch)}</h3>{f'<p class="meta" style="margin:2px 0 8px">{e(by)}</p>' if by else ""}<ul class="win-list">{ppl}</ul>

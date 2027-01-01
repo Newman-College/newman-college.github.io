@@ -1404,8 +1404,8 @@ SCHOLARSHIP_WINNERS = [
 # official merit lists (searched 30 November 2026). The scheme began in 2023–24; no 2025–26 list had been published.
 _UGC = "https://www.ugc.gov.in/pdfnews/"
 SCHOLARSHIP_WINNERS += [
-    ("National Scholarship for Postgraduate Studies 2024–25", "University Grants Commission, Government of India (provisional merit list)",
-     "₹15,000 a month for two years", "October 2025",
+    ("National Scholarship for Postgraduate Studies 2024–25", "University Grants Commission, Government of India",
+     "₹3 lakh each", "October 2025",
      [("Amanda James", "MSc Mathematics"), ("Maria Joju", "MSc Mathematics"), ("Asna Navas", "MSc Chemistry"), ("Athira Baiju", "MA Economics"),
       ("Jismy Jose", "MA English"), ("Snehamol Mathew", "MA English"), ("Sona Sojan", "MA English"), ("Sara Raju Abraham", "MCom")],
      [("Science merit list", _UGC + "6733143_Provisional-Merit-List-AY-2024-25-Science.pdf"),
