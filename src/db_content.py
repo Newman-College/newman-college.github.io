@@ -7,7 +7,7 @@ When the file is absent the site is built from the Python data files alone, exac
 
 Everything taken from the snapshot is treated as untrusted text: it is escaped when written into a page,
 links must be https://, mailto:, tel: or a path on this site, and files must be in the college's storage."""
-import datetime, html, json, os, re
+import datetime, html, json, os, re, urllib.parse
 
 import student_classes
 
@@ -767,6 +767,18 @@ def _hint(b, preview):
     return f'<p class="meta"><i>{e(b.get("hint", ""))}</i></p>' if preview and b.get("hint") else ""
 
 
+def _mail_button(label, url, ghost):
+    """An e-mail button that opens to the address and two ways to write to it. A plain mailto: link gives a blank tab on a
+    computer with no mail program set up (2 January 2027)."""
+    addr = url.split(":", 1)[1].split("?")[0]
+    gmail = "https://mail.google.com/mail/?view=cm&fs=1&to=" + urllib.parse.quote(addr)
+    if label == url:
+        label = "Send an email"
+    return (f'<details class="mailto"><summary data-keep-case class="btn{" ghost" if ghost else ""}">{e(label)}</summary><div class="mailto-box"><p>Write to <b>{e(addr)}</b></p>'
+            f'<a href="{e(gmail)}" target="_blank" rel="noopener">Write in Gmail</a><a href="{e(url)}">Use the email app on this device</a>'
+            f'<button type="button" data-copy="{e(addr)}" hidden>Copy the address</button></div></details>')
+
+
 def render_block(b, B, P, page_slug="", preview=False):
     """One block as HTML. Empty blocks give '' (in a template preview, their hint is shown instead)."""
     if not isinstance(b, dict):
@@ -808,6 +820,7 @@ def render_block(b, B, P, page_slug="", preview=False):
         rows = [(lab, safe_href(u)) for lab, u in _rows(b, ("label", "url"))]
         rows = [(lab or u, u) for lab, u in rows if u]
         body = ('<div class="btn-row">' + "".join(
+            _mail_button(lab, u, bool(i)) if u.lower().startswith("mailto:") else
             f'<a class="btn{" ghost" if i else ""}" href="{e(u)}"' + ('' if u.startswith("{R}") else ' target="_blank" rel="noopener"') + f">{e(lab)}</a>"
             for i, (lab, u) in enumerate(rows)) + "</div>") if rows else ""
     elif t == "files":

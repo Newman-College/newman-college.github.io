@@ -778,3 +778,19 @@
     });
   }
 })();
+
+/* "Copy the address" in an e-mail button's box, and closing the box by clicking elsewhere or pressing Esc */
+(function () {
+  var boxes = document.querySelectorAll('details.mailto'); if (!boxes.length) return;
+  boxes.forEach(function (d) {
+    var b = d.querySelector('[data-copy]');
+    if (b && navigator.clipboard) {
+      b.hidden = false;
+      b.addEventListener('click', function () {
+        navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy the address'; }, 2000); });
+      });
+    }
+  });
+  document.addEventListener('click', function (ev) { boxes.forEach(function (d) { if (!d.contains(ev.target)) d.open = false; }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') boxes.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
+})();
