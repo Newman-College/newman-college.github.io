@@ -1894,3 +1894,5 @@ html.ask-open .ask-fab{display:none}
 .vid figcaption{text-align:center;margin-top:10px;font-size:.98rem}.vid figcaption .meta{display:block;margin-top:2px}
 .vids-note{text-align:center;margin:0 0 26px}
 @media (max-width:640px){.vid{flex-basis:100%}.vid.tall{flex:0 1 250px;max-width:250px}}
+
+.dbpage .ticks.cols{columns:3 230px;column-gap:28px}.dbpage .ticks.cols li{break-inside:avoid}

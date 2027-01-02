@@ -63,20 +63,25 @@ def tf_first(title):
 CSV_NOTICES = content_notices.load(set(ORDER))
 
 # ---------------------------------------------------------------- helpers
-TITLE_WORDS = {"prof", "dr", "fr", "sr", "mr", "ms", "mrs", "capt", "captain", "rev", "sri", "smt", "lt", "msgr", "shri", "kum"}
+TITLE_WORDS = {"major", "maj", "prof", "dr", "fr", "sr", "mr", "ms", "mrs", "capt", "captain", "rev", "sri", "smt", "lt", "msgr", "shri", "kum"}
 def name_key(n):
     toks = re.findall(r"[a-z]+", n.lower())
     return frozenset(t for t in toks if t not in TITLE_WORDS)
+def _name_run(n):
+    """The name's letters in one run, without titles: "Ms. Sandhyamol V. S." and "Ms. Sandhya Mol V. S." are the same."""
+    return "".join(t for t in re.findall(r"[a-z]+", n.lower()) if t not in TITLE_WORDS)
 NAME_INDEX = {}
+NAME_RUNS = {}
 for _s in ORDER:
     for _f in DEPARTMENTS[_s]["faculty"]:
         _sl = fac_slug(_f["name"])
         if _sl:
             NAME_INDEX[name_key(_f["name"])] = (_sl, _s)
+            NAME_RUNS[_name_run(_f["name"])] = (_sl, _s)
 
 def plink(n):
     """Name, linked to the teacher's profile when the name matches one."""
-    hit = NAME_INDEX.get(name_key(n))
+    hit = NAME_INDEX.get(name_key(n)) or NAME_RUNS.get(_name_run(n))
     return f'<a href="{{R}}faculty/{hit[0]}.html">{e(n)}</a>' if hit else e(n)
 
 def mem(members):

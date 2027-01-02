@@ -783,7 +783,12 @@ def render_block(b, B, P, page_slug="", preview=False):
         body = f'<div class="card" style="border-left:4px solid var(--gold, #c9a227)">{_paras(b.get("text"))}</div>' if (b.get("text") or "").strip() else ""
     elif t == "list":
         lines = [x.strip() for x in (b.get("items") or "").splitlines() if x.strip()] if isinstance(b.get("items"), str) else _strings(b.get("items"))
+        # all the points end alike: when only some have a full stop, a point of one sentence goes without
+        if len({x.endswith(".") for x in lines}) > 1 and not any(re.search(r"[.?!] [A-Z]", x) for x in lines):
+            lines = [x[:-1] if re.search(r"[a-z]{2}\.$|\)\.$|\bID\.$", x) and not re.search(r"\b(?:etc|Ltd|Co|No)\.$", x) else x for x in lines]
         body = B.ticks(lines) if lines else ""
+        if len(lines) > 9 and sum(map(len, lines)) < 60 * len(lines):      # many short points, such as the topics of a conference: side by side
+            body = body.replace('<ul class="ticks">', '<ul class="ticks cols">', 1)
     elif t == "facts":
         rows = [r for r in _rows(b, ("label", "value")) if r[1]]
         body = ('<div class="card"><ul class="facts">' + "".join(f"<li><span>{e(k)}</span><b>{e(v)}</b></li>" for k, v in rows) + "</ul></div>") if rows else ""
