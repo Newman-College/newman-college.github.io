@@ -2203,7 +2203,7 @@ def dept_page(slug):
 <div class="box"><h2 class="bh">Contact</h2><p style="margin:0;font-size:.9rem">{e(d["title"])}<br>Newman College, Thodupuzha – 685 585<br>04862-222686</p></div></aside>'''
     badges = [d["badge"]] + (["Research Centre"] if phd_year else ([_guides_tag] if _guides_tag else []))
     hero = page_hero(d["title"], ['<a href="{R}departments.html">Schools</a>', f'<a href="{{R}}schools/{ssl}.html">{e(SCHOOLS_FULL[si][2])}</a>', e(d["name"])], f'<a href="{{R}}schools/{ssl}.html" style="color:inherit">{e(sname)}</a>', "", badges, tile=dept_picture(slug))
-    body = hero + f'<div class="tabbar"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{courses}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
+    body = hero + f'<div class="tabbar dept-tabs"><div class="wrap">{tabbar}</div></div><div class="wrap dept">{side}<div>{overview}{history}{programmes}{courses}{faculty}{english}{bos_panel(slug)}{research}{achievements}{awards}{activities}</div></div>'
     st = " ".join([d["title"], d["name"], ov] + HISTORY.get(slug, []) + [f["name"] + " " + f["desig"] for f in d["faculty"]] + [p[1] for p in d["programmes"]])
     layout(f"departments/{slug}.html", d["title"], body, "academics", desc=(ov[:155] if ov else d["title"]), search_text=st, kind="dept", sub=sname)
 

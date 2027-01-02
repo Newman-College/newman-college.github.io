@@ -1935,3 +1935,5 @@ html.ask-open .ask-fab{display:none}
 .ev-group .ev-menu{position:static;margin-top:8px}
 @media(max-width:760px){.ev-groups,.ev-groups.one{grid-template-columns:minmax(0,1fr)}.ev-groups.one .ev{flex-basis:100%}}
 .ev-foot{align-items:flex-start}.ev-foot .ev-cal summary{padding:4px 0}
+/* Department pages: one menu only. At the side on wide screens; as the row of tabs on phones and tablets */
+@media(min-width:981px){.dept-tabs{display:none}.dept .side{top:calc(var(--hdr) + 20px)}}
