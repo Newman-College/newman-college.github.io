@@ -53,7 +53,7 @@ SUPABASE_BUCKET = "site-files"
 # The check that a person, not a robot, is sending a form (Cloudflare Turnstile, 2 January 2027). This is the widget's Site
 # Key, which is public; its Secret Key is kept only in Supabase, for the function send-message. While it is empty the forms
 # work without the check, straight to the database.
-TURNSTILE_SITE_KEY = os.environ.get("NEWMAN_TURNSTILE_KEY", "")
+TURNSTILE_SITE_KEY = os.environ.get("NEWMAN_TURNSTILE_KEY", "0x4AAAAAAHNzHMz5UK4VdryU")
 _CF = " https://challenges.cloudflare.com" if TURNSTILE_SITE_KEY else ""
 
 # What the website's pages may load and where they may send data: sent as a header where the host allows it
