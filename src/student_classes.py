@@ -12,7 +12,7 @@ _CODE = re.compile(r"^([A-Z]{2,3}?)[ -]?([1-8]|VIII|VII|VI|IV|V|III|II|I)$")
 
 # The first that is found in the programme's name decides
 WORDS = [(r"literature and communication|communicative", "communicative-english"),
-         (r"co-?operation|logistics", "commerce-self-financing"),
+         (r"co-?operation|logistics|self.?financ", "commerce-self-financing"), (r"\bphysical education", "physical-education"),
          (r"\bb\.?\s?com\b|\bm\.?\s?com\b|commerce|finance and taxation", "commerce"),
          (r"\bmath", "mathematics"), (r"\bstatistics", "statistics"), (r"\bphysics", "physics"), (r"\bchemistry", "chemistry"),
          (r"\bbiotech", "biotechnology"), (r"\bbotany", "botany"), (r"\bzoology", "zoology"), (r"\bpsychology", "psychology"),
@@ -37,7 +37,23 @@ def read_class(text, chosen=()):
     # Communicative English has no code of its own, so LS can be either; KS and KCS are always told apart
     if (not m or d == "english") and d in SISTER and SISTER[d] in chosen and d not in chosen:
         d = SISTER[d]
+    if _only_department(t):       # "Physics" or "Department of Physics": nothing to add to the department's own name
+        words = ""
     return d, words
+
+
+_SUBJECTS = ("maths|mathematics|statistics|physics|chemistry|biotechnology|botany|zoology|psychology|economics|political science|politics|history|"
+             "malayalam|hindi|english|communicative english|commerce|self.?financing commerce|commerce,? self.?financing|physical education")
+_ONLY = re.compile(rf"^(?:both |all )?(?:from |of )?(?:the )?(?:(?:department|dept\.?) of (?:{_SUBJECTS})|(?:{_SUBJECTS})(?: (?:department|dept\.?))?)$", re.I)
+# "Anu and Binu of the Department of Physics"; not when the department is another college's
+_OF_DEPT = re.compile(rf",?\s(?:of|from)\s(?:the\s)?((?:Department|Dept\.?)\sof\s(?:{_SUBJECTS})|(?:{_SUBJECTS})\s(?:Department|Dept\.?))\b(?!,?\s(?!Newman)(?:[A-Z][\w.'’]*\s)+College)", re.I)
+# Words that begin with a capital letter before a department but are not a person's name: "Essay Writing (English)"
+_NOT_NAMES = re.compile(r"\b(students?|team|teams|winners?|college|university|department|dept|prize|place|essay|writing|elocution|recitation|poetry|poem|story|debate|quiz|"
+                        r"speech|song|music|drama|skit|mime|competition|contest|olympiad|examination|exam|test|fest|festival|seminar|hunt|first|second|third|rank|grade|group|solo|light|extempore|reading|versification)\b", re.I)
+
+
+def _only_department(t):
+    return bool(_ONLY.match(re.sub(r"\s+", " ", t).strip(" .")))
 
 
 def in_words(text):
@@ -59,6 +75,8 @@ def _names_before(chunk):
         m = _NAME_END.search(part)
         if not m:
             break
+        if _NOT_NAMES.search(m.group(1)):
+            break
         out.append(m.group(1))
         if m.group(1) != part:       # other words come first, so the list of names began here
             break
@@ -76,21 +94,24 @@ def name_and_class(line):
 
 
 def students(text, lines="", chosen=()):
-    """[(name, department, class in words)]: from the lines "name, class" or "name (class)" when the box is filled in, else from
-    "Name (class)" in the text. Names whose department cannot be told are left out."""
-    found = []
-    for line in str(lines or "").splitlines():
-        n, c = name_and_class(line)
-        if n and c:
-            found.append((n, c))
-    if not found:
-        at = 0
-        for m in re.finditer(r"\(([^()]{2,80})\)", str(text or "")):
-            before, at = text[at:m.start()], m.end()
-            before = re.split(r"[:;\n]|(?<=[a-z0-9]{3})[.!?]\s", before)[-1]
-            c = m.group(1).strip()
-            if _CODE.match(c) or _CLASSLIKE.search(c):
-                found += [(n, c) for n in _names_before(before)]
+    """[(name, department, class in words)]. The class can be a code, a programme or just the department. It is read from
+    the Students box ("name, class" or "name (class)") and, for anyone not given one there, from the text: "Name (class)"
+    or "Name of the Department of Physics". Names whose department cannot be told are left out."""
+    text, in_text, at = str(text or ""), [], 0
+    marks = [(m, m.group(1).strip()) for m in re.finditer(r"\(([^()]{2,80})\)", text)] + [(m, m.group(1)) for m in _OF_DEPT.finditer(text)]
+    for m, c in sorted(marks, key=lambda x: x[0].start()):
+        if m.start() < at:
+            continue
+        before, at = text[at:m.start()], m.end()
+        before = re.split(r"[:;\n]|(?<=[a-z0-9]{3})[.!?]\s", before)[-1]
+        if _CODE.match(c) or _CLASSLIKE.search(c) or _only_department(c):
+            in_text += [(n, c) for n in _names_before(before)]
+    box = [name_and_class(x) for x in str(lines or "").splitlines() if x.strip()]
+    key = lambda n: re.sub(r"[^a-z]", "", n.lower())
+    told = {key(n): c for n, c in in_text}
+    found = [(n, c or told.get(key(n), "")) for n, c in box if n]
+    if not any(c for _, c in found):
+        found = in_text
     out = []
     for n, c in found:
         d, words = read_class(c, chosen)
@@ -109,4 +130,7 @@ def text_for(people, dept):
     for n, d, c in people:
         if d == dept:
             groups.setdefault(c, []).append(n)
-    return "From the department: " + "; ".join(f"{_and(v)} ({c})" for c, v in groups.items()) + "." if groups else ""
+    if not groups:
+        return ""
+    t = "From the department: " + "; ".join(_and(v) + (f" ({c})" if c else "") for c, v in groups.items())
+    return t if t.endswith(".") else t + "."        # "Binu K." already ends with a full stop
