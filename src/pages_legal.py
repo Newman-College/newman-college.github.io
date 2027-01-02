@@ -4,11 +4,14 @@ import datetime, html, os, shutil
 import build as B
 from build import e, page_hero, todo, ticks, layout, consent_embed, COLLEGE, PAGES, OUT, DEPARTMENTS, ORDER
 from site_config import (PRODUCTION, SITE_URL, SITE_NAME, PLACEHOLDER, ENQUIRY_CATEGORIES, GRIEVANCE_ROLES, GRIEVANCE_CATEGORIES,
-                         INTERNAL_PAGES, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, CUSTOM_DOMAIN)
+                         INTERNAL_PAGES, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, CUSTOM_DOMAIN, TURNSTILE_SITE_KEY)
 
-UPDATED = "10 December 2026"
+UPDATED = "2 January 2027" if TURNSTILE_SITE_KEY else "10 December 2026"
 RETENTION_DAYS = 180   # enquiries; keep in step with submit_message in admin/db/018_messages.sql
 GRIEVANCE_MAIL = "grievance@newmancollege.ac.in"
+# the check on the two forms (Cloudflare Turnstile), once its Site Key is set
+PERSON_CHECK = ('<li>When you start to fill in the form, a check by Cloudflare (Turnstile) makes sure that a person, not a robot, is sending it. For this, Cloudflare receives your internet address and technical details of your browser, '
+                'but nothing that you type in the form. See <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Cloudflare\'s Turnstile privacy policy</a>.</li>\n') if TURNSTILE_SITE_KEY else ""
 
 
 def ph(what):
@@ -38,7 +41,7 @@ def build_privacy():
 <ul class="ticks"><li>The enquiry is kept in the college's own database, where the college office can see it, and is e-mailed to the office at {mail}. You get a reference number at once, and an e-mail acknowledging it.</li>
 <li>Enquiries are deleted automatically {RETENTION_DAYS} days after they arrive.</li>
 <li>To stop spam, your internet address is turned into a one-way code to count how many messages come from it in an hour. The address itself is not stored.</li>
-<li>Your details are not added to any mailing list and are not used for marketing.</li></ul></section>
+{PERSON_CHECK}<li>Your details are not added to any mailing list and are not used for marketing.</li></ul></section>
 <section id="grievance"><h2>The grievance form</h2>
 <p>The <a href="{{R}}grievance.html">grievance form</a> asks for your name, e-mail address, phone number, who you are, your programme and register number if you wish, what the grievance is about and the grievance itself. We use them only to consider your grievance and to contact you about it.</p>
 <ul class="ticks"><li>The grievance is kept in the college's own database and e-mailed to the grievance cell at {GRIEVANCE_MAIL}. Only the Principal and the members of the Students' Grievance Redressal Committee who are given access can read it.</li>
@@ -117,9 +120,10 @@ def message_form(kind):
     title, intro, btn = (("Register a grievance", "You get a reference number at once, and by e-mail. Fields marked", "Register grievance") if g else
                          ("Send an enquiry", "We reply by e-mail, usually within three working days. Fields marked", "Send enquiry"))
     return (f'<form id="{"grievance-form" if g else "enquiry"}" class="card enquiry" method="post" data-message-form data-kind="{kind}" data-api="{e(SUPABASE_URL)}" '
-            f'data-key="{e(SUPABASE_PUBLISHABLE_KEY)}" data-fallback="{mail}" novalidate aria-labelledby="{p}-h">\n'
+            f'data-key="{e(SUPABASE_PUBLISHABLE_KEY)}" data-fallback="{mail}"{f' data-sitekey="{e(TURNSTILE_SITE_KEY)}"' if TURNSTILE_SITE_KEY else ""} novalidate aria-labelledby="{p}-h">\n'
             f'<h2 id="{p}-h">{title}</h2><p class="meta">{intro} <span aria-hidden="true">*</span><span class="vh">with an asterisk</span> are required.</p>\n'
             + "\n".join(rows)
+            + ('\n<div class="f-check-person" data-person-check></div>' if TURNSTILE_SITE_KEY else "")
             + f'\n<div class="f-actions"><button class="btn" type="submit">{btn}</button></div>\n'
             '<div class="form-status" data-form-status role="status" aria-live="polite" tabindex="-1" hidden></div>\n'
             f'<noscript><p class="todo">The form needs JavaScript. You can also write to <a href="mailto:{mail}">{mail}</a>.</p></noscript>\n</form>')

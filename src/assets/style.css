@@ -1938,3 +1938,5 @@ html.ask-open .ask-fab{display:none}
 /* Department pages: one menu only. At the side on wide screens; as the row of tabs on phones and tablets */
 @media(min-width:981px){.dept-tabs{display:none}.dept .side{top:calc(var(--hdr) + 20px)}}
 .ask-list ul{margin:2px 0 4px;padding-left:16px}.ask-msg .ev-st{margin-left:4px}
+.notice a .ev-st{display:table;margin:6px 0 2px}
+.f-check-person{min-height:65px;margin:6px 0 14px}.f-check-person:empty{min-height:0;margin:0}

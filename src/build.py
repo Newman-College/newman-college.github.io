@@ -1242,7 +1242,7 @@ def build_home():
             src, w, h = th["s"]
             pic = (f'<a class="nthumb" href="{{R}}{href}" tabindex="-1" aria-hidden="true"><img src="{{R}}{src}" width="{w // 2}" height="{h // 2}" '
                    f'alt="" loading="lazy" decoding="async"></a>')
-        return (f'<li{" class=has-thumb" if pic else ""}><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{badge_for(href)}'
+        return (f'<li{" class=has-thumb" if pic else ""}><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}{badge_for(href)}</a>'
                 f'{"<span class=s>Sample</span>" if sample else ""}{pic}</li>')
     nslug = lambda u: re.sub(r"^/news-events/([^/]+)/?$", r"\1", u)
     import content_notices

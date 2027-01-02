@@ -396,6 +396,18 @@
     if (ta) { var upd = function () { counter.textContent = ta.value.length + ' / ' + ta.maxLength; }; ta.addEventListener('input', upd); upd(); }
     function setStatus(cls, html) { status.className = 'form-status ' + cls; status.innerHTML = html; status.hidden = false; }
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    /* the check that a person is sending it (Cloudflare Turnstile): loaded only when someone starts to fill in the form */
+    var key = form.dataset.sitekey, box = $('[data-person-check]', form), token = '', widget = null, asked = false, stuck = false;
+    function personCheck() {
+      if (!key || asked) return; asked = true;
+      var show = function () { widget = window.turnstile.render(box, { sitekey: key, theme: 'light', size: box.clientWidth < 300 ? 'compact' : 'normal', action: kind,
+        callback: function (t) { token = t; stuck = false; }, 'expired-callback': function () { token = ''; }, 'error-callback': function () { token = ''; stuck = true; } }); };
+      if (window.turnstile) { show(); return; }
+      var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+      s.onload = function () { window.turnstile.ready(show); }; s.onerror = function () { stuck = true; asked = false; s.remove(); }; document.head.appendChild(s);
+    }
+    function newCheck() { token = ''; if (widget !== null && window.turnstile) window.turnstile.reset(widget); }
+    form.addEventListener('focusin', personCheck);
     var mail = form.dataset.fallback;
     function mailtoFallback() {
       var get = function (n) { var el = form.elements[n]; return el ? el.value : ''; };
@@ -407,14 +419,20 @@
       ev.preventDefault();
       var bad = fields.filter(function (f) { return !check(f); });
       if (bad.length) { setStatus('error', '<b>Please correct ' + (bad.length === 1 ? 'the highlighted field' : 'the ' + bad.length + ' highlighted fields') + '.</b>'); bad[0].focus(); return; }
+      if (key && !token) {
+        personCheck();
+        if (stuck) byMail('The check that you are a person could not be completed.');
+        else setStatus('error', '<b>One moment.</b> Wait for the check above the button to finish, then send it again.');
+        return;
+      }
       btn.disabled = true; btn.setAttribute('aria-busy', 'true'); var label = btn.textContent; btn.textContent = 'Sending…';
       setStatus('busy', '<span class="spin" aria-hidden="true"></span>Sending your ' + what + '…');
-      function done() { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; }
+      function done() { if (key) newCheck(); btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = label; }
       var data = {};
       fields.concat([form.elements.website]).forEach(function (f) { if (f) data[f.name] = f.type === 'checkbox' ? (f.checked ? 'yes' : '') : f.value; });
       data.elapsed = Date.now() - startedAt;
-      fetch(form.dataset.api + '/rest/v1/rpc/submit_message', { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer',
-        headers: { 'Content-Type': 'application/json', apikey: form.dataset.key }, body: JSON.stringify({ p_kind: kind, p_form: data }) })
+      fetch(form.dataset.api + (key ? '/functions/v1/send-message' : '/rest/v1/rpc/submit_message'), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json', apikey: form.dataset.key }, body: JSON.stringify(key ? { kind: kind, form: data, token: token } : { p_kind: kind, p_form: data }) })
         .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok || !j) throw { offline: true }; return j; }); })
         .then(function (j) {
           done();

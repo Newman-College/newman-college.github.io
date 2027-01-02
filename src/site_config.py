@@ -50,9 +50,15 @@ SUPABASE_URL = "https://nrwhjgchjqepxkigjajm.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fLyrFSK0YoFm3jXkUbrPFQ_K2B3koBi"
 SUPABASE_BUCKET = "site-files"
 
+# The check that a person, not a robot, is sending a form (Cloudflare Turnstile, 2 January 2027). This is the widget's Site
+# Key, which is public; its Secret Key is kept only in Supabase, for the function send-message. While it is empty the forms
+# work without the check, straight to the database.
+TURNSTILE_SITE_KEY = os.environ.get("NEWMAN_TURNSTILE_KEY", "")
+_CF = " https://challenges.cloudflare.com" if TURNSTILE_SITE_KEY else ""
+
 # What the website's pages may load and where they may send data: sent as a header where the host allows it
 # (src/pages_legal.py) and put inside every page (tools/security_tags.py).
 CSP = ("default-src 'self'; img-src 'self' data: blob: https://newmancollege.ac.in https://www.newmancollege.ac.in https://i.ytimg.com https://nrwhjgchjqepxkigjajm.supabase.co; "
-       "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' https://nrwhjgchjqepxkigjajm.supabase.co; "
-       "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; "
+       "style-src 'self' 'unsafe-inline'; script-src 'self'" + _CF + "; font-src 'self'; connect-src 'self' https://nrwhjgchjqepxkigjajm.supabase.co; "
+       "frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com" + _CF + "; "
        "form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests")
