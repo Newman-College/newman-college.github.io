@@ -844,7 +844,7 @@ def header(r, active):
     <a class="hl" href="{r}admissions.html">Admissions 2027–28</a>
   </div>
 </div></nav>
-<header class="header"><div class="wrap">
+<header class="header{' extra-tab' if _DB.menu_links("top") else ''}"><div class="wrap">
   <a class="brand" href="{r}index.html" aria-label="Newman College, Thodupuzha: home">
     <img class="logo-banner" src="{r}assets/photos/newman-banner-decor-460.webp" srcset="{r}assets/photos/newman-banner-decor-460.webp 460w, {r}assets/photos/newman-banner-decor-690.webp 690w" sizes="(max-width: 640px) 177px, (max-width: 1120px) 186px, (max-width: 1240px) 212px, 256px" alt="Newman College (Autonomous), Thodupuzha" width="460" height="104" fetchpriority="high">
   </a>
