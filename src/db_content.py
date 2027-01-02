@@ -803,6 +803,60 @@ def pages():
             yield g
 
 
+def ask_entries(most=150):
+    """Everything added in the admin that has a page of its own, for "Ask Newman" (2 January 2027), so that it can answer
+    from it at once: title, address, day or days, one line about it, and for a page its key details, the words under each
+    heading and its buttons. Account numbers are not repeated in the chat: the answer leads to the page for them."""
+    one = lambda s, n: (lambda t: t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(" ,;:") + "…")(re.sub(r"\s+", " ", str(s or "")).strip())
+    out = []
+    for it in items():
+        u = item_page(it)
+        if not u or it.get("page"):
+            continue
+        s, n = event_days(it) if it.get("kind") == "event" else (item_date(it), "")
+        row = {"t": it["title"].strip(), "u": u, "k": it["kind"], "s": s, "e": n, "b": one(it.get("body"), 320)}
+        extra = [(lab, _x(it, k)) for lab, k in (("Time", "time"), ("Venue", "venue"), ("Last date to apply", "last_date"), ("Last date for tenders", "closing_date"))]
+        out.append({**row, "f": [[a, one(b, 200)] for a, b in extra if b]})
+    out = sorted(out, key=lambda x: x["s"], reverse=True)[:most]
+    for g in pages():
+        facts, parts, links = [], [], []
+        for b in g["blocks"]:
+            if not isinstance(b, dict):
+                continue
+            t, head, rows = b.get("type"), (b.get("title") or "").strip(), [r for r in b.get("rows") or [] if isinstance(r, dict)]
+            lines = []
+            if t == "facts":
+                facts += [[one(r.get("label"), 80), one(r.get("value"), 200)] for r in rows if r.get("label") and r.get("value")]
+            elif t == "table":
+                cells = [[c.strip() for c in l.split("|")] for l in (b.get("text") or "").split("\n") if l.strip()]
+                lines = [": ".join([r[0], ", ".join(c for c in r[1:] if c)]) for r in cells[1:] if len(r) > 1 and r[0]]
+            elif t == "list":
+                lines = (b.get("items") or "").split("\n")
+            elif t in ("text", "callout"):
+                lines = re.split(r"\n\s*\n", b.get("text") or "")
+            elif t == "people":
+                lines = [", ".join(x for x in (r.get("name"), r.get("role")) if x) for r in rows if r.get("name")]
+            elif t == "schedule":
+                lines = [": ".join(x for x in (r.get("when"), r.get("what")) if x) + (f" ({r['detail']})" if r.get("detail") else "") for r in rows if r.get("what")]
+            elif t == "links":
+                links += [[one(r.get("label") or r["url"], 60), r["url"].strip()] for r in rows if re.match(r"https://", (r.get("url") or "").strip())]
+            elif t == "payment" and _payment(b):
+                lines = ["The details for paying are on the page."]
+                head = head or "How to pay"
+            lines = [one(l, 260) for l in lines if str(l).strip()][:60]
+            if lines:
+                parts.append([head, lines])
+        start, end = page_days(g)
+        st = page_settings(g)
+        if st.get("venue") and not any(re.match("venue|place", f[0], re.I) for f in facts):
+            facts.append(["Venue", one(st["venue"], 200)])
+        if st.get("time") and not any(re.match("time", f[0], re.I) for f in facts):
+            facts.append(["Time", one(st["time"], 200)])
+        out.insert(0, {"t": g["title"].strip(), "u": f"pages/{g['slug']}.html", "k": "event" if start else "page", "s": start, "e": end, "b": one(g.get("summary"), 320),
+                       "m": g.get("menu_label") or "", "f": facts, "x": parts, "l": links[:3]})
+    return out
+
+
 def menu_links(key):
     """(href, label) of published pages listed under one menu ('top' = their own tab)."""
     return [(f"pages/{g['slug']}.html", g.get("menu_label") or g["title"]) for g in pages() if page_menu(g) == key]

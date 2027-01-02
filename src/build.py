@@ -2456,7 +2456,7 @@ def build_ask_data():
         return {"n": h, "u": f"faculty/{fac_slug(h)}.html"} if h else None
     depts = [{"n": DEPARTMENTS[s]["name"], "u": f"departments/{s}.html",
               "p": [[lvl, name] for lvl, name, *_ in DEPARTMENTS[s]["programmes"]], "h": head(s)} for s in ORDER]
-    data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts, "roles": ask_roles(),
+    data = {"notices": {k: nd(v) for k, v in ASK_NOTICES.items()}, "depts": depts, "roles": ask_roles(), "added": _DB.ask_entries(),
             "principal": {"n": PRINCIPAL["name"], "u": "administration.html#principal"},
             "contact": {"phones": COLLEGE["phones"], "email": COLLEGE["email"], "address": COLLEGE["address"], "hours": OFFICE_HOURS},
             "built": datetime.date.today().isoformat()}

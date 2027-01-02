@@ -16,7 +16,7 @@ with sync_playwright() as p:
         # page tabs (panels)
         tabs = pg.eval_on_selector_all(".tabbar [data-tab]", "els => els.map(e => e.dataset.tab)")
         for t in tabs:
-            pg.click(f'.tabbar [data-tab="{t}"]'); res["tabs"] += 1
+            pg.locator(f'[data-tab="{t}"]:visible').first.click(); res["tabs"] += 1
             ok = pg.evaluate(f"""() => {{ const p = document.getElementById('{t}'); if (!p) return 'missing';
                  const vis = p.offsetParent !== null && getComputedStyle(p).display !== 'none'; const txt = p.innerText.trim().length;
                  const others = [...document.querySelectorAll('.panel')].filter(x => x !== p && getComputedStyle(x).display !== 'none').length;

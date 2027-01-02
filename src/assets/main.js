@@ -165,7 +165,9 @@
     if (!out.length) { sres.innerHTML = '<div class="hint" role="status">No pages match “' + esc(q) + '”. Check the spelling, or search for a department or a teacher\'s name.</div>'; return; }
     out.sort(function (a, b) { return b.s - a.s; });
     var html = '';
-    ORDERK.forEach(function (k) {
+    // a group with a result named for the words comes before one that only mentions them ("ecology": the conference, then teachers)
+    var named = {}; out.forEach(function (o) { if (o.s >= 6) named[o.it.k || 'page'] = 1; });
+    ORDERK.filter(function (k) { return named[k]; }).concat(ORDERK.filter(function (k) { return !named[k]; })).forEach(function (k) {
       var g = out.filter(function (o) { return (o.it.k || 'page') === k; }).slice(0, k === 'person' ? 8 : 6);
       if (!g.length) return;
       html += '<div class="grp">' + KIND[k][0] + '</div>';

@@ -58,7 +58,7 @@
     { k: ['campus tour', 'virtual tour', 'tour', 'explore the campus', 'see the campus', 'campus photos'],
       say: 'Take the campus tour: the laboratories, library, gardens, sports, student support and amenities, one place at a time.',
       links: [['Campus tour', 'campus-tour.html'], ['Facilities', 'facilities.html'], ['Gallery', 'gallery.html']] },
-    { k: ['upcoming', 'upcoming events', 'coming up', 'next event', 'events this month'],
+    { k: ['upcoming', 'upcoming events', 'coming up', 'next event', 'events this month', 'ongoing', 'ongoing events', 'event', 'events', 'programme today', 'ഇവന്റ', 'ഇവൻറ', 'പരിപാടി'],
       fn: upcoming },
     { k: ['department', 'departments', 'dept', 'depts', 'hod', 'head of department', 'faculty', 'teacher', 'teachers', 'staff~', 'വകുപ്പ്', 'അധ്യാപകർ'],
       say: 'The departments of the college. Choose one to see its teachers, programmes and research.', fn: depts, gen: true },
@@ -106,7 +106,7 @@
       links: [['Grievance', 'grievance.html'], ['Cells and committees', 'cells.html'], ['Anti-ragging', 'cells.html#anti-ragging'], ['Internal Committee', 'cells.html#icc']] },
     { k: ['alumni', 'old student', 'old students', 'former students', 'alumni association', 'പൂർവ്വ വിദ്യാർത്ഥി'],
       say: 'Former students: the alumni association and portal.', links: [['Alumni', 'alumni.html']] },
-    { k: ['notice', 'notices', 'news', 'latest', 'announcement', 'announcements', 'circular', 'circulars', 'update~', 'updates~', 'event', 'events', 'നോട്ടീസ്', 'വാർത്ത'],
+    { k: ['notice', 'notices', 'news', 'latest', 'announcement', 'announcements', 'circular', 'circulars', 'update~', 'updates~', 'what is new', 'whats new', 'what s new', 'recent', 'നോട്ടീസ്', 'വാർത്ത'],
       say: 'The latest notices.', links: [['All notices', 'notices.html']], notices: 'latest', gen: true },
     { k: ['syllabus', 'syllabi', 'curriculum', 'outcome', 'outcomes', 'obe', 'സിലബസ്'],
       say: 'Programmes and their syllabi, and the learning outcomes.',
@@ -310,6 +310,7 @@
     Object.keys(DEPT_ALIAS).forEach(add); (D.depts || []).forEach(function (d) { add(d.n); });
     Object.keys(POSTS).forEach(add); Object.keys(CANON).forEach(function (k) { if (/^[a-z]/.test(k)) add(k); });
     MORE_WORDS.forEach(add);
+    (D.added || []).forEach(function (x) { add(x.t); add(x.m || ''); });
     (D.roles || []).forEach(function (r) { add(r[0]); });
     (D.depts || []).forEach(function (d) { if (d.h) name(d.h.n); });
     (D.roles || []).forEach(function (r) { name(r[1]); });
@@ -386,8 +387,12 @@
     return p ? { html: '<p>The Principal is <a href="' + href(p.u) + '">' + esc(p.n) + '</a>.</p>' } : null;
   }
   function upcoming() {
-    var L = (D.notices || {}).upcoming || [];
-    return { html: L.length ? '<p>Events coming up at the college.</p>' + noticeList('upcoming') : '<p>No upcoming events have been announced yet. Recent events are on the Notices page.</p>',
+    var L = (D.added || []).filter(function (x) { return x.k === 'event' && state(x); }).sort(function (a, b) { return a.s < b.s ? -1 : 1; });
+    var list = function (st, say) {
+      var M = L.filter(function (x) { return state(x) === st; }).slice(0, 6);
+      return M.length ? '<p>' + say + '</p><ul class="ask-notices">' + M.map(function (x) { return '<li><a href="' + href(x.u) + '"><time>' + esc(days(x)) + '</time>' + esc(x.t) + '</a></li>'; }).join('') + '</ul>' : '';
+    };
+    return { html: L.length ? list('Ongoing', 'Going on now at the college.') + list('Upcoming', 'Coming up at the college.') : '<p>No upcoming events have been announced yet. Recent events are on the Notices page.</p>',
       links: [['Events', 'notices.html#events']] };
   }
   function hours() {
@@ -413,6 +418,81 @@
     var L = ((D.notices || {})[key] || []).slice(0, 4);
     if (!L.length) return '';
     return '<ul class="ask-notices">' + L.map(function (n) { return '<li><a href="' + href(n.u) + '"><time>' + esc(fmt(n.d)) + '</time>' + esc(n.t) + '</a></li>'; }).join('') + '</ul>';
+  }
+
+  /* What was added in the admin (D.added, 2 January 2027): a question that names it, or one of its key details, is answered
+     from its own words: the days, the fees, the last dates, the people. Nothing is made up: only lines of the page are given. */
+  function iso(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function state(x) { var t = iso(new Date()); return x.k !== 'event' || !x.s || (x.e || x.s) < t ? '' : x.s <= t ? 'Ongoing' : 'Upcoming'; }
+  function days(x) { return !x.s ? '' : x.e && x.e !== x.s ? fmt(x.s) + ' to ' + fmt(x.e) : fmt(x.s); }
+  // words that ask for a detail of something, not what it is about; each with the words the details may be under
+  var ASPECT = { date: ['dates', 'day'], last: ['deadline'], deadline: ['last'], venue: ['place'], place: ['venue'], where: ['venue', 'place'], time: [], fee: ['fees'], cost: ['fee', 'fees'], amount: ['fee', 'fees'], register: ['registration'], registration: ['register'],
+    apply: ['registration', 'register'], join: ['registration', 'register'], submit: ['submission'], submission: ['submit'], send: ['submission', 'submit'], pay: ['payment'], payment: ['pay'], topic: ['themes', 'theme', 'topics'], theme: ['themes', 'topics'], themes: ['topics'], topics: ['themes'],
+    contact: ['coordinator', 'convener', 'mail', 'email'], coordinator: ['convener'], convener: ['coordinator'], organiser: ['organised', 'organising'], organisers: ['organised', 'organising'], committee: [], speaker: ['speakers'], speakers: ['speaker'], guidelines: [], brochure: [],
+    schedule: ['programme'], certificate: ['certificates'], accommodation: [], link: [], form: ['registration', 'register'], mode: [], online: ['mode', 'hybrid'], winner: ['winners'], result: ['results'] };
+  var ML_ASPECT = [['ഫീസ', 'fee'], ['രജിസ്', 'registration'], ['റെജിസ്', 'registration'], ['തീയതി', 'date'], ['തിയതി', 'date'], ['അവസാന', 'last'], ['സമയ', 'time'], ['സ്ഥല', 'venue'], ['എവിടെ', 'venue'], ['വിഷയ', 'topic'], ['പണമട', 'pay'], ['അപേക്ഷ', 'apply'], ['സംഘാടക', 'organiser']];
+  var FILLER = { going: 1, happening: 1, held: 1, event: 1, events: 1, this: 1, that: 1, it: 1, on: 1, from: 1, with: 1, by: 1, be: 1, will: 1, much: 1, many: 1, 'new': 1, latest: 1, next: 1, upcoming: 1, ongoing: 1, happen: 1, conducted: 1, have: 1, has: 1, was: 1, were: 1, did: 1, give: 1, page: 1, notice: 1 };
+  function splitWords(text) { return norm(text).split(/[^a-z0-9\u0d00-\u0d7f+]+/).filter(Boolean); }
+  function near(w, L) {                         // the word itself, its stem, or a small slip in a long word
+    var s = stem(w);
+    return L.some(function (v) { return v === w || (w.length > 2 && stem(v) === s) || (w.length >= 6 && v.length >= 6 && v[0] === w[0] && lev(v, w) <= 1); });
+  }
+  function addedFor(q) {
+    var about = [], asks = [];
+    splitWords(q).forEach(function (w) {
+      var ml = /[\u0d00-\u0d7f]/.test(w) && ML_ASPECT.filter(function (x) { return w.indexOf(x[0]) === 0; })[0];
+      if (ml) { asks.push(ml[1]); return; }
+      if (w === 'where') { asks.push(w); return; }
+      if (STOP[w] || FILLER[w] || w.length < 2) return;
+      var a = ASPECT[w] ? w : ASPECT[w.replace(/s$/, '')] ? w.replace(/s$/, '') : '';
+      if (a) asks.push(a); else about.push(w);
+    });
+    if (!about.length && asks.length < 2) return null;
+    var found = [];
+    (D.added || []).forEach(function (x) {
+      if (!x._t) {
+        x._t = splitWords(x.t + ' ' + (x.m || ''));
+        x._l = (x.f || []).map(function (f) { return splitWords(f[0]); }).concat((x.x || []).map(function (p) { return splitWords(p[0]); }));
+        x._w = splitWords([x.b].concat((x.f || []).map(function (f) { return f.join(' '); }), (x.x || []).map(function (p) { return p[0] + ' ' + p[1].join(' '); })).join(' '));
+      }
+      var inT = about.filter(function (w) { return near(w, x._t); }).length;
+      var all = about.every(function (w) { return near(w, x._t) || near(w, x._w); });
+      var label = false;
+      if (!inT && state(x)) label = x._l.some(function (L) { var ws = about.concat(asks); return ws.length >= 2 && ws.every(function (w) { return near(w, L) || (ASPECT[w] || []).some(function (y) { return L.indexOf(y) > -1; }); }); });
+      if ((about.length && inT && all) || label) found.push({ x: x, label: !inT, s: inT * 2 + (state(x) ? 1.5 : 0) + (x.x ? 0.5 : 0) });
+    });
+    found.sort(function (a, b) { return (b.s - a.s) || (a.x.s < b.x.s ? 1 : -1); });
+    return found.length ? { L: found, about: about, asks: asks } : null;
+  }
+  function addedAnswer(r) {
+    var x = r.L[0].x, st = state(x), html = '', past = x.k === 'event' && !st && x.s;
+    html += '<p><a href="' + href(x.u) + '"><b>' + esc(x.t) + '</b></a>' + (st ? ' <span class="ev-st' + (st === 'Ongoing' ? ' on' : '') + '">' + st + '</span>' : '') + '</p>';
+    if (x.s) html += '<p>' + (past ? 'Held on ' : '') + esc(days(x)) + '</p>';
+    // the lines that answer: those under the words asked for, and not in the title
+    var ws = r.asks.concat(r.about.filter(function (w) { return !near(w, x._t); })), got = [], most = 0;
+    var score = function (L) { return ws.filter(function (w) { return near(w, L) || (ASPECT[w] || []).some(function (y) { return L.indexOf(y) > -1; }); }).length; };
+    if (ws.length) {
+      (x.f || []).forEach(function (f) { var n = score(splitWords(f[0])) * 2; if (n) got.push([n, '<li><b>' + esc(f[0]) + '</b>: ' + esc(f[1]) + '</li>']); });
+      (x.x || []).forEach(function (p) {
+        var h = score(splitWords(p[0])) * 2, L = h ? p[1] : p[1].filter(function (l) { return score(splitWords(l)); });
+        if (!L.length) return;
+        var n = h || Math.max.apply(null, L.map(function (l) { return score(splitWords(l)); })), cut = L.length > 6;
+        got.push([n, '<li><b>' + esc(p[0] || 'On the page') + '</b><ul>' + L.slice(0, 6).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + (cut ? '<li><a href="' + href(x.u) + '">' + (L.length - 6) + ' more on the page</a></li>' : '') + '</ul></li>']);
+      });
+      got.forEach(function (g) { most = Math.max(most, g[0]); });
+      got = got.filter(function (g) { return g[0] === most; }).slice(0, 4);
+    }
+    if (got.length) html += '<ul class="ask-list">' + got.map(function (g) { return g[1]; }).join('') + '</ul>';
+    else {
+      if (x.b) html += '<p>' + esc(x.b) + '</p>';
+      var f = (x.f || []).filter(function (v) { return !/^dates?$/i.test(v[0]); }).slice(0, 5);
+      if (f.length) html += '<ul class="ask-list">' + f.map(function (v) { return '<li><b>' + esc(v[0]) + '</b>: ' + esc(v[1]) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '<div class="ask-links"><a href="' + href(x.u) + '">Open the page</a>' + (past ? '' : (x.l || []).map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('')) + '</div>';
+    return html + addedList(r.L.slice(1, 4), 'Also');
+  }
+  function addedList(L, say) {
+    return L.length ? '<p class="ask-sub">' + say + '</p><ul class="ask-notices">' + L.map(function (o) { return '<li><a href="' + href(o.x.u) + '"><time>' + esc([state(o.x), days(o.x)].filter(Boolean).join(' · ')) + '</time>' + esc(o.x.t) + '</a></li>'; }).join('') + '</ul>' : '';
   }
 
   /* the site search, for names, places and anything the topics do not cover */
@@ -574,6 +654,13 @@
       tops = tops.filter(function (x) { return x.s >= 2 && x.t.fn !== principal && x.t.fn !== depts && x.t.fn !== programmes; }).slice(0, 1);
       if (!role.heads) dept = null;
     }
+    // something added in the admin: it answers first, unless the words are also a topic, a department or a post ("scholarship",
+    // "economics"); then it is listed below that answer
+    var added = role ? null : addedFor(q), lead = null;
+    if (added) {
+      var rest = added.about.join(' '), other = added.L[0].label ? tops.length || dept : (rest && (topicsFor(rest, added.about).length || deptFor(rest, added.about)));
+      if (!other) { lead = added.L[0].x; html += addedAnswer(added); used = true; tops = []; dept = null; }
+    }
     if (dept) { var a = deptAnswer(dept, roleWords(q).indexOf('head') > -1); html += a.html + links(a.links); used = true; }
     if (dept) tops = tops.filter(function (x) { return x.t.fn !== depts && x.t.fn !== programmes; });   // the department answer covers these
     tops.slice(0, dept ? 1 : 2).forEach(function (x, i) {
@@ -582,6 +669,7 @@
       html += (t.say ? '<p>' + esc(t.say) + '</p>' : '') + (r ? r.html : '') + (t.notices ? noticeList(t.notices) : '') + links(r && r.links ? r.links : t.links);
       used = true;
     });
+    if (added && !lead) { html += addedList(added.L.slice(0, 3), 'Recently added'); used = true; }
     var m = bot(html || '<p class="ask-wait">Looking…</p>');
     Promise.all([index(), sections()]).then(function (r) {
       var idx = r[0], secs = r[1];
@@ -596,6 +684,7 @@
       });
       var parts = sectionHits(secs, raw, used).map(sectionLink).filter(function (it) {
         var h = root + it.u;
+        if (lead && h.split('#')[0] === href(lead.u)) return false;      // the page that already answers
         if (linkedFull[h] && (!it.strong || linkedFull[h].indexOf('|' + it.t.toLowerCase()) > -1)) return false;   // the same place under the same name
         if (labels['|' + it.t.toLowerCase()]) return false;  // a name the answer already gives
         return !used || it.strong;                           // beside an answer: only parts named for the question
