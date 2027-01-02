@@ -1885,3 +1885,12 @@ html.ask-open .ask-fab{display:none}
 .cell-updates{list-style:none;margin:8px 0 0;padding:0}
 .cell-updates li{margin:0 0 6px;line-height:1.45}
 .cell-updates .meta{white-space:nowrap}
+
+/* Gallery videos (2 January 2027): the college film on its own row, then the others side by side at the same height */
+.vids{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;margin:14px 0 6px}
+.vid{margin:0;flex:16 1 420px;max-width:680px;min-width:0}.vid.tall{flex:5 1 200px;max-width:215px}.vid.lead{max-width:860px;margin:14px auto 26px}
+.vid .vidf{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;box-shadow:0 14px 36px rgba(20,30,90,.22)}
+.vid.tall .vidf,.vid.tall .vidp,.vid.tall .yt-frame{aspect-ratio:9/16}
+.vid figcaption{text-align:center;margin-top:10px;font-size:.98rem}.vid figcaption .meta{display:block;margin-top:2px}
+.vids-note{text-align:center;margin:0 0 26px}
+@media (max-width:640px){.vid{flex-basis:100%}.vid.tall{flex:0 1 250px;max-width:250px}}

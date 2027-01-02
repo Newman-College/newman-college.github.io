@@ -408,11 +408,31 @@ def newsletters():
     return out
 
 
+def youtube_id(url):
+    """The video's id in a YouTube address (watch, youtu.be, shorts, live or embed), or ''."""
+    m = re.match(r"https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#\s]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])", str(url or "").strip())
+    return m.group(1) if m else ""
+
+
+def gallery_videos():
+    """Gallery items whose Link is a YouTube video, newest first; a photograph attached is the cover (2 January 2027)."""
+    out = []
+    for it in sorted(items("gallery"), key=item_date, reverse=True):
+        y = youtube_id(it.get("link_url"))
+        if y:
+            cover = next((storage_url(f.get("path", "")) for f in it.get("files") or [] if isinstance(f, dict) and str(f.get("mime", "")).startswith("image/")), "")
+            out.append({"yt": y, "title": it["title"], "cover": cover or f"https://i.ytimg.com/vi/{y}/hqdefault.jpg",
+                        "tall": "/shorts/" in it["link_url"], "departments": tags(it, "department"), "clubs": tags(it, "club")})
+    return out
+
+
 def gallery_photos():
     """Photographs uploaded in the admin, newest first, with the departments and clubs they are tagged with:
     [{"url", "caption", "departments", "clubs"}]. Untagged photographs belong to the college in general."""
     out = []
     for it in sorted(items("gallery"), key=item_date, reverse=True):
+        if youtube_id(it.get("link_url")):
+            continue                     # a video: its photograph is only the cover (gallery_videos)
         for f in it.get("files") or []:
             if isinstance(f, dict) and str(f.get("mime", "")).startswith("image/"):
                 u = storage_url(f.get("path", ""))

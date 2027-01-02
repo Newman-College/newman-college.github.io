@@ -986,6 +986,26 @@ def _is_banner(url):
         return False
 
 
+def gallery_video_list():
+    from gallery_videos import VIDEOS
+    new = db_content.gallery_videos()
+    return VIDEOS[:1] + new + VIDEOS[1:]          # the college's own film first, then those added in the admin, newest first
+
+
+def video_card(v, lead=False, where=True):
+    """A video with its cover: kept with the website ("file"), or on YouTube ("yt"), whose player is added on pressing play."""
+    t = e(v["title"])
+    cover = v.get("cover") or f"assets/video/{v['file']}.jpg"
+    cover = e(cover) if cover.startswith("http") else "{R}" + cover
+    src = f'data-yt="{e(v["yt"])}"' if v.get("yt") else f'data-mp4="{{R}}assets/video/{v["file"]}.mp4"'
+    play = (f'<button type="button" class="vidp" {src} aria-label="Play video: {t}"><img src="{cover}" alt="" loading="lazy" decoding="async">'
+            f'<span class="yt-play" aria-hidden="true"></span><span class="yt-cap" aria-hidden="true">Watch the video</span></button>')
+    links = [f'<a href="{{R}}departments/{d}.html">{e(DEPARTMENTS[d]["name"])}</a>' for d in v.get("departments", ()) if d in DEPARTMENTS]
+    links += [f'<a href="{{R}}clubs/{c}.html">{e(B.CLUB_NAME[c])}</a>' for c in v.get("clubs", ()) if c in B.CLUB_NAME]
+    by = f'<span class="meta">{" · ".join(links)}</span>' if links and where else ""
+    return f'<figure class="vid{" tall" if v.get("tall") else ""}{" lead" if lead else ""}">{play}<figcaption><b>{t}</b>{by}</figcaption></figure>'
+
+
 def build_gallery():
     """Gallery by college, departments and clubs. Photographs uploaded in the admin panel go to the departments and clubs
     they are tagged with; untagged ones to the college. Each department and club section links to its page."""
@@ -1016,15 +1036,14 @@ def build_gallery():
         depts += ('<p class="meta gal-others">Photographs of the other departments will appear here as they are added: '
                   + ", ".join(f'<a href="{{R}}departments/{s}.html">{e(DEPARTMENTS[s]["name"])}</a>' for s in others) + ".</p>")
     clubs = "".join(group(n, f"{{R}}clubs/{s}.html", club_ph[s], "Visit the club page") for s, n in B.CLUB_LIST if club_ph[s])
-    jump = ('<nav class="gal-jump" aria-label="Gallery sections"><a href="#college">College and campus</a><a href="#arts">Arts, sports and service</a>'
+    jump = ('<nav class="gal-jump" aria-label="Gallery sections"><a href="#videos">Videos</a><a href="#college">College and campus</a><a href="#arts">Arts, sports and service</a>'
             '<a href="#departments">Departments</a><a href="#clubs">Clubs and forums</a></nav>')
-    vid = "7MxJNXqTZ2Q"
-    video = (f'<div class="yt-wrap"><button type="button" class="vidp" data-yt="{vid}" aria-label="Play video: Newman College Kolayam">'
-             f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="yt-play" aria-hidden="true"></span><span class="yt-cap" aria-hidden="true">Watch the video</span></button>'
-             '<p class="meta">Video from the college YouTube channel. It loads only when you press play.</p></div>')
-    body = page_hero("Gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
+    vids = gallery_video_list()
+    video = (f'<h2 id="videos">Videos</h2>{video_card(vids[0], True)}<div class="vids">{"".join(video_card(v) for v in vids[1:])}</div>'
+             '<p class="meta vids-note">A video loads only when you press play.</p>') if vids else ""
+    body = page_hero("Gallery", ['<a href="{R}campus-life.html">Campus Life</a>', "Gallery"], "Videos and photographs of the college, its departments, clubs and events. Click a photograph to see it larger.") + f'''
 <section class="section"><div class="wrap">{jump}
-<h2 id="college">College and campus</h2>{video}<div class="gal">{figs}</div>
+{video}<h2 id="college" class="gal-h">College and campus</h2><div class="gal">{figs}</div>
 <h2 id="arts" class="gal-h">Arts, sports and service</h2><div class="cphotos g3ph">{"".join(B.club_photo(p, c) for p, c in GALLERY_ALBUM)}</div>
 <h2 id="departments" class="gal-h">Departments</h2>{depts}
 <h2 id="clubs" class="gal-h">Clubs and forums</h2>{clubs}
@@ -1187,6 +1206,9 @@ def build_clubs():
         lead_ph = B.club_photo(*photos[0], cls="cphoto lead-photo") if photos else ""
         more_ph = ('<section style="margin-top:34px"><h2>Photos</h2><div class="cphotos">' + "".join(B.club_photo(*x) for x in photos[1:]) + "</div></section>") if len(photos) > 1 else ""
         social = f'<div class="box"><h2 class="bh">Follow</h2><p style="margin:0"><a href="{SOCIAL[slug]}" target="_blank" rel="noopener">Instagram: @{SOCIAL[slug].rstrip("/").split("/")[-1]}</a></p></div>' if slug in SOCIAL else ""
+        vids = [v for v in gallery_video_list() if slug in v.get("clubs", ())]
+        if vids:
+            more_ph += ('<section id="videos" style="margin-top:34px"><h2>Videos</h2><div class="vids">' + "".join(video_card(v, len(vids) == 1, where=False) for v in vids) + "</div></section>")
         ach_html = B.ach_list(achs) if achs else todo("Prizes and recognition won by members of the club.")
         ach_sec = (B.cell_updates(centre[0], '<section id="news" style="margin-top:34px"><h2>News and Activities</h2>', 10) if centre else
                    f'<section id="achievements" style="margin-top:34px"><h2>Achievements</h2>{ach_html}<p class="note" style="margin-top:8px"><a href="{{R}}achievements.html#students">All student achievements</a></p>')

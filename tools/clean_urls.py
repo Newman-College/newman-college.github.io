@@ -96,7 +96,7 @@ def fix(u, old_dir, new_dir, absolute_only=False):
     return rel_to(new_dir, clean(target)) + rest
 
 
-ATTR = re.compile(r'(\s)(href|src|action|poster|data-href|data-full|data-small|data-src|content)=(["\'])(.*?)\3', re.S)
+ATTR = re.compile(r'(\s)(href|src|action|poster|data-href|data-full|data-small|data-src|data-mp4|data-poster|content)=(["\'])(.*?)\3', re.S)
 SRCSET = re.compile(r'(\s)(srcset|imagesrcset)=(["\'])(.*?)\3', re.S)
 STYLE_URL = re.compile(r"url\((&#x27;|&quot;|'|\")?(.*?)\1\)", re.S)
 STYLE = re.compile(r'(\s)style=(["\'])(.*?)\2', re.S)

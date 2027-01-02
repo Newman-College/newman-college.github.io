@@ -12,7 +12,7 @@ _CODE = re.compile(r"^([A-Z]{2,3}?)[ -]?([1-8]|VIII|VII|VI|IV|V|III|II|I)$")
 
 # The first that is found in the programme's name decides
 WORDS = [(r"literature and communication|communicative", "communicative-english"),
-         (r"co-?operation|logistics|self.?financ", "commerce-self-financing"), (r"\bphysical education", "physical-education"),
+         (r"\bco[- ]?operati|logistics|self.?financ|(?:com\b|commerce).*\b(?:SF|self)\b", "commerce-self-financing"), (r"\bphysical education", "physical-education"),
          (r"\bb\.?\s?com\b|\bm\.?\s?com\b|commerce|finance and taxation", "commerce"),
          (r"\bmath", "mathematics"), (r"\bstatistics", "statistics"), (r"\bphysics", "physics"), (r"\bchemistry", "chemistry"),
          (r"\bbiotech", "biotechnology"), (r"\bbotany", "botany"), (r"\bzoology", "zoology"), (r"\bpsychology", "psychology"),
