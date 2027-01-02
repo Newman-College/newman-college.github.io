@@ -1223,11 +1223,14 @@ def events_band(evs, heading="Events", more=True):
         f'<a data-ics href="#" role="button">Other calendar apps</a></div></details></div></div></article>')
     day = _DB.today_ist().isoformat()
     now, later = [x for x in evs if x["start"] <= day], [x for x in evs if x["start"] > day]
-    group = lambda key, name, xs: (f'<div class="ev-group" data-evgroup="{key}"{"" if xs else " hidden"}><h3 class="ev-gh"><span class="ev-st{" on" if key == "on" else ""}">{name}</span></h3>'
+    group = lambda key, name, xs: (f'<div class="ev-group" data-evgroup="{key}"{"" if xs else " hidden"}><h3 class="ev-gh"><span class="ev-st{" on" if key == "on" else ""}">{name}</span>'
+                                   f'<span class="ev-ctl" hidden><button type="button" data-evgo="-1" aria-label="Previous event">‹</button>'
+                                   f'<button type="button" data-evpause aria-pressed="false" aria-label="Pause the moving events">❚❚</button>'
+                                   f'<button type="button" data-evgo="1" aria-label="Next event">›</button></span></h3>'
                                    f'<div class="ev-row">{"".join(card(x) for x in xs)}</div></div>')
     link = '<a href="{R}notices.html#events">All events</a>' if more else ""
     return (f'<section class="section upcoming" data-evband aria-labelledby="up-h"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">What is on</div>'
-            f'<h2 id="up-h">{e(heading)}</h2></div>{link}</div>{group("on", "Ongoing", now)}{group("up", "Upcoming", later)}</div></section>')
+            f'<h2 id="up-h">{e(heading)}</h2></div>{link}</div><div class="ev-groups{"" if now and later else " one"}">{group("on", "Ongoing", now)}{group("up", "Upcoming", later)}</div></div></section>')
 
 
 def build_home():
@@ -1346,7 +1349,7 @@ def build_home():
         ("Clubs and study centres", "Quiz, music, dance, debate, science, Gandhian studies, yoga and more.", "campus-life.html#clubs", U + "2023/11/DSC04296-2-1-1024x683.jpg"),
     ]
     lf = "".join(f'<a class="card link" href="{{R}}{h}" style="padding:0;overflow:hidden"><div class="feature-img" data-bg="{e(img)}" style="min-height:160px;border-radius:0;box-shadow:none;background-image:var(--dawn)"></div><div style="padding:18px 20px"><h3>{e(t)}</h3><p class="meta" style="margin:0">{e(x)}</p></div></a>' for t, x, h, img in life)
-    body = hero + events_band(_DB.upcoming_events()) + f'''
+    body = hero + events_band(_DB.upcoming_events(limit=12)) + f'''
 <section class="section welcome"><div class="wrap split">
   <div>
     <div class="eyebrow">Welcome to Newman</div>

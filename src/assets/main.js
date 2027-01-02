@@ -736,6 +736,35 @@
     });
     $$('[data-evband]').forEach(function (b) { if (!$('[data-ev]', b)) b.remove(); });
     $$('[data-evgroup]').forEach(function (g) { g.hidden = !$('[data-ev]', g); });
+    $$('.ev-groups').forEach(function (w) { w.classList.toggle('one', $$('[data-evgroup]:not([hidden])', w).length < 2); });
+    /* Ongoing and Upcoming stand side by side; a list with more events than fit moves to the next one every five seconds,
+       and back to the first after the last. It stops under the pointer or keyboard focus, while "Add to calendar" is open,
+       on a hidden page and for anyone who asked for less motion; the button stops it too (WCAG 2.2.2). */
+    $$('[data-evgroup]').forEach(function (g) {
+      var row = $('.ev-row', g), ctl = $('.ev-ctl', g), stop = $('[data-evpause]', g), held = false, over = false; if (!row || !ctl) return;
+      var still = function () { return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-motion'); };
+      var fits = function () { return row.scrollWidth <= row.clientWidth + 4; };
+      var check = function () { ctl.hidden = fits(); };
+      function go(d) {
+        var c = $('[data-ev]', row), one = c.offsetWidth + 16, most = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+        var to = d > 0 ? (x >= most - 4 ? 0 : x + one) : (x <= 4 ? most : x - one);
+        row.scrollTo({ left: Math.round(to / one) * one, behavior: still() ? 'auto' : 'smooth' });
+      }
+      $$('[data-evgo]', g).forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.evgo); }); });
+      stop.addEventListener('click', function () {
+        held = !held; stop.setAttribute('aria-pressed', String(held)); stop.textContent = held ? '▶' : '❚❚';
+        stop.setAttribute('aria-label', held ? 'Play the moving events' : 'Pause the moving events');
+      });
+      g.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') over = true; });
+      g.addEventListener('pointerleave', function () { over = false; });
+      var wait = 0; row.addEventListener('touchstart', function () { wait = 2; }, { passive: true });   // after a swipe, a longer rest
+      setInterval(function () {
+        if (wait) { wait--; return; }
+        if (held || over || document.hidden || still() || fits() || g.querySelector(':focus-visible') || $('details[open]', g)) return;
+        go(1);
+      }, 5000);
+      check(); window.addEventListener('resize', check);
+    });
     // the time typed in the admin ("10 am to 1 pm", "2.30 pm"), as hours and minutes, if it can be read
     function times(t) {
       var re = /(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/gi, m, out = [];
