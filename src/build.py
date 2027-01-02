@@ -663,11 +663,13 @@ def ach_list(items, show_dept=True):
         f'<li><span class="pill{" gold" if a["kind"] in ("faculty", "institutional") else ""}">{ACH_NAMES[a["kind"]]}</span> <a href="{{R}}{a["href"]}"><b>{e(a["title"])}</b></a>'
         f'<p>{e(a["text"])}</p><span class="meta">{long_date(a["date"])}' + (f' · <a href="{{R}}departments/{a["dept"]}.html">{e(DEPARTMENTS[a["dept"]]["name"])}</a>' if show_dept and a["dept"] else "") + (f' · <a href="{{R}}clubs/{a["club"]}.html">{e(CLUB_NAME[a["club"]])}</a>' if a.get("club") else "") + '</span></li>' for a in items) + "</ul>"
 
-def cell_updates(tag, heading="", most=5):
+EVENT_PAGES = _DB.event_pages()
+
+def cell_updates(tag, heading="", most=5, kind="cell", leave_out=()):
     """The latest items marked with a cell or committee in the admin, as a short list (nothing when there are none)."""
-    rows = _DB.cell_items(tag)[:most] if tag else []
+    rows = _DB.cell_items(tag, kind, leave_out)[:most] if tag else []
     if not rows: return ""
-    return heading + '<ul class="cell-updates">' + "".join(f'<li><a href="{{R}}{u}">{e(t)}</a> <span class="meta">{long_date(d)}</span></li>' for d, t, u in rows) + "</ul>"
+    return heading + '<ul class="cell-updates">' + "".join(f'<li><a href="{{R}}{u}">{e(t)}</a> {badge_for(u)} <span class="meta">{long_date(d)}</span></li>' for d, t, u in rows) + "</ul>"
 
 SCHOOLS = [(n, s, d) for sl, n, s, d, i in SCHOOLS_FULL]
 
@@ -1185,7 +1187,19 @@ NOTICE_FILES = {}    # the files behind those pictures (db_content.notice_files)
 NOTICE_THUMBS = {}   # slug: pictures of the notice's poster or PDF, filled by pages_v4.main (notice_thumbs.py)
 
 
-def events_band(evs, heading="Coming up", more=True):
+def event_badge(start, end):
+    """"Ongoing" or "Upcoming" beside an event; worked out again on the visitor's own date (main.js), and nothing once it is over."""
+    day = _DB.today_ist().isoformat()
+    word = "" if not start or end < day else "Ongoing" if start <= day else "Upcoming"
+    return f'<span class="ev-st{" on" if word == "Ongoing" else ""}" data-evst data-start="{start}" data-end="{end}">{word}</span>' if word else ""
+
+
+def badge_for(href):
+    d = EVENT_PAGES.get(href)
+    return event_badge(*d) if d else ""
+
+
+def events_band(evs, heading="Events", more=True):
     """Upcoming events from the admin, with a countdown and "Add to calendar" (main.js); nothing when there are none."""
     if not evs:
         return ""
@@ -1194,50 +1208,54 @@ def events_band(evs, heading="Coming up", more=True):
         if a == b:
             return f'<b>{a.day}</b><span>{a.strftime("%b")}</span><small>{a.year}</small>'
         if (a.month, a.year) == (b.month, b.year):
-            return f'<b>{a.day}–{b.day}</b><span>{a.strftime("%b")}</span><small>{a.year}</small>'
+            return f'<b class="two">{a.day}–{b.day}</b><span>{a.strftime("%b")}</span><small>{a.year}</small>'
         return f'<b>{a.day} {a.strftime("%b")}</b><span>to {b.day} {b.strftime("%b")}</span><small>{b.year}</small>'
     def when(x):
         a, b = datetime.date.fromisoformat(x["start"]), datetime.date.fromisoformat(x["end"])
         d = f'{a.strftime("%A")}, {a.day} {a.strftime("%B %Y")}' if a == b else f'{a.day} {a.strftime("%B")} to {b.day} {b.strftime("%B %Y")}'
         return " · ".join(v for v in (d, e(x["time"]), e(x["venue"])) if v)
-    cards = "".join(
+    card = lambda x: (
         f'<article class="ev" data-ev data-start="{x["start"]}" data-end="{x["end"]}" data-title="{e(x["title"])}" data-time="{e(x["time"])}" '
         f'data-venue="{e(x["venue"])}" data-uid="{e(x["slug"])}"><div class="ev-date">{tile(x)}</div>'
         f'<div class="ev-body"><h3><a href="{{R}}{x["href"]}">{e(x["title"])}</a></h3><p class="ev-meta">{when(x)}</p>'
         f'<div class="ev-foot"><span class="ev-cd" data-cd>{e(long_date(x["start"]))}</span>'
         f'<details class="ev-cal"><summary>Add to calendar</summary><div class="ev-menu"><a data-gcal href="https://calendar.google.com/" target="_blank" rel="noopener">Google Calendar</a>'
-        f'<a data-ics href="#" role="button">Other calendar apps</a></div></details></div></div></article>' for x in evs)
+        f'<a data-ics href="#" role="button">Other calendar apps</a></div></details></div></div></article>')
+    day = _DB.today_ist().isoformat()
+    now, later = [x for x in evs if x["start"] <= day], [x for x in evs if x["start"] > day]
+    group = lambda key, name, xs: (f'<div class="ev-group" data-evgroup="{key}"{"" if xs else " hidden"}><h3 class="ev-gh"><span class="ev-st{" on" if key == "on" else ""}">{name}</span></h3>'
+                                   f'<div class="ev-row">{"".join(card(x) for x in xs)}</div></div>')
     link = '<a href="{R}notices.html#events">All events</a>' if more else ""
-    return (f'<section class="section upcoming" data-evband aria-labelledby="up-h"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Events</div>'
-            f'<h2 id="up-h">{e(heading)}</h2></div>{link}</div><div class="ev-row">{cards}</div></div></section>')
+    return (f'<section class="section upcoming" data-evband aria-labelledby="up-h"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">What is on</div>'
+            f'<h2 id="up-h">{e(heading)}</h2></div>{link}</div>{group("on", "Ongoing", now)}{group("up", "Upcoming", later)}</div></section>')
 
 
 def build_home():
     def nli(d, t, href, sample=False):
-        m = re.match(r"news/([^/]+)\.html$", href)
+        m = re.match(r"(?:news|pages)/([^/]+)\.html$", href)
         th = NOTICE_THUMBS.get(m.group(1)) if m else None
         pic = ""
         if th:   # a small picture of the poster or PDF (notice_thumbs.py); shown at half its size for sharp screens
             src, w, h = th["s"]
             pic = (f'<a class="nthumb" href="{{R}}{href}" tabindex="-1" aria-hidden="true"><img src="{{R}}{src}" width="{w // 2}" height="{h // 2}" '
                    f'alt="" loading="lazy" decoding="async"></a>')
-        return (f'<li{" class=has-thumb" if pic else ""}><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>'
+        return (f'<li{" class=has-thumb" if pic else ""}><time datetime="{d}">{fmt_date(d)[0]} {fmt_date(d)[1]}</time><a href="{{R}}{href}">{e(t)}</a>{badge_for(href)}'
                 f'{"<span class=s>Sample</span>" if sample else ""}{pic}</li>')
     nslug = lambda u: re.sub(r"^/news-events/([^/]+)/?$", r"\1", u)
     import content_notices
     _csv = content_notices.load(set(ORDER))
     _all = sorted([(d, t, f"news/{nslug(u)}.html") for d, t, u in ANNOUNCEMENTS] + [(d, t, f"news/{sl}.html") for d, sl, t, txt, cat, code, s in INSTA_MORE if sl not in NOT_NOTICES and cat != "research"]
-                  + [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv], reverse=True)
+                  + [(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv], reverse=True)
     latest = "".join(nli(d, t, h) for d, t, h in _all[:12])      # the board moves through them (main.js: notice ticker)
     ASK_NOTICES["latest"] = [(d, t, h) for d, t, h in _all[:8]]
-    admn = "".join(nli(d, t, h) for d, t, h in ([(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"]
+    admn = "".join(nli(d, t, h) for d, t, h in ([(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"]
                                                  + [(d, t, f"news/{nslug(u)}.html") for d, t, u in ANNOUNCEMENTS if "admission" in t.lower()])[:8])
-    _cx = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in [n for n in _csv if n["category"] in ("exams", "timetables")][:10])
-    ASK_NOTICES["exams"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] in ("exams", "timetables")][:6]
-    ASK_NOTICES["results"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results"][:6]
+    _cx = "".join(nli(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in [n for n in _csv if n["category"] in ("exams", "timetables")][:10])
+    ASK_NOTICES["exams"] = [(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv if n["category"] in ("exams", "timetables")][:6]
+    ASK_NOTICES["results"] = [(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv if n["category"] == "results"][:6]
     ASK_NOTICES["upcoming"] = [(x["start"], x["title"], x["href"]) for x in _DB.upcoming_events()]
-    ASK_NOTICES["admissions"] = [(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"][:6]
-    _cr = "".join(nli(n["date"], n["title"], f"news/{n['slug']}.html") for n in _csv if n["category"] == "results")
+    ASK_NOTICES["admissions"] = [(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv if n["category"] == "admissions"][:6]
+    _cr = "".join(nli(n["date"], n["title"], n.get("href") or f"news/{n['slug']}.html") for n in _csv if n["category"] == "results")
     if PRODUCTION:
         exams = _cx or '<li class="empty">No examination notices at the moment. <a href="{R}examinations.html">Examinations</a></li>'
         resl = _cr + "".join(nli(d, t, f"news/{nslug(u)}.html") for d, t, u in ANNOUNCEMENTS if "rank holder" in t.lower()) or '<li class="empty">No result notices at the moment.</li>'
@@ -2028,6 +2046,7 @@ def dept_page(slug):
     ])
     overview = f'''<div class="panel" id="overview"><h2>Welcome to the {e(d["title"])}</h2>{ov_html}<div class="stats glance" style="margin:24px 0">{gl}</div>
 {f"<section><h3>Vision & mission</h3>{vm}</section>" if vm else ""}
+{(lambda u: f"<section>{u}</section>" if u else "")(cell_updates(slug, "<h3>Events and notices</h3>", 6, "department", ("achievement",)))}
 <section><h3>From the Head of Department</h3>{hcard}</section>
 {f"<section><h3>Highlights</h3>{hl}</section>" if re.sub(r"<[^>]+>", "", hl).strip() else ""}
 <section><h3>Explore the department</h3><div class="grid g4">{explore}</div></section></div>'''

@@ -1911,3 +1911,14 @@ html.ask-open .ask-fab{display:none}
 .mailto-box{position:absolute;z-index:30;left:0;top:calc(100% + 8px);width:max-content;max-width:min(340px,86vw);background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:0 14px 36px rgba(20,30,90,.2);padding:14px 16px}
 .mailto-box p{margin:0 0 8px;font-size:.95rem}.mailto-box b{overflow-wrap:anywhere}
 .mailto-box a,.mailto-box button{display:block;width:100%;text-align:left;padding:9px 0;border:0;border-top:1px solid var(--line-2);background:none;font:600 .95rem var(--sans);color:var(--blue);cursor:pointer}.mailto-box button[hidden]{display:none}
+
+/* Events: ongoing and upcoming */
+.ev-st{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:var(--kurinji-mist);color:var(--kurinji-deep);font:700 .74rem/1.6 var(--sans);white-space:nowrap;vertical-align:middle}
+.ev-st.on{background:#E2F3E6;color:#1B5E2B}
+.ev-gh{margin:0 0 12px}.ev-gh .ev-st{margin:0;font-size:.9rem;padding:4px 14px}.ev-group+.ev-group:not([hidden]){margin-top:26px}.ev-group[hidden]{display:none}
+.page-of{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0 0 30px;font-weight:600}.page-of .ev-st{margin:0 4px 0 0}
+/* How to pay */
+.pay-card .facts{margin:0}.pay-card .facts b{overflow-wrap:anywhere}.pay-card .copy{margin-left:10px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--blue);font:600 .78rem var(--sans);cursor:pointer}.pay-card .copy[hidden]{display:none}
+.pay-qr{margin:16px 0 0;text-align:center}.pay-qr img{width:200px;height:auto;border-radius:10px;background:#fff}.pay-qr figcaption{font-size:.88rem;color:var(--muted);margin-top:4px}.pay-link{margin:16px 0 0}.pay-note{margin-top:14px}
+.ev-date b.two{font-size:1.3rem;white-space:nowrap}
+.cell-updates .ev-st{margin:0 6px 0 2px}

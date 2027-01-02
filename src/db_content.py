@@ -124,7 +124,59 @@ def split_departments(snap):
     return snap
 
 
-SNAP = split_departments(_load())
+def today_ist():
+    """Today in India, wherever the build runs."""
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date()
+
+
+def page_settings(g):
+    """What the admin chose under "Event, departments and notice" for a page (2 January 2027). It is kept with the page's
+    blocks, as the one of type "settings": start, end, time, venue, departments, clubs, notice, notice_text, after."""
+    return next((b for b in g.get("blocks") or [] if isinstance(b, dict) and b.get("type") == "settings"), {})
+
+
+def _iso(s):
+    try:
+        return datetime.date.fromisoformat(str(s or "")).isoformat()
+    except ValueError:
+        return ""
+
+
+def page_days(g):
+    """(first day, last day) of the event a page is about, or ("", "")."""
+    st = page_settings(g)
+    a, b = _iso(st.get("start")), _iso(st.get("end"))
+    return (a, max(a, b)) if a else ("", "")
+
+
+def add_page_notices(snap):
+    """A page about an event makes its own notice: under Events, on the home page and on the pages of its departments and
+    clubs, each leading to the page itself. It is not an item in the admin, so it always agrees with the page and goes when
+    the page is unpublished. Left out when the admin has added an event that links to the page by hand."""
+    if not snap:
+        return snap
+    by_hand = " ".join(str(it.get("link_url") or "") for it in snap["items"] if isinstance(it, dict) and it.get("kind") == "event")
+    for g in snap["pages"]:
+        if not isinstance(g, dict) or not g.get("slug") or not g.get("title"):
+            continue
+        st = page_settings(g)
+        start, end = page_days(g)
+        if not start or st.get("notice") is False or re.search(rf"/pages/{re.escape(g['slug'])}(?![a-z0-9-])", by_hand):
+            continue
+        paths = [b.get("path") for b in g["blocks"] if isinstance(b, dict) and b.get("type") == "image"]
+        for kind in ("gallery", "files"):
+            paths += [r.get("path") for b in g["blocks"] if isinstance(b, dict) and b.get("type") == kind for r in b.get("rows") or [] if isinstance(r, dict)]
+        last = datetime.date.fromisoformat(end)
+        snap["items"].append({
+            "kind": "event", "slug": g["slug"], "page": g["slug"], "title": g["title"], "body": (st.get("notice_text") or g.get("summary") or "").strip(),
+            "link_url": f"/pages/{g['slug']}/", "event_date": start, "published_at": g.get("published_at"),
+            "tags": [{"type": "department", "tag": t} for t in st.get("departments") or []] + [{"type": "club", "tag": t} for t in st.get("clubs") or []],
+            "extra": {"time": st.get("time") or "", "venue": st.get("venue") or "", "end_date": f"{last.day} {last.strftime('%B %Y')}" if end != start else ""},
+            "files": [{"path": p, "mime": ""} for p in paths if p][:1]})
+    return snap
+
+
+SNAP = add_page_notices(split_departments(_load()))
 
 
 def enabled():
@@ -219,6 +271,8 @@ def _x(it, key):
 
 def item_page(it):
     """The site page of an item, if it has one (notices, news, events and achievements do)."""
+    if it.get("page"):                 # the notice of a page made in the admin leads to the page itself
+        return f"pages/{it['page']}.html"
     return f"news/{it['slug']}.html" if it.get("kind") in NOTICE_CATEGORY else ""
 
 
@@ -276,7 +330,7 @@ def notices(departments=()):
             continue
         dep = next((d for d in tags(it, "department") if not departments or d in departments), "")
         out.append({"date": item_date(it), "category": cat, "title": it["title"], "text": _text_with_details(it),
-                    "dept": dep, "depts": [d for d in tags(it, "department") if not departments or d in departments], "link": item_link(it), "slug": it["slug"], "db": True})
+                    "dept": dep, "depts": [d for d in tags(it, "department") if not departments or d in departments], "link": item_link(it), "slug": it["slug"], "href": item_page(it), "page": it.get("page", ""), "db": True})
     return out
 
 
@@ -292,22 +346,30 @@ def _parse_day(s):
     return None
 
 
+def event_days(it):
+    """(first day, last day) of an event, as "2027-01-29"."""
+    start = datetime.date.fromisoformat(item_date(it))
+    return start.isoformat(), max(_parse_day(_x(it, "end_date")) or start, start).isoformat()
+
+
+def event_pages():
+    """{page: (first day, last day)} of every event, for "Ongoing" and "Upcoming" beside it in lists."""
+    return {item_page(it): event_days(it) for it in items("event")}
+
+
 def upcoming_events(today=None, limit=6):
     """Events whose date (or last day) is today or later, soonest first, for "Coming up" (college, 19 December 2026).
     The page works out the countdown on the visitor's own date, and drops an event once it is over."""
-    today = today or datetime.date.today()
+    today = today or today_ist()
     out = []
     for it in items("event"):
-        try:
-            start = datetime.date.fromisoformat(it.get("event_date") or "")
-        except ValueError:
+        if not _iso(it.get("event_date")):
             continue
-        end = _parse_day(_x(it, "end_date")) or start
-        end = max(end, start)
+        start, end = (datetime.date.fromisoformat(x) for x in event_days(it))
         if end < today:
             continue
         out.append({"start": start.isoformat(), "end": end.isoformat(), "title": it["title"], "time": _x(it, "time"),
-                    "venue": _x(it, "venue"), "href": f"news/{it['slug']}.html", "slug": it["slug"]})
+                    "venue": _x(it, "venue"), "href": item_page(it), "slug": it["slug"]})
     return sorted(out, key=lambda x: (x["start"], x["title"]))[:limit]
 
 
@@ -348,9 +410,10 @@ def scholarship_winners():
     return out
 
 
-def cell_items(tag):
-    """[(date, title, page)], newest first: the items marked with this cell or committee in the admin."""
-    return sorted(((item_date(it), it["title"], item_page(it)) for it in items() if item_page(it) and tag in tags(it, "cell")), reverse=True)
+def cell_items(tag, kind="cell", leave_out=()):
+    """[(date, title, page)], newest first: the items marked with this cell or committee (or department, or club) in the admin."""
+    return sorted(((item_date(it), it["title"], item_page(it)) for it in items()
+                   if item_page(it) and it.get("kind") not in leave_out and tag in tags(it, kind)), reverse=True)
 
 
 def publications():
@@ -742,7 +805,18 @@ def pages():
 
 def menu_links(key):
     """(href, label) of published pages listed under one menu ('top' = their own tab)."""
-    return [(f"pages/{g['slug']}.html", g.get("menu_label") or g["title"]) for g in pages() if g.get("menu") == key]
+    return [(f"pages/{g['slug']}.html", g.get("menu_label") or g["title"]) for g in pages() if page_menu(g) == key]
+
+
+def page_menu(g):
+    """Where a page is listed now. Its own tab in the main menu is kept until the event is over; from the next day the page
+    is listed under the menu chosen for afterwards (Research, if none was)."""
+    menu = g.get("menu") or "none"
+    end = page_days(g)[1]
+    if menu == "top" and end and end < today_ist().isoformat():
+        after = page_settings(g).get("after")
+        return after if after in MENU_KEYS or after == "none" else "research"
+    return menu
 
 
 def _paras(text):
@@ -765,6 +839,25 @@ def _rows(b, keys):
 
 def _hint(b, preview):
     return f'<p class="meta"><i>{e(b.get("hint", ""))}</i></p>' if preview and b.get("hint") else ""
+
+
+def _payment(b):
+    """How to pay a fee (2 January 2027): the college's account, UPI and QR code, each with "Copy". The admin cannot publish
+    them without confirming that every digit was checked; without that, nothing is shown here either."""
+    v = lambda k: str(b.get(k) or "").strip()
+    rows = [("Amount", v("amount"), False), ("Account name", v("account_name"), False), ("Account number", v("account_number"), True),
+            ("Bank and branch", v("bank"), False), ("IFSC", v("ifsc").upper(), True), ("UPI ID", v("upi"), True)]
+    rows = [r for r in rows if r[1]]
+    qr, link = storage_url(v("path")), safe_href(v("url"))
+    if not b.get("checked") or not (v("account_number") or v("upi") or qr or link):
+        return ""
+    copy = lambda x: f'<button type="button" class="copy" data-copy="{e(x)}" hidden>Copy</button>'
+    out = ('<ul class="facts pay">' + "".join(f"<li><span>{k}</span><b>{e(x)}{copy(re.sub(r'\s', '', x)) if c else ''}</b></li>" for k, x, c in rows) + "</ul>") if rows else ""
+    if qr:
+        out += f'<figure class="pay-qr"><img src="{e(qr)}" alt="QR code for paying" loading="lazy" width="200" height="200"><figcaption>Scan to pay</figcaption></figure>'
+    if link:
+        out += f'<p class="pay-link"><a class="btn" href="{e(link)}" target="_blank" rel="noopener">Pay online</a></p>'
+    return f'<div class="card pay-card">{out}</div>' + (f'<div class="pay-note">{_paras(v("text"))}</div>' if v("text") else "")
 
 
 def _mail_button(label, url, ghost):
@@ -823,6 +916,8 @@ def render_block(b, B, P, page_slug="", preview=False):
             _mail_button(lab, u, bool(i)) if u.lower().startswith("mailto:") else
             f'<a class="btn{" ghost" if i else ""}" href="{e(u)}"' + ('' if u.startswith("{R}") else ' target="_blank" rel="noopener"') + f">{e(lab)}</a>"
             for i, (lab, u) in enumerate(rows)) + "</div>") if rows else ""
+    elif t == "payment":
+        body = _payment(b)
     elif t == "files":
         rows = [(lab, storage_url(p)) for lab, p in _rows(b, ("label", "path"))]
         rows = [(lab or "Download", u) for lab, u in rows if u]
@@ -883,12 +978,18 @@ def _render_page(B, P, url, g, preview=False):
     blocks = "".join(render_block(b, B, P, g.get("slug", ""), preview) for b in g.get("blocks") or [])
     if not blocks:
         blocks = '<p class="meta">This page has no content yet.</p>'
-    menu = g.get("menu") if g.get("menu") in MENU_KEYS else ""
+    at = page_menu(g)
+    menu = at if at in MENU_KEYS else ""
     crumbs = [MENU_NAMES[menu]] if menu else []
     crumbs.append(e(g.get("menu_label") or g["title"]))
+    st, (start, end) = page_settings(g), page_days(g)
+    about = [f'<a href="{{R}}departments/{d}.html">{e(B.DEPARTMENTS[d]["title"])}</a>' for d in st.get("departments") or [] if d in B.DEPARTMENTS]
+    about += [f'<a href="{{R}}clubs/{c}.html">{e(B.CLUB_NAME[c])}</a>' for c in st.get("clubs") or [] if c in B.CLUB_NAME]
+    badge = B.event_badge(start, end) if start else ""
+    line = f'<p class="page-of">{badge}{" · ".join(about)}</p>' if about or badge else ""
     body = B.page_hero(g["title"], crumbs, e(g.get("summary") or "")) + \
-        f'<section class="section"><div class="wrap dbpage" style="max-width:920px">{blocks}</div></section>'
-    B.layout(url, g["title"], body, menu or ("" if g.get("menu") != "top" else "top:" + g["slug"]),
+        f'<section class="section"><div class="wrap dbpage" style="max-width:920px">{line}{blocks}</div></section>'
+    B.layout(url, g["title"], body, menu or ("" if at != "top" else "top:" + g["slug"]),
              desc=(g.get("summary") or "")[:155], search_text=page_text(g), kind="page", sub=MENU_NAMES.get(menu, ""))
 
 

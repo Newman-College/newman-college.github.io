@@ -728,10 +728,14 @@
       if (!st) return;
       var left = Math.round((st - day0) / 864e5), cd = $('[data-cd]', ev);
       if (en < day0) { ev.remove(); return; }
-      if (cd) cd.textContent = left > 1 ? 'In ' + left + ' days' : left === 1 ? 'Tomorrow' : st < day0 ? 'On now' : 'Today';
+      var go = Math.round((en - day0) / 864e5);
+      if (cd) cd.textContent = left > 1 ? 'In ' + left + ' days' : left === 1 ? 'Tomorrow' : go > 1 ? go + ' more days' : go === 1 ? 'Until tomorrow' : st < day0 ? 'Last day' : 'Today';
+      var band = ev.closest('[data-evband]'), grp = band && $('[data-evgroup="' + (left > 0 ? 'up' : 'on') + '"] .ev-row', band);
+      if (grp && ev.parentNode !== grp) grp.appendChild(ev);
       if (cd) cd.classList.toggle('soon', left <= 2);
     });
     $$('[data-evband]').forEach(function (b) { if (!$('[data-ev]', b)) b.remove(); });
+    $$('[data-evgroup]').forEach(function (g) { g.hidden = !$('[data-ev]', g); });
     // the time typed in the admin ("10 am to 1 pm", "2.30 pm"), as hours and minutes, if it can be read
     function times(t) {
       var re = /(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)/gi, m, out = [];
@@ -779,18 +783,25 @@
   }
 })();
 
-/* "Copy the address" in an e-mail button's box, and closing the box by clicking elsewhere or pressing Esc */
+/* "Ongoing" and "Upcoming" beside events in lists, by the visitor's own date; taken off once the event is over */
 (function () {
-  var boxes = document.querySelectorAll('details.mailto'); if (!boxes.length) return;
-  boxes.forEach(function (d) {
-    var b = d.querySelector('[data-copy]');
-    if (b && navigator.clipboard) {
-      b.hidden = false;
-      b.addEventListener('click', function () {
-        navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy the address'; }, 2000); });
-      });
-    }
+  var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, day = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+  document.querySelectorAll('[data-evst]').forEach(function (b) {
+    var s = b.getAttribute('data-start'), t = b.getAttribute('data-end') || s;
+    if (t < day) { b.remove(); return; }
+    var on = s <= day; b.textContent = on ? 'Ongoing' : 'Upcoming'; b.classList.toggle('on', on);
   });
+})();
+
+/* Copy buttons (an e-mail address, an account number), and closing an e-mail button's box by clicking elsewhere or pressing Esc */
+(function () {
+  if (navigator.clipboard) document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var words = b.textContent; b.hidden = false;
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = words; }, 2000); });
+    });
+  });
+  var boxes = document.querySelectorAll('details.mailto'); if (!boxes.length) return;
   document.addEventListener('click', function (ev) { boxes.forEach(function (d) { if (!d.contains(ev.target)) d.open = false; }); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') boxes.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
 })();

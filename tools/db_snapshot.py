@@ -10,7 +10,7 @@ with the project's publishable key. No password or secret key is needed or used.
 
 The project address and publishable key are read from admin/app/config.js, or from the environment variables
 SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."""
-import json, os, re, sys, urllib.error, urllib.request
+import datetime, json, os, re, sys, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "content", "db_snapshot.json")
@@ -51,6 +51,10 @@ def main():
     if not isinstance(snap, dict) or snap.get("version") != 1:
         raise SystemExit("The database did not return a version 1 snapshot. Has 007_lists_profiles_pages.sql been run?")
     snap["storage_base"] = url + "/storage/v1/object/public/site-files/"
+    # Pages whose event is over: they leave the main menu on the next day, so the list makes the website build itself then
+    day = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)).date().isoformat()
+    over = lambda b: isinstance(b, dict) and b.get("type") == "settings" and b.get("start") and max(b["start"], b.get("end") or "") < day
+    snap["events_over"] = sorted(g.get("slug", "") for g in snap.get("pages", []) if any(over(b) for b in g.get("blocks") or []))
     faculty = sum(1 for p in snap.get("people", []) if p.get("kind") == "faculty")
     if faculty == 0:
         print("Note: the database has no teachers yet, so teachers' pages still come from the Python data "

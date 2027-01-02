@@ -143,7 +143,7 @@ def all_notices():
     for when, t, u in TENDERS:
         out.append(("2026-02-15", "tenders", t, f"news/{G.tender_slug(t)}.html", False))
     for n in CSV_NOTICES:
-        out.append((n["date"], n["category"], n["title"], f"news/{n['slug']}.html", False))
+        out.append((n["date"], n["category"], n["title"], n.get("href") or f"news/{n['slug']}.html", False))
     for d, c, t, u in SAMPLES:
         out.append((d, c, t, u, True))
     return sorted(out, key=lambda x: x[0], reverse=True)
@@ -153,13 +153,13 @@ def build_notices():
     for d, c, t, u, s in all_notices():
         dd, mm = fmt_date(d)
         rows += (f'<tr data-cat="{c}" data-d="{d}"><td class="sn"></td><td style="white-space:nowrap">{dd} {mm}</td>'
-                 f'<td><a href="{{R}}{u}">{e(t)}</a>{SAMPLE() if s else ""}</td><td><span class="pill{" gold" if c in ("exams", "results", "timetables") else ""}">{NCAT_NAME[c]}</span></td></tr>')
+                 f'<td><a href="{{R}}{u}">{e(t)}</a>{B.badge_for(u)}{SAMPLE() if s else ""}</td><td><span class="pill{" gold" if c in ("exams", "results", "timetables") else ""}">{NCAT_NAME[c]}</span></td></tr>')
     counts = {}
     for d, c, t, u, s in all_notices():
         counts[c] = counts.get(c, 0) + 1
     tabs = f'<button type="button" data-ftab="" class="on">All<small>{sum(counts.values())}</small></button>' + "".join(
         f'<button type="button" id="{k}" data-ftab="{k}">{n}<small>{counts.get(k, 0)}</small></button>' for k, n in NCATS if counts.get(k))   # only categories that have notices
-    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, scholarships, events, achievements and tenders.", "") + B.events_band(db_content.upcoming_events(), "Upcoming events", more=False) + f'''
+    body = page_hero("Notices and notifications", ["Notices"], "Admissions, examinations, results, scholarships, events, achievements and tenders.", "") + B.events_band(db_content.upcoming_events(limit=12), "Events", more=False) + f'''
 <section class="section"><div class="wrap ftable" data-tabattr="cat">
 <div class="ftabs" role="group" aria-label="Filter by category">{tabs}</div>
 <div class="tools"><input type="search" data-q placeholder="Search notices" aria-label="Search notices"><span class="cnt"><b data-count>0</b> notices</span></div>
@@ -225,6 +225,8 @@ def _notice_pictures(n):
 
 def build_csv_notices():
     for n in CSV_NOTICES:
+        if n.get("page"):
+            continue              # the notice of a page made in the admin: the page itself is its notice page
         deps = n.get("depts") or ([n["dept"]] if n["dept"] else [])
         dep = "<p>" + " · ".join(f'<a href="{{R}}departments/{d}.html">{e(DEPARTMENTS[d]["title"])}</a>' for d in deps) + "</p>" if deps else ""
         low = n["link"].lower()
@@ -232,7 +234,7 @@ def build_csv_notices():
         lab = "Download the notice (PDF)" if is_pdf else "Open the poster ↗" if is_pic else "Full details ↗"
         pics, count = _notice_pictures(n)
         link = "" if is_pic and count > 1 else n["link"]      # several photographs: each one opens itself
-        _insta_page(n["date"], n["slug"], n["title"], n["text"], n["category"], link, pics + dep, lab)
+        _insta_page(n["date"], n["slug"], n["title"], n["text"], n["category"], link, B.badge_for(f"news/{n['slug']}.html") + pics + dep, lab)
 
 def build_insta_more():
     for d, sl, t, txt, c, code, s in INSTA_MORE:
@@ -256,7 +258,7 @@ def build_insta_news():
         layout(f"news/{sl}.html", t, body, "notices", search_text=t + " " + txt)
 
 def build_news():
-    allitems = sorted([(d, t, u, NCAT_NAME[c]) for d, c, t, u, smp in all_notices() if not smp and u.startswith("news/")], reverse=True)
+    allitems = sorted([(d, t, u, NCAT_NAME[c]) for d, c, t, u, smp in all_notices() if not smp and u.startswith(("news/", "pages/"))], reverse=True)
     items = "".join(f'<li><div class="date"><b>{fmt_date(d)[0]}</b><span>{fmt_date(d)[1]}</span></div><div><a href="{{R}}{h}">{e(t)}</a> <span class="pill grey">{c}</span></div></li>' for d, t, h, c in allitems)
     body = page_hero("News and events", ["News"], "Announcements, newest first.") + f'''
 <section class="section"><div class="wrap split"><div class="card"><h2 class="vh">Latest news</h2><ul class="ann">{items}</ul></div>
@@ -1218,6 +1220,9 @@ def build_clubs():
         ach_sec = (B.cell_updates(centre[0], '<section id="news" style="margin-top:34px"><h2>News and Activities</h2>', 10) if centre else
                    f'<section id="achievements" style="margin-top:34px"><h2>Achievements</h2>{ach_html}<p class="note" style="margin-top:8px"><a href="{{R}}achievements.html#students">All student achievements</a></p>')
         ach_sec += "</section>" if ach_sec else ""
+        if not centre:            # events and notices marked with the club in the admin
+            _ev = B.cell_updates(slug, '<section id="events" style="margin-top:34px"><h2>Events and Notices</h2>', 8, "club", ("achievement",))
+            ach_sec = (_ev + "</section>" if _ev else "") + ach_sec
         extra = ""; coord = ""
         if slug == "ncc":
             sub = f"National Cadet Corps unit of Newman College since {NCC['est']}: {NCC['strength']}."
