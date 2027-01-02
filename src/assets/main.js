@@ -404,7 +404,8 @@
         callback: function (t) { token = t; stuck = false; }, 'expired-callback': function () { token = ''; }, 'error-callback': function () { token = ''; stuck = true; } }); };
       if (window.turnstile) { show(); return; }
       var s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
-      s.onload = function () { window.turnstile.ready(show); }; s.onerror = function () { stuck = true; asked = false; s.remove(); }; document.head.appendChild(s);
+      s.onload = function () { try { show(); } catch (e) { stuck = true; } };   // not turnstile.ready(): it refuses a script added this way
+      s.onerror = function () { stuck = true; asked = false; s.remove(); }; document.head.appendChild(s);
     }
     function newCheck() { token = ''; if (widget !== null && window.turnstile) window.turnstile.reset(widget); }
     form.addEventListener('focusin', personCheck);

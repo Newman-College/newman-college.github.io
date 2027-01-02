@@ -7,7 +7,7 @@ SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=SITE); http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 B = f"http://127.0.0.1:{srv.server_address[1]}/"
-STUB = """window.turnstile={n:0,ready:f=>f(),render(b,o){this.o=o;b.textContent='check';return 'w'},pass(){this.o.callback('tok'+(++this.n))},reset(){this.resets=(this.resets||0)+1;setTimeout(()=>this.pass(),50)}};"""
+STUB = """window.turnstile={n:0,ready(){throw Error('Remove async/defer before using turnstile.ready()')},render(b,o){this.o=o;b.textContent='check';return 'w'},pass(){this.o.callback('tok'+(++this.n))},reset(){this.resets=(this.resets||0)+1;setTimeout(()=>this.pass(),50)}};"""
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "content-type": "application/json"}
 sent, out, mode = [], [], {"cf": True}
 def ok(n, c): out.append(bool(c)); print("PASS" if c else "FAIL", n)
